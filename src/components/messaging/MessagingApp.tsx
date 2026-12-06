@@ -48,6 +48,7 @@ import ChatThread from './ChatThread';
 import DemoTag from '../common/DemoTag';
 import ProfilePhoto from '../common/ProfilePhoto';
 import { TrustBadgeStrip } from '../TrustBadgeStrip';
+import { isFaceVerifiedProfile } from '../../services/faceVerificationService';
 import {
   playMatchChime,
   playSuccess,
@@ -990,7 +991,8 @@ export const MessagingApp: React.FC<MessagingAppProps> = ({ initialContactId }) 
             </p>
             <div className="flex justify-center mt-2.5">
               <TrustBadgeStrip
-                identityVerified={Boolean(activePartnerProfile?.identity_verified || activePartnerProfile?.is_verified)}
+                faceVerified={isFaceVerifiedProfile(activePartnerProfile)}
+                faceVerifiedAt={activePartnerProfile?.face_verified_at}
                 verifiedInstitution={activePartnerProfile?.verified_institution}
                 compact
               />

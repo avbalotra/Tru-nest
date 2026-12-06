@@ -29,10 +29,7 @@ import {
   propertyService,
   type PropertyWithHost,
 } from '../../services/propertyService';
-import {
-  identityService,
-  type PendingIdentityProfile,
-} from '../../services/identityService';
+import FaceReviewPanel from './FaceReviewPanel';
 
 interface AdminReviewQueueModalProps {
   isOpen: boolean;
@@ -54,14 +51,9 @@ export const AdminReviewQueueModal: React.FC<AdminReviewQueueModalProps> = ({
   const [evidenceSignedUrl, setEvidenceSignedUrl] = useState<string | null>(null);
   const [loadingUrl, setLoadingUrl] = useState(false);
 
-  // Identity & KYC submissions
-  const [identities, setIdentities] = useState<PendingIdentityProfile[]>([]);
-  const [loadingIdentities, setLoadingIdentities] = useState(false);
-  const [selectedIdentity, setSelectedIdentity] = useState<PendingIdentityProfile | null>(null);
-  const [selfieSignedUrl, setSelfieSignedUrl] = useState<string | null>(null);
-  const [idProofSignedUrl, setIdProofSignedUrl] = useState<string | null>(null);
-  const [loadingIdentityUrls, setLoadingIdentityUrls] = useState(false);
-  const [isProcessingIdentity, setIsProcessingIdentity] = useState(false);
+  // Face checks waiting for a person (3 failed automatic attempts)
+  const [faceCount, setFaceCount] = useState(0);
+  const [faceReloadKey, setFaceReloadKey] = useState(0);
 
   // Space walkthroughs & Home Inspections
   const [walkthroughs, setWalkthroughs] = useState<PropertyWithHost[]>([]);
@@ -77,21 +69,6 @@ export const AdminReviewQueueModal: React.FC<AdminReviewQueueModalProps> = ({
   const [actionType, setActionType] = useState<'verified' | 'resubmission_required' | 'rejected' | null>(null);
   const [isProcessing, setIsProcessing] = useState(false);
   const [feedbackToast, setFeedbackToast] = useState<string | null>(null);
-
-  const loadIdentities = async () => {
-    setLoadingIdentities(true);
-    try {
-      const data = await identityService.getPendingIdentityVerifications();
-      setIdentities(data);
-      if (data.length > 0 && !selectedIdentity) {
-        handleSelectIdentity(data[0]);
-      }
-    } catch (err) {
-      console.error('Error loading pending identities:', err);
-    } finally {
-      setLoadingIdentities(false);
-    }
-  };
 
   const loadSubmissions = async () => {
     setLoading(true);
@@ -125,13 +102,10 @@ export const AdminReviewQueueModal: React.FC<AdminReviewQueueModalProps> = ({
 
   useEffect(() => {
     if (isOpen) {
-      loadIdentities();
+      setFaceReloadKey(k => k + 1);
       loadSubmissions();
       loadWalkthroughs();
     } else {
-      setSelectedIdentity(null);
-      setSelfieSignedUrl(null);
-      setIdProofSignedUrl(null);
       setSelectedSub(null);
       setEvidenceSignedUrl(null);
       setSelectedWalkthrough(null);
@@ -140,62 +114,6 @@ export const AdminReviewQueueModal: React.FC<AdminReviewQueueModalProps> = ({
       setActionType(null);
     }
   }, [isOpen]);
-
-  const handleSelectIdentity = async (identity: PendingIdentityProfile) => {
-    setSelectedIdentity(identity);
-    setLoadingIdentityUrls(true);
-    try {
-      if (identity.selfie_path) {
-        const url = await identityService.getKycSignedUrl(identity.selfie_path, 300);
-        setSelfieSignedUrl(url);
-      } else {
-        setSelfieSignedUrl(null);
-      }
-      if (identity.id_proof_path) {
-        const url = await identityService.getKycSignedUrl(identity.id_proof_path, 300);
-        setIdProofSignedUrl(url);
-      } else {
-        setIdProofSignedUrl(null);
-      }
-    } catch (err) {
-      console.error('Error fetching signed KYC URLs:', err);
-    } finally {
-      setLoadingIdentityUrls(false);
-    }
-  };
-
-  const handleReviewIdentity = async (decision: 'verified' | 'rejected') => {
-    if (!selectedIdentity) return;
-    setIsProcessingIdentity(true);
-    try {
-      const res = await identityService.reviewIdentityVerification(selectedIdentity.id, decision);
-      if (res.success) {
-        const remaining = identities.filter(i => i.id !== selectedIdentity.id);
-        setIdentities(remaining);
-        setFeedbackToast(
-          decision === 'verified'
-            ? `Resident ${selectedIdentity.name} verified! KYC documents auto-purged per DPDP Act.`
-            : `Resident ${selectedIdentity.name} identity rejected.`
-        );
-        setTimeout(() => setFeedbackToast(null), 3000);
-
-        if (remaining.length > 0) {
-          handleSelectIdentity(remaining[0]);
-        } else {
-          setSelectedIdentity(null);
-          setSelfieSignedUrl(null);
-          setIdProofSignedUrl(null);
-        }
-        onSubmissionReviewed?.();
-      } else {
-        alert(res.error || 'Failed to review identity');
-      }
-    } catch (err: any) {
-      alert(err.message || 'Error reviewing identity');
-    } finally {
-      setIsProcessingIdentity(false);
-    }
-  };
 
   const handleSelectSubmission = async (sub: VerificationSubmissionWithUser) => {
     setSelectedSub(sub);
@@ -365,7 +283,7 @@ export const AdminReviewQueueModal: React.FC<AdminReviewQueueModalProps> = ({
                       : 'text-[#858C87] hover:text-[#252B28]'
                   }`}
                 >
-                  Tab 1: User KYC ({identities.length})
+                  Tab 1: Face checks ({faceCount})
                 </button>
                 <span className="text-[#858C87]/40">·</span>
                 <button
@@ -402,15 +320,15 @@ export const AdminReviewQueueModal: React.FC<AdminReviewQueueModalProps> = ({
             <button
               type="button"
               onClick={() => {
-                loadIdentities();
+                setFaceReloadKey(k => k + 1);
                 loadSubmissions();
                 loadWalkthroughs();
               }}
-              disabled={loading || loadingWalkthroughs || loadingIdentities}
+              disabled={loading || loadingWalkthroughs}
               className="p-2 rounded-xl bg-[#F4F5F1] hover:bg-[#E9EBE6] text-[#252B28] transition"
               title="Refresh Queue"
             >
-              <RotateCcw className={`w-4 h-4 ${(loading || loadingWalkthroughs || loadingIdentities) ? 'animate-spin' : ''}`} />
+              <RotateCcw className={`w-4 h-4 ${(loading || loadingWalkthroughs) ? 'animate-spin' : ''}`} />
             </button>
             <button
               type="button"
@@ -438,242 +356,17 @@ export const AdminReviewQueueModal: React.FC<AdminReviewQueueModalProps> = ({
           )}
         </AnimatePresence>
 
-        {/* TAB 0: LIVE SELFIE & ID PROOF (DPDP COMPLIANT AUTO-PURGE) */}
+        {/* TAB 0: FACE CHECKS (manual review) */}
         {activeTab === 'identity' && (
-          <div className="flex-1 overflow-hidden grid grid-cols-1 md:grid-cols-12">
-            {/* Identities Sidebar (List) */}
-            <div className="md:col-span-4 border-r border-[#E9EBE6] bg-white overflow-y-auto p-4 space-y-2">
-              <div className="text-[11px] font-bold uppercase tracking-wider text-[#858C87] px-2 mb-2">
-                Pending Identity Reviews ({identities.length})
-              </div>
-
-              {loadingIdentities && identities.length === 0 ? (
-                <div className="p-8 text-center text-xs text-[#858C87] flex flex-col items-center gap-2">
-                  <Loader2 className="w-5 h-5 animate-spin text-[#345348]" />
-                  <span>Loading identity submissions...</span>
-                </div>
-              ) : identities.length === 0 ? (
-                <div className="p-8 text-center bg-[#F8F7F3] rounded-2xl border border-dashed border-[#E9EBE6] text-[#858C87] text-xs">
-                  <CheckCircle2 className="w-8 h-8 text-[#345348] mx-auto mb-2 opacity-50" />
-                  <span>Queue is clear! Zero pending identity verifications.</span>
-                </div>
-              ) : (
-                identities.map(item => {
-                  const isSelected = selectedIdentity?.id === item.id;
-                  return (
-                    <button
-                      key={item.id}
-                      type="button"
-                      onClick={() => handleSelectIdentity(item)}
-                      className={`w-full text-left p-3 rounded-2xl transition border flex items-center gap-3 ${
-                        isSelected
-                          ? 'bg-[#345348]/10 border-[#345348] shadow-sm'
-                          : 'bg-[#F8F7F3] border-transparent hover:bg-[#E9EBE6]'
-                      }`}
-                    >
-                      <div className="w-10 h-10 rounded-full bg-[#E9EBE6] overflow-hidden shrink-0 flex items-center justify-center font-bold text-xs text-[#345348]">
-                        {item.name ? item.name.charAt(0).toUpperCase() : 'U'}
-                      </div>
-                      <div className="flex-1 min-w-0">
-                        <div className="flex items-center justify-between">
-                          <span className="font-bold text-xs text-[#1C221F] truncate">
-                            {item.name}
-                          </span>
-                          <span className="text-[10px] text-[#858C87]">
-                            {item.created_at ? new Date(item.created_at).toLocaleDateString('en-IN', { month: 'short', day: 'numeric' }) : 'Recent'}
-                          </span>
-                        </div>
-                        <p className="text-[11px] text-[#5A6560] truncate">
-                          {item.locality || 'Pune'} · {item.email || 'Resident'}
-                        </p>
-                      </div>
-                    </button>
-                  );
-                })
-              )}
-            </div>
-
-            {/* Identity Detail & Review Main Area */}
-            <div className="md:col-span-8 bg-[#F8F7F3] overflow-y-auto p-6 flex flex-col justify-between">
-              {selectedIdentity ? (
-                <div className="space-y-4">
-                  {/* Identity Header */}
-                  <div className="flex items-center justify-between bg-white p-4 rounded-2xl border border-[#E9EBE6]">
-                    <div>
-                      <span className="text-[10px] font-bold uppercase tracking-wider text-[#345348] block">
-                        Identity Verification Review · Zero-Fake KYC
-                      </span>
-                      <h3 className="font-serif text-lg font-bold text-[#243B35]">
-                        {selectedIdentity.name}
-                      </h3>
-                      <p className="text-xs text-[#858C87]">
-                        {selectedIdentity.locality || 'Pune'} · {selectedIdentity.email}
-                      </p>
-                      {selectedIdentity.aadhaar_last4 && (
-                        <p className="text-xs font-mono text-[#345348] font-bold mt-1">
-                          Masked Aadhaar Last 4: <span className="bg-[#DCE7DC] px-2 py-0.5 rounded border border-[#345348]/20">XXXX - XXXX - {selectedIdentity.aadhaar_last4}</span>
-                        </p>
-                      )}
-                    </div>
-                    <span className="px-3 py-1 rounded-full bg-[#DCE7DC] text-[#345348] font-bold text-xs flex items-center gap-1">
-                      <ShieldCheck className="w-3.5 h-3.5" />
-                      <span>Pending Verification</span>
-                    </span>
-                  </div>
-
-                  {/* 6 Profile Photos Preview */}
-                  {((selectedIdentity.photo_urls && selectedIdentity.photo_urls.length > 0) || (selectedIdentity.photos && selectedIdentity.photos.length > 0)) && (
-                    <div className="bg-white p-3.5 rounded-2xl border border-[#E9EBE6] space-y-2">
-                      <div className="flex items-center justify-between">
-                        <span className="text-xs font-bold text-[#14221E] flex items-center gap-1.5">
-                          <Camera className="w-3.5 h-3.5 text-[#345348]" />
-                          <span>Applicant's 6-Photo Editorial Gallery</span>
-                        </span>
-                        <span className="text-[10px] font-mono text-[#5A6560]">
-                          {(selectedIdentity.photo_urls || selectedIdentity.photos || []).filter(Boolean).length} / 6 Uploaded
-                        </span>
-                      </div>
-                      <div className="grid grid-cols-6 gap-2">
-                        {(selectedIdentity.photo_urls || selectedIdentity.photos || []).slice(0, 6).map((url, i) => (
-                          <div key={i} className="aspect-[3/4] rounded-xl overflow-hidden bg-[#E9EBE6] border border-[#E9EBE6] relative">
-                            {url ? (
-                              <img src={url} alt={`Profile Photo ${i + 1}`} className="w-full h-full object-cover" />
-                            ) : (
-                              <div className="w-full h-full flex items-center justify-center text-[10px] text-[#858C87]">Empty</div>
-                            )}
-                            <span className="absolute bottom-1 left-1 text-[8px] font-bold bg-black/60 text-white px-1 rounded">#{i + 1}</span>
-                          </div>
-                        ))}
-                      </div>
-                    </div>
-                  )}
-
-                  {/* Two Inspection Cards: Live Selfie & ID Proof */}
-                  <div className="grid grid-cols-1 sm:grid-cols-2 gap-4">
-                    {/* 1. Live Selfie */}
-                    <div className="bg-white p-3.5 rounded-2xl border border-[#E9EBE6] space-y-2">
-                      <div className="flex items-center justify-between">
-                        <span className="text-xs font-bold text-[#14221E] flex items-center gap-1.5">
-                          <Camera className="w-3.5 h-3.5 text-[#345348]" />
-                          <span>1. Live Camera Selfie</span>
-                        </span>
-                        <span className="text-[10px] font-semibold text-[#345348] bg-[#DCE7DC] px-2 py-0.5 rounded-full">
-                          Liveness
-                        </span>
-                      </div>
-
-                      <div className="relative aspect-[3/4] max-h-[260px] rounded-xl overflow-hidden bg-black flex items-center justify-center">
-                        {loadingIdentityUrls ? (
-                          <div className="flex flex-col items-center gap-2 text-white/70 text-xs">
-                            <Loader2 className="w-6 h-6 animate-spin text-[#DCE7DC]" />
-                            <span>Generating signed URL...</span>
-                          </div>
-                        ) : selfieSignedUrl ? (
-                          <img
-                            src={selfieSignedUrl}
-                            alt="Live Selfie"
-                            className="w-full h-full object-cover"
-                          />
-                        ) : (
-                          <div className="text-white/60 text-xs p-4 text-center">
-                            Selfie snapshot not found in private storage.
-                          </div>
-                        )}
-                      </div>
-                    </div>
-
-                    {/* 2. ID Document */}
-                    <div className="bg-white p-3.5 rounded-2xl border border-[#E9EBE6] space-y-2">
-                      <div className="flex items-center justify-between">
-                        <span className="text-xs font-bold text-[#14221E] flex items-center gap-1.5">
-                          <FileText className="w-3.5 h-3.5 text-[#345348]" />
-                          <span>2. ID Document</span>
-                        </span>
-                        <span className="text-[10px] font-semibold text-[#345348] bg-[#DCE7DC] px-2 py-0.5 rounded-full">
-                          ID Proof
-                        </span>
-                      </div>
-
-                      <div className="relative aspect-[3/4] max-h-[260px] rounded-xl overflow-hidden bg-black flex items-center justify-center">
-                        {loadingIdentityUrls ? (
-                          <div className="flex flex-col items-center gap-2 text-white/70 text-xs">
-                            <Loader2 className="w-6 h-6 animate-spin text-[#DCE7DC]" />
-                            <span>Generating signed URL...</span>
-                          </div>
-                        ) : idProofSignedUrl ? (
-                          selectedIdentity.id_proof_path?.endsWith('.pdf') ? (
-                            <div className="p-4 text-center text-white space-y-2">
-                              <FileText className="w-10 h-10 text-[#DCE7DC] mx-auto" />
-                              <p className="text-xs">PDF Document Attached</p>
-                              <a
-                                href={idProofSignedUrl}
-                                target="_blank"
-                                rel="noopener noreferrer"
-                                className="inline-block px-3 py-1.5 rounded-full bg-[#345348] text-white text-xs font-bold"
-                              >
-                                View PDF Document
-                              </a>
-                            </div>
-                          ) : (
-                            <img
-                              src={idProofSignedUrl}
-                              alt="ID Proof"
-                              className="w-full h-full object-contain"
-                            />
-                          )
-                        ) : (
-                          <div className="text-white/60 text-xs p-4 text-center">
-                            ID Document not found in private storage.
-                          </div>
-                        )}
-                      </div>
-                    </div>
-                  </div>
-
-                  {/* DPDP Compliance Notice */}
-                  <div className="p-3.5 rounded-2xl bg-[#DCE7DC]/40 border border-[#345348]/25 text-xs space-y-1 text-[#243B35]">
-                    <span className="font-bold flex items-center gap-1.5">
-                      <ShieldCheck className="w-3.5 h-3.5 text-[#345348]" />
-                      <span>DPDP Compliance &amp; Zero Stored PII</span>
-                    </span>
-                    <p className="text-[11px] leading-relaxed">
-                      Confirm that the facial features in the live selfie match the photo on the student/work ID.
-                      When you approve, TrueNest's auto-purge permanently deletes the raw selfie and ID proof from storage.
-                    </p>
-                  </div>
-
-                  {/* Decision Action Buttons */}
-                  <div className="pt-2 flex flex-wrap items-center justify-end gap-3">
-                    <button
-                      type="button"
-                      onClick={() => handleReviewIdentity('rejected')}
-                      disabled={isProcessingIdentity}
-                      className="px-5 py-2.5 rounded-2xl bg-white hover:bg-rose-50 text-rose-700 border border-rose-200 text-xs font-bold transition active:scale-95"
-                    >
-                      Reject Verification
-                    </button>
-                    <button
-                      type="button"
-                      onClick={() => handleReviewIdentity('verified')}
-                      disabled={isProcessingIdentity}
-                      className="px-6 py-2.5 rounded-2xl bg-[#345348] hover:bg-[#243B35] text-white text-xs font-bold transition flex items-center gap-2 shadow-minimal-sm active:scale-95"
-                    >
-                      {isProcessingIdentity ? (
-                        <Loader2 className="w-4 h-4 animate-spin text-[#DCE7DC]" />
-                      ) : (
-                        <ShieldCheck className="w-4 h-4 text-[#DCE7DC]" />
-                      )}
-                      <span>Approve &amp; Purge KYC Storage</span>
-                    </button>
-                  </div>
-                </div>
-              ) : (
-                <div className="h-full flex items-center justify-center text-xs text-[#858C87]">
-                  Select an applicant from the sidebar to inspect selfie and ID proof
-                </div>
-              )}
-            </div>
-          </div>
+          <FaceReviewPanel
+            reloadKey={faceReloadKey}
+            onCountChange={setFaceCount}
+            onReviewed={message => {
+              setFeedbackToast(message);
+              setTimeout(() => setFeedbackToast(null), 3000);
+              onSubmissionReviewed?.();
+            }}
+          />
         )}
 
         {/* TAB 1: RESIDENT LIVENESS */}

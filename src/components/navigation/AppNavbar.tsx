@@ -17,9 +17,12 @@ import { useAuth } from '../../context/AuthContext';
 import { useUnreadTotal } from '../../context/UnreadContext';
 import { NotificationBell } from '../NotificationCenter';
 import { preloadRoute } from '../../utils/queryCache';
+import { useFaceVerification } from '../../context/FaceVerificationContext';
+import { formatFaceDate } from '../TrustBadgeStrip';
 
 export const AppNavbar: React.FC = () => {
   const { user, profile, signOut } = useAuth();
+  const { isVerified: faceVerified, verifiedAt: faceVerifiedAt, status: faceStatus, openVerification } = useFaceVerification();
   const navigate = useNavigate();
   const location = useLocation();
 
@@ -218,11 +221,23 @@ export const AppNavbar: React.FC = () => {
                     <div className="px-3.5 py-2.5 border-b border-[#252B28]/[0.06] mb-1">
                       <p className="text-xs font-bold text-[#252B28] truncate">{displayName}</p>
                       <p className="text-[10px] text-[#858C87] truncate">{user.email}</p>
-                      {profile?.is_verified && (
+                      {faceVerified ? (
                         <div className="flex items-center gap-1 text-[10px] text-[#345348] font-semibold mt-1">
                           <ShieldCheck className="w-3 h-3 text-[#345348]" strokeWidth={1.65} />
-                          <span>Verified Resident</span>
+                          <span>Face verified{faceVerifiedAt ? ` · ${formatFaceDate(faceVerifiedAt)}` : ''}</span>
                         </div>
+                      ) : (
+                        <button
+                          type="button"
+                          onClick={() => {
+                            setProfileDropdownOpen(false);
+                            openVerification('profile');
+                          }}
+                          className="flex items-center gap-1 text-[10px] text-amber-800 font-semibold mt-1 hover:underline"
+                        >
+                          <ShieldCheck className="w-3 h-3 text-amber-700" strokeWidth={1.65} />
+                          <span>{faceStatus === 'manual_review' ? 'Face check in review' : 'Verify your face'}</span>
+                        </button>
                       )}
                     </div>
 

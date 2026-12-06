@@ -4,6 +4,7 @@ import { Briefcase, CalendarDays, Check, Home, MapPin, Search, Wallet } from 'lu
 import ProfilePhoto from '../common/ProfilePhoto';
 import DemoTag from '../common/DemoTag';
 import TrustBadgeStrip from '../TrustBadgeStrip';
+import { isFaceVerifiedProfile } from '../../services/faceVerificationService';
 import { DEMO_PROMPTS } from '../../data/sampleData';
 import { mainPhoto, type DeckItem, type SwipeDirection } from './deckTypes';
 
@@ -168,7 +169,8 @@ export const SwipeCard: React.FC<SwipeCardProps> = ({
               ))}
             </ul>
             <TrustBadgeStrip
-              identityVerified={Boolean(p.identity_verified || p.is_verified)}
+              faceVerified={isFaceVerifiedProfile(p)}
+              faceVerifiedAt={p.face_verified_at}
               verifiedInstitution={p.verified_institution}
               compact
               className="mt-2 empty:hidden"

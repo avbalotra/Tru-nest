@@ -1,9 +1,11 @@
 import React from 'react';
-import { ShieldCheck, Video, Building2, Lock, ArrowRight, CheckCircle2 } from 'lucide-react';
+import { ScanFace, Video, Building2, Lock, ArrowRight } from 'lucide-react';
 import { playTap } from '../utils/soundEngine';
 
 export interface TrustBadgeStripProps {
-  identityVerified?: boolean;
+  /** Passed the live face check against their main photo. */
+  faceVerified?: boolean;
+  faceVerifiedAt?: string | null;
   spaceVerified?: boolean;
   verifiedInstitution?: string | null;
   isOwnerPending?: boolean;
@@ -14,27 +16,28 @@ export interface TrustBadgeStripProps {
 }
 
 export const TrustBadgeStrip: React.FC<TrustBadgeStripProps> = ({
-  identityVerified = false,
+  faceVerified = false,
+  faceVerifiedAt,
   spaceVerified = false,
   verifiedInstitution,
   isOwnerPending = false,
-  kycProgressText = 'Complete KYC to Unlock Live Feed · 2/3 Done',
+  kycProgressText = 'Verify your face to unlock Flatmates and Homes',
   onOpenVerification,
   compact = false,
   className = '',
 }) => {
   return (
     <div className={`flex flex-wrap items-center gap-1.5 select-none ${className}`}>
-      {/* 1. Verified Identity Shield */}
-      {identityVerified && (
+      {/* 1. Face verified */}
+      {faceVerified && (
         <span
-          className={`inline-flex items-center gap-1 rounded-full font-bold bg-[#345348] text-[#F8F7F3] border border-[#345348]/40 shadow-minimal-xs tracking-tight transition hover:bg-[#253D35] ${
+          className={`inline-flex items-center gap-1 rounded-full font-bold bg-[#345348] text-[#F8F7F3] border border-[#345348]/40 shadow-minimal-xs tracking-tight ${
             compact ? 'px-2 py-0.5 text-[9px]' : 'px-2.5 py-0.5 text-[10px]'
           }`}
-          title="Verified Resident Identity: Live front-camera selfie matched with Masked Aadhaar"
+          title={`Face verified: a live face scan matched their main profile photo${faceVerifiedAt ? ` on ${formatFaceDate(faceVerifiedAt)}` : ''}`}
         >
-          <ShieldCheck className="w-3 h-3 text-[#DCE7DC] shrink-0" strokeWidth={1.75} />
-          <span>Aadhaar &amp; Face Verified</span>
+          <ScanFace className="w-3 h-3 text-[#DCE7DC] shrink-0" strokeWidth={1.75} />
+          <span>Face verified{faceVerifiedAt && !compact ? ` · ${formatFaceDate(faceVerifiedAt)}` : ''}</span>
         </span>
       )}
 
@@ -65,7 +68,7 @@ export const TrustBadgeStrip: React.FC<TrustBadgeStripProps> = ({
       )}
 
       {/* 4. Pending Verification State (Owner Only) */}
-      {isOwnerPending && !identityVerified && !spaceVerified && (
+      {isOwnerPending && !faceVerified && !spaceVerified && (
         <button
           type="button"
           onClick={e => {
@@ -76,7 +79,7 @@ export const TrustBadgeStrip: React.FC<TrustBadgeStripProps> = ({
           className={`inline-flex items-center gap-1.5 rounded-full font-bold bg-[#FBF5EC] hover:bg-[#F3EADB] text-[#7A4B1A] border border-[#DFCEBA] shadow-minimal-xs transition active:scale-95 text-left cursor-pointer ${
             compact ? 'px-2 py-0.5 text-[9px]' : 'px-2.5 py-0.5 text-[10px]'
           }`}
-          title="Click to complete live biometric KYC and unlock 100% marketplace visibility"
+          title="Take the 30-second face check to unlock Flatmates and Homes"
         >
           <Lock className="w-3 h-3 text-[#7A4B1A] shrink-0" strokeWidth={1.75} />
           <span className="truncate max-w-[210px]">{kycProgressText}</span>
@@ -86,5 +89,11 @@ export const TrustBadgeStrip: React.FC<TrustBadgeStripProps> = ({
     </div>
   );
 };
+
+/** "4 Dec 2026" */
+export function formatFaceDate(iso: string): string {
+  const d = new Date(iso);
+  return Number.isNaN(d.getTime()) ? '' : d.toLocaleDateString('en-IN', { day: 'numeric', month: 'short', year: 'numeric' });
+}
 
 export default TrustBadgeStrip;
