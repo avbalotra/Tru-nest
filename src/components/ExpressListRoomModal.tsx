@@ -22,10 +22,9 @@ import {
   Trash2,
 } from 'lucide-react';
 import { useAuth } from '../context/AuthContext';
+import { useFaceVerification } from '../context/FaceVerificationContext';
 import { propertyService, type PropertyInsert } from '../services/propertyService';
-import { identityService } from '../services/identityService';
 import { playTap, playSuccess } from '../utils/soundEngine';
-import IdentityVerificationModal from './IdentityVerificationModal';
 import DatePicker, { isoDate } from './common/DatePicker';
 
 export interface ExpressListRoomModalProps {
@@ -69,7 +68,8 @@ export const ExpressListRoomModal: React.FC<ExpressListRoomModalProps> = ({
   onClose,
   onSuccess,
 }) => {
-  const { user, profile, refreshProfile } = useAuth();
+  const { user, profile } = useAuth();
+  const { isVerified: isIdentityVerified, openVerification } = useFaceVerification();
 
   // Modal Step State: 1 = KYC & Basic Details, 2 = 5-8 Room Photos, 3 = 10s Walkthrough & Inspection Scheduler, 4 = Success Tracker
   const [currentStep, setCurrentStep] = useState<1 | 2 | 3 | 4>(1);
@@ -107,9 +107,6 @@ export const ExpressListRoomModal: React.FC<ExpressListRoomModalProps> = ({
     return d.toISOString().split('T')[0];
   });
   const [inspectionSlot, setInspectionSlot] = useState(TIME_SLOTS[0]);
-
-  // KYC Modal trigger
-  const [isKycModalOpen, setIsKycModalOpen] = useState(false);
 
   // Submission State
   const [isSubmitting, setIsSubmitting] = useState(false);
@@ -325,9 +322,6 @@ export const ExpressListRoomModal: React.FC<ExpressListRoomModalProps> = ({
   };
 
   const has6Photos = Boolean(profile?.photos && profile.photos.filter(Boolean).length >= 6);
-  const isIdentityVerified = Boolean(
-    profile?.identity_verified || profile?.identity_verification_status === 'verified'
-  );
   const isOwnerKycComplete = isIdentityVerified && has6Photos;
 
   if (!isOpen) return null;
@@ -378,7 +372,7 @@ export const ExpressListRoomModal: React.FC<ExpressListRoomModalProps> = ({
               }`}
             >
               <span className="w-4 h-4 rounded-full bg-[#345348]/10 text-[10px] flex items-center justify-center font-mono">1</span>
-              <span>Details &amp; KYC</span>
+              <span>Details &amp; face check</span>
             </button>
 
             <button
@@ -422,11 +416,11 @@ export const ExpressListRoomModal: React.FC<ExpressListRoomModalProps> = ({
                       <ShieldCheck className="w-5 h-5 text-amber-700 shrink-0 mt-0.5" />
                       <div>
                         <h4 className="text-xs font-bold text-amber-900">
-                          Mandatory Homeowner Identity Verification
+                          Hosts must be face verified
                         </h4>
                         <p className="text-[11px] text-amber-800 leading-relaxed">
                           {!isIdentityVerified
-                            ? 'To protect tenants from unverified brokers, every host must complete a live selfie & Masked Aadhaar check before their listing goes live.'
+                            ? 'To protect tenants from brokers and fake listings, every host passes a 30-second live face check before their listing goes live.'
                             : 'Host profile requires 6 verified gallery photos in your Profile before publishing listings publicly.'}
                         </p>
                       </div>
@@ -434,10 +428,10 @@ export const ExpressListRoomModal: React.FC<ExpressListRoomModalProps> = ({
                     {!isIdentityVerified ? (
                       <button
                         type="button"
-                        onClick={() => setIsKycModalOpen(true)}
+                        onClick={() => openVerification('profile')}
                         className="px-3.5 py-1.5 rounded-xl bg-[#345348] hover:bg-[#253D35] text-white text-xs font-bold shrink-0 transition"
                       >
-                        Verify Identity →
+                        Verify now →
                       </button>
                     ) : (
                       <span className="text-[10px] font-bold bg-amber-200 text-amber-900 px-2.5 py-1 rounded-full shrink-0">
@@ -449,7 +443,7 @@ export const ExpressListRoomModal: React.FC<ExpressListRoomModalProps> = ({
                   <div className="p-3.5 rounded-2xl bg-[#DCE7DC]/70 border border-[#345348]/25 flex items-center justify-between text-xs text-[#243B35]">
                     <div className="flex items-center gap-2">
                       <CheckCircle2 className="w-4 h-4 text-[#345348]" />
-                      <span className="font-bold">Homeowner Identity Verified (6 Photos + Masked Aadhaar &amp; Liveness)</span>
+                      <span className="font-bold">Host verified (6 photos + live face check)</span>
                     </div>
                     <span className="text-[10px] bg-[#345348] text-white px-2.5 py-0.5 rounded-full font-bold">
                       Verified Host ✓
@@ -1007,7 +1001,7 @@ export const ExpressListRoomModal: React.FC<ExpressListRoomModalProps> = ({
 
                     <div className="flex items-center gap-2.5 text-xs text-[#345348] font-bold">
                       <div className="w-5 h-5 rounded-full bg-[#345348] text-white flex items-center justify-center text-[10px]">✓</div>
-                      <span>Host KYC Check (Masked Aadhaar + Liveness)</span>
+                      <span>Host face check</span>
                     </div>
 
                     <div className="flex items-center gap-2.5 text-xs text-amber-800 font-bold">
@@ -1034,16 +1028,6 @@ export const ExpressListRoomModal: React.FC<ExpressListRoomModalProps> = ({
           </div>
         </motion.div>
       </div>
-
-      {/* KYC Verification Modal */}
-      {user && (
-        <IdentityVerificationModal
-          isOpen={isKycModalOpen}
-          onClose={() => setIsKycModalOpen(false)}
-          userId={user.id}
-          onVerificationSubmitted={() => refreshProfile()}
-        />
-      )}
     </>
   );
 };

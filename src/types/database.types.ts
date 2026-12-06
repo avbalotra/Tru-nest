@@ -3,6 +3,8 @@
  * Complete schema definition for 13 public tables matching supabase/migrations/20261114000000_nestr_schema.sql
  */
 
+export type FaceVerificationStatus = 'pending' | 'verified' | 'failed' | 'manual_review';
+
 export type Json =
   | string
   | number
@@ -47,10 +49,11 @@ export interface Database {
           photo_urls?: string[];
           identity_verified?: boolean;
           identity_verification_status?: 'unverified' | 'pending' | 'verified' | 'rejected';
-          aadhaar_last4?: string | null;
           selfie_path?: string | null;
-          aadhaar_doc_path?: string | null;
           id_proof_path?: string | null;
+          /** NULL = never tried. Only the face-verification RPCs can change it. */
+          face_verification_status?: FaceVerificationStatus | null;
+          face_verified_at?: string | null;
           onboarding_completed: boolean;
           created_at: string;
           updated_at: string;
@@ -87,10 +90,11 @@ export interface Database {
           photo_urls?: string[];
           identity_verified?: boolean;
           identity_verification_status?: 'unverified' | 'pending' | 'verified' | 'rejected';
-          aadhaar_last4?: string | null;
           selfie_path?: string | null;
-          aadhaar_doc_path?: string | null;
           id_proof_path?: string | null;
+          /** NULL = never tried. Only the face-verification RPCs can change it. */
+          face_verification_status?: FaceVerificationStatus | null;
+          face_verified_at?: string | null;
           onboarding_completed?: boolean;
           created_at?: string;
           updated_at?: string;
@@ -127,10 +131,11 @@ export interface Database {
           photo_urls?: string[];
           identity_verified?: boolean;
           identity_verification_status?: 'unverified' | 'pending' | 'verified' | 'rejected';
-          aadhaar_last4?: string | null;
           selfie_path?: string | null;
-          aadhaar_doc_path?: string | null;
           id_proof_path?: string | null;
+          /** NULL = never tried. Only the face-verification RPCs can change it. */
+          face_verification_status?: FaceVerificationStatus | null;
+          face_verified_at?: string | null;
           onboarding_completed?: boolean;
           created_at?: string;
           updated_at?: string;
@@ -1056,6 +1061,44 @@ export interface Database {
         Args: Record<string, never>;
         Returns: number;
       };
+      start_face_verification: {
+        Args: Record<string, never>;
+        Returns: { session_id: string; actions: string[]; attempts_remaining: number; status: string; expires_at: string }[];
+      };
+      submit_face_verification: {
+        Args: {
+          p_session_id: string;
+          p_capture_descriptor: number[] | null;
+          p_reference_descriptor: number[] | null;
+          p_reference_photo_url: string;
+          p_completed_actions: string[];
+        };
+        Returns: { status: FaceVerificationStatus; match_distance: number | null; attempts_remaining: number; reason: string | null }[];
+      };
+      get_my_face_verification: {
+        Args: Record<string, never>;
+        Returns: { status: FaceVerificationStatus | null; verified_at: string | null; attempts_remaining: number }[];
+      };
+      get_face_review_queue: {
+        Args: Record<string, never>;
+        Returns: {
+          user_id: string;
+          name: string;
+          email: string | null;
+          locality: string | null;
+          profile_photo_url: string | null;
+          reference_photo_url: string | null;
+          capture_path: string | null;
+          match_distance: number | null;
+          liveness_passed: boolean | null;
+          attempts: number;
+          submitted_at: string | null;
+        }[];
+      };
+      review_face_verification: {
+        Args: { p_user_id: string; p_decision: 'verified' | 'rejected'; p_note?: string | null };
+        Returns: string;
+      };
       get_discover_feed: {
         Args: {
           p_limit?: number;
@@ -1150,9 +1193,10 @@ export type PublicProfileRow = Pick<
   | 'id' | 'name' | 'age' | 'gender' | 'profession' | 'company' | 'city' | 'locality' | 'budget'
   | 'move_in_date' | 'about' | 'image_url' | 'photos' | 'photo_urls' | 'interests' | 'three_words'
   | 'match_preferences' | 'has_room' | 'role_mode' | 'preferred_gender' | 'onboarding_completed'
-  | 'is_verified' | 'identity_verified' | 'verified_institution' | 'created_at' | 'updated_at'
+  | 'is_verified' | 'identity_verified' | 'verified_institution' | 'face_verification_status'
+  | 'face_verified_at' | 'created_at' | 'updated_at'
 > & { is_demo?: boolean | null };
 
 /** Comma-separated select list matching PublicProfileRow, for embeds/selects. */
 export const PUBLIC_PROFILE_COLUMNS =
-  'id, name, age, gender, profession, company, city, locality, budget, move_in_date, about, image_url, photos, photo_urls, interests, three_words, match_preferences, has_room, role_mode, preferred_gender, onboarding_completed, is_demo, is_verified, identity_verified, verified_institution, created_at, updated_at';
+  'id, name, age, gender, profession, company, city, locality, budget, move_in_date, about, image_url, photos, photo_urls, interests, three_words, match_preferences, has_room, role_mode, preferred_gender, onboarding_completed, is_demo, is_verified, identity_verified, verified_institution, face_verification_status, face_verified_at, created_at, updated_at';

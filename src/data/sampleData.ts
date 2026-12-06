@@ -50,6 +50,9 @@ export const SAMPLE_PROFILES: ProfileRow[] = ENABLE_SAMPLE_DATA
         date_of_birth: null,
         is_verified: false,
         identity_verified: false,
+        // Demo people count as face verified, so they pass the same gate as real people.
+        face_verification_status: 'verified',
+        face_verified_at: CREATED_AT,
         verification_submitted: false,
         onboarding_completed: true,
         created_at: CREATED_AT,

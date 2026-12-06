@@ -124,7 +124,7 @@ export const verificationService = {
    * and creates an official verification request.
    *
    * SECURITY & PRIVACY GUARANTEE:
-   * - ZERO government identification numbers (No Aadhaar, PAN, Passport, DL).
+   * - ZERO government identification numbers or ID documents.
    * - File is uploaded to private storage bucket with strict access controls.
    * - Public URLs are NEVER generated.
    */
