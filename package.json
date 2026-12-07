@@ -11,7 +11,9 @@
     "check:demo": "node scripts/check-demo-data.mjs"
   },
   "dependencies": {
+    "@mediapipe/tasks-vision": "1.2.3",
     "@supabase/supabase-js": "^2.119.0",
+    "@vladmandic/face-api": "1.7.15",
     "framer-motion": "^11.5.5",
     "lucide-react": "^0.378.0",
     "react": "^18.3.0",

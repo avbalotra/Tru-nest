@@ -18,6 +18,7 @@ import {
   Zap,
 } from 'lucide-react';
 import TrustBadgeStrip from './TrustBadgeStrip';
+import { isFaceVerifiedProfile } from '../services/faceVerificationService';
 import DemoTag from './common/DemoTag';
 import { useAuth } from '../context/AuthContext';
 import { calculateCompatibility } from '../utils/compatibility';
@@ -364,8 +365,8 @@ export const FlatmateCard: React.FC<FlatmateCardProps> = ({
                     <h3 className="text-lg font-bold text-white leading-tight font-serif drop-shadow-sm">
                       {profile.name}{profile.age ? `, ${profile.age}` : ''}
                     </h3>
-                    {(profile as ProfileRow).is_verified && (
-                      <span title="Verified Resident">
+                    {isFaceVerifiedProfile(profile) && (
+                      <span title="Face verified">
                         <ShieldCheck className="w-4 h-4 text-[#DCE7DC] shrink-0 drop-shadow-sm" />
                       </span>
                     )}
@@ -382,7 +383,8 @@ export const FlatmateCard: React.FC<FlatmateCardProps> = ({
                       </span>
                     )}
                     <TrustBadgeStrip
-                      identityVerified={Boolean((profile as any).identity_verified || (profile as ProfileRow).is_verified)}
+                      faceVerified={isFaceVerifiedProfile(profile)}
+                      faceVerifiedAt={(profile as ProfileRow).face_verified_at}
                       verifiedInstitution={(profile as any).verified_institution}
                       compact
                     />

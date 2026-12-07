@@ -4,6 +4,7 @@ import { Heart, ShieldCheck, MapPin, GraduationCap, Clock, Lock, Video, Play, Co
 import type { PropertyWithHost } from '../../services/propertyService';
 import { playBookmark, playTap } from '../../utils/soundEngine';
 import TrustBadgeStrip from '../TrustBadgeStrip';
+import { isFaceVerifiedProfile } from '../../services/faceVerificationService';
 
 export interface PropertyCardProps {
   property: PropertyWithHost;
@@ -40,7 +41,6 @@ export const PropertyCard: React.FC<PropertyCardProps> = ({
     'https://images.unsplash.com/photo-1534528741775-53994a69daeb?auto=format&fit=crop&w=120&q=80';
 
   const hostName = hostProfile?.name ? hostProfile.name.split(' ')[0] : 'Resident';
-  const isHostVerified = hostProfile?.is_verified ?? property.is_verified ?? false;
 
   // Format availability date e.g. "1 Dec" or "Immediate"
   const formatAvailableFrom = (dateStr: string | null | undefined): string => {
@@ -156,7 +156,8 @@ export const PropertyCard: React.FC<PropertyCardProps> = ({
           {/* Trust Shield Badge */}
           <TrustBadgeStrip
             spaceVerified={Boolean(property.space_verified)}
-            identityVerified={Boolean(isHostVerified)}
+            faceVerified={isFaceVerifiedProfile(hostProfile)}
+            faceVerifiedAt={hostProfile?.face_verified_at}
             verifiedInstitution={hostProfile?.verified_institution}
             isOwnerPending={isPendingInspection}
             compact

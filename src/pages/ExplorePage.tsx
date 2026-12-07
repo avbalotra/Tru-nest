@@ -36,8 +36,6 @@ import {
 } from '../services/propertyService';
 import ExpressListRoomModal from '../components/ExpressListRoomModal';
 import PropertyCard from '../components/property/PropertyCard';
-import IdentityVerificationModal from '../components/IdentityVerificationModal';
-import TrustBadgeStrip from '../components/TrustBadgeStrip';
 import { triggerInAppPillToast } from '../components/NotificationCenter';
 import { useAuth } from '../context/AuthContext';
 import { playNotificationChime, playBookmark, playSuccess, playTap } from '../utils/soundEngine';
@@ -71,10 +69,9 @@ const PUNE_LOCALITIES = [
 ];
 
 export const ExplorePage: React.FC = () => {
-  const { user, profile, refreshProfile } = useAuth();
+  const { user } = useAuth();
   const navigate = useNavigate();
   const [searchParams] = useSearchParams();
-  const [isKycModalOpen, setIsKycModalOpen] = useState(false);
 
   // Search & Filter State
   const [searchQuery, setSearchQuery] = useState('');
@@ -675,17 +672,6 @@ export const ExplorePage: React.FC = () => {
         <p className="text-xs sm:text-sm text-[#5A6560] mt-2.5 max-w-lg mx-auto font-sans leading-relaxed">
           Curated flats and rooms across Pune with verified lease terms, direct resident hosts, and zero brokerage fees.
         </p>
-
-        {/* Pending Verification Pill (Amber-sand progress indicator) */}
-        {user && (!profile?.identity_verified || !profile?.is_verified) && (
-          <div className="mt-3 flex justify-center">
-            <TrustBadgeStrip
-              isOwnerPending={true}
-              kycProgressText={`Complete KYC to Unlock Live Feed · ${(profile?.photos && profile.photos.filter(Boolean).length >= 6) ? '2/3' : '1/3'} Done`}
-              onOpenVerification={() => setIsKycModalOpen(true)}
-            />
-          </div>
-        )}
 
         {/* Top Host Actions: Express Dual-Sided List Room CTA & My Viewings */}
         <div className="flex flex-wrap items-center justify-center gap-2.5 mt-4">
@@ -1725,16 +1711,6 @@ export const ExplorePage: React.FC = () => {
           </div>
         )}
       </AnimatePresence>
-
-      {/* KYC Biometric Verification Modal */}
-      {user && (
-        <IdentityVerificationModal
-          isOpen={isKycModalOpen}
-          onClose={() => setIsKycModalOpen(false)}
-          userId={user.id}
-          onVerificationSubmitted={() => refreshProfile?.()}
-        />
-      )}
     </div>
   );
 };

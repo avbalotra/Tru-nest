@@ -466,7 +466,7 @@ export const AppleBentoGrid: React.FC = () => {
               Zero-ID Liveness Shield
             </h3>
             <p className="text-xs sm:text-sm text-[#5A6560] font-sans tracking-apple-body leading-relaxed mb-6">
-              Zero Aadhaar or PAN numbers stored. Ephemeral 5-second challenge-phrase liveness with encrypted 5-min signed URLs.
+              No ID documents or ID numbers. A live face scan matched to your main photo, with one private scan photo deleted 30 days after review.
             </p>
 
             {/* Specular Ephemeral Liveness Card */}

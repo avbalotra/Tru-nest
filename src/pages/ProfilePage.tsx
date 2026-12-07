@@ -33,7 +33,8 @@ import DemoTag from '../components/common/DemoTag';
 import { isDemoProfile } from '../data/sampleData';
 import { ResidentDossierCard } from '../components/discovery/ResidentDossierCard';
 import { InstitutionalVerificationCard } from '../components/profile/InstitutionalVerificationCard';
-import { TrustBadgeStrip } from '../components/TrustBadgeStrip';
+import { TrustBadgeStrip, formatFaceDate } from '../components/TrustBadgeStrip';
+import { isFaceVerifiedProfile } from '../services/faceVerificationService';
 import { playNotificationChime } from '../utils/soundEffects';
 
 const ProfilePage: React.FC = () => {
@@ -233,9 +234,9 @@ const ProfilePage: React.FC = () => {
                   </span>
                   <span className="text-[10px] text-[#858C87]">
                     {isDemoProfile(profile.id)
-                      ? 'Fictional demo person · not verified'
-                      : profile.is_verified || profile.identity_verified
-                      ? 'Verified Pune resident'
+                      ? 'Fictional demo person · counts as verified in demo mode'
+                      : isFaceVerifiedProfile(profile)
+                      ? 'Face verified resident'
                       : 'Not verified yet'}
                   </span>
                 </div>
@@ -243,16 +244,22 @@ const ProfilePage: React.FC = () => {
 
               <div className="pt-2.5 pb-2 border-t border-[#E9EBE6]">
                 <TrustBadgeStrip
-                  identityVerified={Boolean(profile.identity_verified ?? profile.is_verified)}
+                  faceVerified={isFaceVerifiedProfile(profile)}
+                  faceVerifiedAt={profile.face_verified_at}
                   verifiedInstitution={profile.verified_institution}
                 />
               </div>
 
               <div className="space-y-2 text-xs pt-2 border-t border-[#E9EBE6]">
                 <div className="flex items-center justify-between text-[#858C87]">
-                  <span>Identity Verification</span>
+                  <span>Face check</span>
                   <span className="font-semibold text-[#345348] flex items-center gap-1">
-                    <ShieldCheck className="w-3.5 h-3.5" /> {profile.is_verified ? 'Verified Video Selfie' : isDemoProfile(profile.id) ? 'Demo' : 'Active Account'}
+                    <ShieldCheck className="w-3.5 h-3.5" />{' '}
+                    {isDemoProfile(profile.id)
+                      ? 'Demo'
+                      : isFaceVerifiedProfile(profile)
+                      ? `Face verified${profile.face_verified_at ? ` · ${formatFaceDate(profile.face_verified_at)}` : ''}`
+                      : 'Not yet'}
                   </span>
                 </div>
                 {profile.verified_institution && (

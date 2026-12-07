@@ -16,6 +16,7 @@ import {
 } from 'lucide-react';
 import { identityService } from '../services/identityService';
 import { playTap, playSuccess } from '../utils/soundEngine';
+import { useFaceVerification } from '../context/FaceVerificationContext';
 
 export interface PhotoGalleryUploaderProps {
   photos: string[];
@@ -50,6 +51,7 @@ export const PhotoGalleryUploader: React.FC<PhotoGalleryUploaderProps> = ({
   const [localPreviews, setLocalPreviews] = useState<{ [slotIndex: number]: string }>({});
   const fileInputRefs = useRef<(HTMLInputElement | null)[]>([]);
   const prevFilledCountRef = useRef<number>(normalizedPhotos.filter(Boolean).length);
+  const { promptAfterPhotos, refresh: refreshFaceStatus, isVerified: faceVerified } = useFaceVerification();
 
   const filledCount = normalizedPhotos.filter(Boolean).length;
 
@@ -100,6 +102,11 @@ export const PhotoGalleryUploader: React.FC<PhotoGalleryUploaderProps> = ({
         nextPhotos[slotIndex] = publicUrl;
         onChange(nextPhotos);
 
+        // A new main photo resets a previous face check on the server.
+        if (slotIndex === 0 && faceVerified) refreshFaceStatus();
+        // Gallery just became complete: ask for the face check straight away.
+        if (nextPhotos.filter(Boolean).length === 6) promptAfterPhotos();
+
         // Clear preview
         setLocalPreviews(prev => {
           const next = { ...prev };
@@ -134,6 +141,7 @@ export const PhotoGalleryUploader: React.FC<PhotoGalleryUploaderProps> = ({
 
     const next = await identityService.deleteProfilePhoto(userId, slotIndex + 1, normalizedPhotos);
     onChange(next);
+    if (slotIndex === 0 && faceVerified) refreshFaceStatus();
   };
 
   const handleMove = async (e: React.MouseEvent, fromIdx: number, direction: 'left' | 'right') => {
@@ -149,6 +157,7 @@ export const PhotoGalleryUploader: React.FC<PhotoGalleryUploaderProps> = ({
 
     onChange(next);
     await identityService.updatePhotoUrls(userId, next);
+    if ((fromIdx === 0 || toIdx === 0) && faceVerified) refreshFaceStatus();
   };
 
   return (
