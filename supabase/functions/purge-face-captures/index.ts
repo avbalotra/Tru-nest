@@ -5,7 +5,9 @@
 // Which files are due is decided in SQL: public.face_captures_due_for_purge().
 //
 // Deploy:   supabase functions deploy purge-face-captures --no-verify-jwt
-// Secrets:  supabase secrets set PURGE_CRON_SECRET=<long random string>
+// Secret:   none to set. The cron job sends the Vault secret
+//           'face_purge_cron_secret' in x-cron-secret, and this function checks
+//           it with public.verify_face_purge_secret() (service_role only).
 // Schedule: supabase/migrations/20261204000300_schedule_face_capture_purge.sql
 //
 // SUPABASE_URL and SUPABASE_SERVICE_ROLE_KEY are provided by the platform.
@@ -15,14 +17,16 @@ import { createClient } from 'npm:@supabase/supabase-js@2.49.4';
 const BUCKET = 'face-verifications';
 
 Deno.serve(async req => {
-  const secret = Deno.env.get('PURGE_CRON_SECRET');
-  if (!secret || req.headers.get('x-cron-secret') !== secret) {
-    return new Response('Forbidden', { status: 403 });
-  }
-
   const admin = createClient(Deno.env.get('SUPABASE_URL')!, Deno.env.get('SUPABASE_SERVICE_ROLE_KEY')!, {
     auth: { persistSession: false },
   });
+
+  const { data: allowed } = await admin.rpc('verify_face_purge_secret', {
+    p_secret: req.headers.get('x-cron-secret') ?? '',
+  });
+  if (allowed !== true) {
+    return new Response('Forbidden', { status: 403 });
+  }
 
   let purged = 0;
   // Batches of 500 until nothing is due (bounded so one run can't loop forever).
