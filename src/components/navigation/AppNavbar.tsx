@@ -15,7 +15,7 @@ import {
 import BrandLogo from '../BrandLogo';
 import BrandWordmark from '../BrandWordmark';
 import { useAuth } from '../../context/AuthContext';
-import { messagingService } from '../../services/messagingService';
+import { useUnreadTotal } from '../../context/UnreadContext';
 import { NotificationBell } from '../NotificationCenter';
 import { preloadRoute } from '../../utils/queryCache';
 
@@ -25,7 +25,7 @@ export const AppNavbar: React.FC = () => {
   const location = useLocation();
 
   const [profileDropdownOpen, setProfileDropdownOpen] = useState(false);
-  const [unreadTotal, setUnreadTotal] = useState(0);
+  const { unreadTotal } = useUnreadTotal();
   const dropdownRef = useRef<HTMLDivElement>(null);
 
   // Close dropdown on outside click
@@ -38,24 +38,6 @@ export const AppNavbar: React.FC = () => {
     document.addEventListener('mousedown', handleClickOutside);
     return () => document.removeEventListener('mousedown', handleClickOutside);
   }, []);
-
-  // Fetch real unread message count
-  useEffect(() => {
-    if (!user) {
-      setUnreadTotal(0);
-      return;
-    }
-    let isMounted = true;
-    messagingService.getConversations(user.id).then(convs => {
-      if (isMounted) {
-        const count = convs.reduce((acc, c) => acc + (c.unreadCount || 0), 0);
-        setUnreadTotal(count);
-      }
-    });
-    return () => {
-      isMounted = false;
-    };
-  }, [user, location.pathname]);
 
   const handleSignOut = async () => {
     setProfileDropdownOpen(false);

@@ -39,7 +39,7 @@ const SettingsPage: React.FC = () => {
             initial={{ opacity: 0, y: -20, scale: 0.95 }}
             animate={{ opacity: 1, y: 0, scale: 1 }}
             exit={{ opacity: 0, y: -20, scale: 0.95 }}
-            className="fixed top-24 left-1/2 -translate-x-1/2 z-50 px-5 py-2.5 rounded-full bg-white/95 backdrop-blur-2xl border border-[#345348]/20 text-[#252B28] text-xs font-semibold shadow-minimal-md flex items-center gap-2"
+            className="fixed top-24 left-1/2 -translate-x-1/2 z-50 px-5 py-2.5 rounded-full bg-white/95 border border-[#345348]/20 text-[#252B28] text-xs font-semibold shadow-minimal-md flex items-center gap-2"
           >
             <Check className="w-3.5 h-3.5 text-[#345348]" />
             <span>Preferences updated successfully!</span>

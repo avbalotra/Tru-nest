@@ -1,5 +1,5 @@
 import { supabase, isSupabaseConfigured } from '../lib/supabase';
-import type { Database } from '../types/database.types';
+import { PUBLIC_PROFILE_COLUMNS, type Database } from '../types/database.types';
 import {
   SAMPLE_PROFILES,
   SAMPLE_LIFESTYLES,
@@ -12,6 +12,10 @@ export type ProfileRow = Database['public']['Tables']['profiles']['Row'];
 export type ProfileUpdate = Database['public']['Tables']['profiles']['Update'];
 export type LifestyleRow = Database['public']['Tables']['lifestyle_preferences']['Row'];
 export type LifestyleUpdate = Database['public']['Tables']['lifestyle_preferences']['Update'];
+export interface DiscoverFeedItem {
+  profile: ProfileRow;
+  lifestyle: LifestyleRow | null;
+}
 
 /**
  * Validates a photo before processing
@@ -146,27 +150,22 @@ export function calculateCompletionPercentage(
 
 export const profileService = {
   /**
-   * Fetch resident profile by ID (supports pre-launch sample profiles)
+   * Fetch the signed-in user's OWN full profile from the base table
+   * (RLS: owner or admin only). Use this for AuthContext / settings.
    */
-  async getProfile(profileId: string): Promise<ProfileRow | null> {
-    if (!profileId) return null;
+  async getOwnProfile(userId: string): Promise<ProfileRow | null> {
+    if (!userId || !isSupabaseConfigured) return null;
 
-    // Check pre-launch sample profiles
-    if (ENABLE_SAMPLE_DATA && isSampleId(profileId)) {
-      return SAMPLE_PROFILES.find(p => p.id === profileId) || null;
-    }
-
-    if (!isSupabaseConfigured) return null;
-
-    return getCachedOrFetch(`profile:${profileId}`, async () => {
+    // Key shares the `profile:<id>` prefix so updateProfile's invalidation clears it.
+    return getCachedOrFetch(`profile:${userId}:self`, async () => {
       const { data, error } = await supabase
         .from('profiles')
         .select('*')
-        .eq('id', profileId)
-        .single();
+        .eq('id', userId)
+        .maybeSingle();
 
       if (error) {
-        console.warn('Error fetching profile:', error.message);
+        console.warn('Error fetching own profile:', error.message);
         return null;
       }
       return data;
@@ -174,49 +173,86 @@ export const profileService = {
   },
 
   /**
-   * Fetch paginated profiles (seamlessly merges real registered profiles with pre-launch sample profiles).
-   * Cached for instant discover tab switching.
+   * Fetch another resident's PUBLIC profile by ID from the PII-free
+   * public_profiles view (supports pre-launch sample profiles).
    */
-  async getDiscoverProfiles(city?: string, page = 0, pageSize = 20): Promise<ProfileRow[]> {
-    const cacheKey = `discover:${city || 'All'}:${page}:${pageSize}`;
+  async getProfile(profileId: string): Promise<ProfileRow | null> {
+    if (!profileId) return null;
+
+    // Demo people are local only (the list is empty when demo mode is off)
+    if (isSampleId(profileId)) {
+      return SAMPLE_PROFILES.find(p => p.id === profileId) || null;
+    }
+
+    if (!isSupabaseConfigured) return null;
+
+    return getCachedOrFetch(`profile:${profileId}`, async () => {
+      const { data, error } = await supabase
+        .from('public_profiles')
+        .select(PUBLIC_PROFILE_COLUMNS)
+        .eq('id', profileId)
+        .maybeSingle();
+
+      if (error) {
+        console.warn('Error fetching profile:', error.message);
+        return null;
+      }
+      return data as unknown as ProfileRow | null;
+    }, 30000);
+  },
+
+  /**
+   * One page of the discover feed: profile + lifestyle in a single round trip via
+   * the get_discover_feed RPC (excludes self, already liked/passed and blocked
+   * residents server-side). Pre-launch sample profiles are appended after the
+   * real ones when ENABLE_SAMPLE_DATA is on.
+   */
+  async getDiscoverFeed(city?: string, page = 0, pageSize = 20): Promise<DiscoverFeedItem[]> {
+    const cacheKey = `discover:feed:${city || 'All'}:${page}:${pageSize}`;
 
     return getCachedOrFetch(cacheKey, async () => {
-      let realProfiles: ProfileRow[] = [];
+      const offset = page * pageSize;
+      let realItems: DiscoverFeedItem[] = [];
+      let realTotal = 0;
 
       if (isSupabaseConfigured) {
-        let query = supabase
-          .from('profiles')
-          .select('*')
-          .eq('onboarding_completed', true)
-          .order('created_at', { ascending: false });
-
-        if (city && city !== 'All' && city !== 'All Cities') {
-          query = query.ilike('city', city);
-        }
-
-        const { data, error } = await query;
+        const { data, error } = await supabase.rpc('get_discover_feed', {
+          p_limit: pageSize,
+          p_offset: offset,
+          p_city: city && city !== 'All' && city !== 'All Cities' ? city : null,
+        });
         if (error) {
-          console.warn('Error querying discover profiles:', error.message);
+          console.warn('Error querying discover feed:', error.message);
         } else if (data) {
-          realProfiles = data;
+          const rows = data as unknown as { profile: ProfileRow; lifestyle: LifestyleRow | null; total_count: number }[];
+          realItems = rows.map(r => ({ profile: r.profile, lifestyle: r.lifestyle ?? null }));
+          realTotal = rows.length > 0 ? Number(rows[0].total_count) : 0;
         }
       }
 
-      // Merge pre-launch sample profiles if enabled
-      let combinedProfiles = [...realProfiles];
-      if (ENABLE_SAMPLE_DATA) {
-        let samplePool = SAMPLE_PROFILES;
-        if (city && city !== 'All' && city !== 'All Cities') {
-          samplePool = samplePool.filter(p => p.city.toLowerCase() === city.toLowerCase());
-        }
-        // Real registered users appear first, followed by pre-launch sample profiles
-        combinedProfiles = [...realProfiles, ...samplePool];
+      if (!ENABLE_SAMPLE_DATA || realItems.length >= pageSize) {
+        return realItems;
       }
 
-      // Paginate in-memory
-      const start = page * pageSize;
-      return combinedProfiles.slice(start, start + pageSize);
+      // Fill the remainder of the page from sample profiles (real users first).
+      let samplePool = SAMPLE_PROFILES;
+      if (city && city !== 'All' && city !== 'All Cities') {
+        samplePool = samplePool.filter(p => p.city.toLowerCase() === city.toLowerCase());
+      }
+      const sampleStart = Math.max(0, offset + realItems.length - realTotal);
+      const samples = samplePool
+        .slice(sampleStart, sampleStart + (pageSize - realItems.length))
+        .map(p => ({ profile: p, lifestyle: SAMPLE_LIFESTYLES.find(l => l.profile_id === p.id) || null }));
+      return [...realItems, ...samples];
     }, 20000);
+  },
+
+  /**
+   * Profiles-only view of the discover feed (landing carousel / bento grid).
+   */
+  async getDiscoverProfiles(city?: string, page = 0, pageSize = 20): Promise<ProfileRow[]> {
+    const items = await this.getDiscoverFeed(city, page, pageSize);
+    return items.map(i => i.profile);
   },
 
   /**
@@ -226,8 +262,7 @@ export const profileService = {
   async getLifestyle(profileId: string): Promise<LifestyleRow | null> {
     if (!profileId) return null;
 
-    // Check pre-launch sample lifestyles
-    if (ENABLE_SAMPLE_DATA && isSampleId(profileId)) {
+    if (isSampleId(profileId)) {
       return SAMPLE_LIFESTYLES.find(l => l.profile_id === profileId) || null;
     }
 
@@ -261,6 +296,10 @@ export const profileService = {
     delete safeUpdates.id;
     delete safeUpdates.is_verified;
     delete safeUpdates.verification_submitted;
+    // Locked by DB trigger guard_profile_verification_columns (admin/service_role only)
+    for (const k of ['is_admin', 'identity_verified', 'identity_verification_status', 'verification_status', 'verified_institution', 'institution_verified_at']) {
+      delete (safeUpdates as Record<string, unknown>)[k];
+    }
     delete safeUpdates.created_at;
     safeUpdates.updated_at = new Date().toISOString();
 

@@ -647,7 +647,7 @@ export const LivingOsWorkspace: React.FC<LivingOsWorkspaceProps> = ({
                       loading="lazy"
                       className="w-full h-full object-cover transition-transform duration-300 group-hover:scale-[1.02]"
                     />
-                    <div className="absolute top-2.5 left-2.5 px-2.5 py-1 rounded-full bg-[#14221E]/80 backdrop-blur-md text-white text-[10px] font-bold shadow-sm">
+                    <div className="absolute top-2.5 left-2.5 px-2.5 py-1 rounded-full bg-[#14221E]/90 text-white text-[10px] font-bold shadow-sm">
                       {item.room_area}
                     </div>
                     {item.uploader_id === currentUserId && (

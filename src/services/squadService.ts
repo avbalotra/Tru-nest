@@ -56,7 +56,7 @@ export const squadService = {
             .eq('id', currentUserId)
             .single(),
           supabase
-            .from('profiles')
+            .from('public_profiles')
             .select('id, name, photos, image_url, locality, profession, is_verified, verified_institution, budget')
             .eq('id', partnerId)
             .single(),
@@ -159,7 +159,7 @@ export const squadService = {
       // Fetch budgets
       const [creatorRes, partnerRes] = await Promise.all([
         supabase.from('profiles').select('budget, locality, name').eq('id', currentUserId).single(),
-        supabase.from('profiles').select('budget, locality').eq('id', partnerId).single(),
+        supabase.from('public_profiles').select('budget, locality').eq('id', partnerId).single(),
       ]);
 
       const cBudget = creatorRes.data?.budget || 20000;
@@ -390,7 +390,7 @@ export const squadService = {
         // 2. Direct count fallback
         const [verifiedRes, listingsRes, squadsRes] = await Promise.all([
           supabase
-            .from('profiles')
+            .from('public_profiles')
             .select('id', { count: 'exact', head: true })
             .eq('is_verified', true),
           supabase

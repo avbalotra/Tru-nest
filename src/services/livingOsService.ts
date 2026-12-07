@@ -1,4 +1,5 @@
 import { supabase, isSupabaseConfigured } from '../lib/supabase';
+import { uniqueChannelName } from '../lib/realtime';
 import type {
   DepositSnapshotInsert,
   DepositSnapshotRow,
@@ -153,7 +154,7 @@ export const livingOsService = {
     if (!isSupabaseConfigured || !squadId) return () => {};
 
     const channel = supabase
-      .channel(`deposit_snapshots:${squadId}`)
+      .channel(uniqueChannelName(`deposit_snapshots:${squadId}`))
       .on(
         'postgres_changes',
         {
@@ -285,7 +286,7 @@ export const livingOsService = {
     if (!isSupabaseConfigured || !squadId) return () => {};
 
     const channel = supabase
-      .channel(`living_ledgers:${squadId}`)
+      .channel(uniqueChannelName(`living_ledgers:${squadId}`))
       .on(
         'postgres_changes',
         {

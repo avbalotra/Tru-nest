@@ -1,7 +1,10 @@
+import { requestUnreadRefresh } from '../utils/unreadEvents';
 import { supabase, isSupabaseConfigured } from '../lib/supabase';
+import { uniqueChannelName } from '../lib/realtime';
 import type { Database } from '../types/database.types';
-import type { RealtimeChannel } from '@supabase/supabase-js';
 import { getCachedOrFetch, invalidateCache } from '../utils/queryCache';
+import { isSampleId } from '../data/sampleData';
+import { demoChatService } from './demoChatService';
 
 type MessageRow = Database['public']['Tables']['messages']['Row'];
 type MessageInsert = Database['public']['Tables']['messages']['Insert'];
@@ -21,21 +24,64 @@ export interface ConversationSummary {
   lastMessageText: string | null;
   lastMessageAt: string | null;
   unreadCount: number;
+  /** A demo match that should show in the inbox before any message. */
+  isMatch?: boolean;
+}
+
+export interface ChatListener {
+  onMessage: (message: MessageRow) => void;
+  onTyping?: (typing: boolean) => void;
+}
+
+/** 'waiting': first message sent, no reply yet. 'failed': anything worth retrying. */
+export class ChatError extends Error {
+  constructor(
+    public readonly code: 'blocked' | 'waiting' | 'failed',
+    message: string
+  ) {
+    super(message);
+  }
+}
+
+/** SQLSTATEs raised in 20261203000000_start_conversation.sql. */
+function toChatError(error: { code?: string; message: string }): ChatError {
+  if (error.code === 'TN001') return new ChatError('blocked', "You can't message this person.");
+  if (error.code === 'TN002') return new ChatError('waiting', 'You can send more once they reply.');
+  console.error('Chat error:', error.code, error.message);
+  if (error.code === 'P0002') return new ChatError('failed', 'This person is no longer on Tru-Nest.');
+  return new ChatError('failed', 'Something went wrong. Check your connection and try again.');
 }
 
 export const messagingService = {
+  /** Inbox: real conversations plus demo chats, newest first. */
+  async getConversations(currentUserId: string): Promise<ConversationSummary[]> {
+    if (!currentUserId) return [];
+    const real = await this.getRealConversations(currentUserId);
+    const time = (c: ConversationSummary) => (c.lastMessageAt ? Date.parse(c.lastMessageAt) : 0);
+    return [...real, ...demoChatService.getConversations(currentUserId)].sort((a, b) => time(b) - time(a));
+  },
+
   /**
    * Fetch active conversations for current user from Supabase.
    * Real database queries only — zero fake threads.
    * Cached with stale-while-revalidate for instant (<100ms) inbox switching.
    * Concurrent partner fetching for zero waterfall delay.
    */
-  async getConversations(currentUserId: string): Promise<ConversationSummary[]> {
+  async getRealConversations(currentUserId: string): Promise<ConversationSummary[]> {
     if (!isSupabaseConfigured || !currentUserId) return [];
 
     return getCachedOrFetch(`conversations:${currentUserId}`, async () => {
       try {
         // 1. Fetch conversation memberships for current user
+        const blocked = await supabase
+          .from('connections')
+          .select('user_a_id, user_b_id')
+          .eq('status', 'blocked')
+          .or(`user_a_id.eq.${currentUserId},user_b_id.eq.${currentUserId}`);
+        const blockedIds = new Set(
+          (blocked.data || []).map(c => (c.user_a_id === currentUserId ? c.user_b_id : c.user_a_id))
+        );
+
         const { data: memberRows, error } = await supabase
           .from('conversation_members')
           .select(`
@@ -66,12 +112,12 @@ export const messagingService = {
             // Fetch partner member's profile
             const { data: partnerMember } = await supabase
               .from('conversation_members')
-              .select('profile_id, profiles(id, name, image_url, photos, city, locality, profession, verified_institution)')
+              .select('profile_id, profiles:public_profiles(id, name, image_url, photos, city, locality, profession, verified_institution)')
               .eq('conversation_id', row.conversation_id)
               .neq('profile_id', currentUserId)
               .maybeSingle();
 
-            if (partnerMember && partnerMember.profiles) {
+            if (partnerMember && partnerMember.profiles && !blockedIds.has(partnerMember.profile_id)) {
               const profile = partnerMember.profiles as unknown as {
                 id: string;
                 name: string;
@@ -135,123 +181,94 @@ export const messagingService = {
   },
 
   /**
-   * Finds an existing conversation between two residents or creates a new one.
+   * Returns the conversation with this person, creating it if needed.
+   * Throws ChatError when that isn't possible.
    */
-  async getOrCreateConversation(currentUserId: string, partnerId: string): Promise<string | null> {
-    if (!isSupabaseConfigured || !currentUserId || !partnerId) return null;
-
-    try {
-      // 1. Check if an active conversation between these two already exists
-      const { data: myMemberships } = await supabase
-        .from('conversation_members')
-        .select('conversation_id')
-        .eq('profile_id', currentUserId);
-
-      if (myMemberships && myMemberships.length > 0) {
-        const myConvIds = myMemberships.map(m => m.conversation_id);
-        const { data: commonMembership } = await supabase
-          .from('conversation_members')
-          .select('conversation_id')
-          .eq('profile_id', partnerId)
-          .in('conversation_id', myConvIds)
-          .maybeSingle();
-
-        if (commonMembership) {
-          return commonMembership.conversation_id;
-        }
-      }
-
-      // 2. Otherwise create a new conversation
-      const { data: newConv, error: convError } = await supabase
-        .from('conversations')
-        .insert({
-          created_at: new Date().toISOString(),
-          updated_at: new Date().toISOString(),
-        })
-        .select()
-        .single();
-
-      if (convError || !newConv) {
-        console.error('Failed to create conversation:', convError?.message);
-        return null;
-      }
-
-      // 3. Add both members
-      const { error: membersError } = await supabase
-        .from('conversation_members')
-        .insert([
-          { conversation_id: newConv.id, profile_id: currentUserId },
-          { conversation_id: newConv.id, profile_id: partnerId },
-        ]);
-
-      if (membersError) {
-        console.error('Failed to add conversation members:', membersError.message);
-        return null;
-      }
-
-      return newConv.id;
-    } catch (err) {
-      console.error('Error in getOrCreateConversation:', err);
-      return null;
+  async getOrCreateConversation(currentUserId: string, partnerId: string): Promise<string> {
+    if (isSampleId(partnerId)) {
+      const id = demoChatService.start(currentUserId, partnerId);
+      if (!id) throw new ChatError('blocked', "You can't message this person.");
+      return id;
     }
-  },
+    if (!isSupabaseConfigured) throw new ChatError('failed', 'Chat is not available right now.');
 
-  /**
-   * Fetch paginated message history from Supabase
-   */
-  async getMessages(conversationId: string, limit = 50): Promise<MessageRow[]> {
-    if (!isSupabaseConfigured || !conversationId) return [];
-
-    const { data, error } = await supabase
-      .from('messages')
-      .select('*')
-      .eq('conversation_id', conversationId)
-      .order('created_at', { ascending: true })
-      .limit(limit);
-
-    if (error) {
-      console.error('Error fetching messages:', error.message);
-      return [];
-    }
-    return data || [];
-  },
-
-  /**
-   * Send a new message to Supabase
-   */
-  async sendMessage(message: MessageInsert): Promise<MessageRow | null> {
-    if (!isSupabaseConfigured) return null;
-
-    const { data, error } = await supabase
-      .from('messages')
-      .insert(message)
-      .select()
-      .single();
-
-    if (error) {
-      console.error('Error sending message:', error.message);
-      return null;
-    }
-
-    // Update conversation last_message
-    await supabase
-      .from('conversations')
-      .update({
-        last_message_text: message.content,
-        last_message_at: new Date().toISOString(),
-        updated_at: new Date().toISOString(),
-      })
-      .eq('id', message.conversation_id);
-
+    const { data, error } = await supabase.rpc('start_conversation', { p_partner_id: partnerId });
+    if (error) throw toChatError(error);
     invalidateCache('conversations:');
     return data;
+  },
+
+  /**
+   * Newest messages first from the database, returned oldest to newest.
+   * Pass `before` (created_at of the oldest loaded message) for the previous page.
+   */
+  async getMessages(
+    userId: string,
+    conversationId: string,
+    before?: string,
+    limit = 50
+  ): Promise<{ messages: MessageRow[]; hasMore: boolean }> {
+    if (isSampleId(conversationId)) {
+      const all = demoChatService.getMessages(userId, conversationId).filter(m => !before || m.created_at < before);
+      return { messages: all.slice(-limit), hasMore: all.length > limit };
+    }
+    if (!isSupabaseConfigured) return { messages: [], hasMore: false };
+
+    let query = supabase.from('messages').select('*').eq('conversation_id', conversationId);
+    if (before) query = query.lt('created_at', before);
+    const { data, error } = await query.order('created_at', { ascending: false }).limit(limit + 1);
+    if (error) throw toChatError(error);
+    return { messages: data.slice(0, limit).reverse(), hasMore: data.length > limit };
+  },
+
+  /**
+   * Sends a message. `id` is made by the client, so retrying a message that did
+   * arrive returns the stored one instead of sending it twice.
+   * Throws ChatError. The conversation's last-message fields are set by a DB trigger.
+   */
+  async sendMessage(message: MessageInsert): Promise<MessageRow> {
+    if (isSampleId(message.conversation_id)) {
+      const saved = demoChatService.send(message);
+      if (!saved) throw new ChatError('failed', "Your browser couldn't save this message.");
+      return saved;
+    }
+    if (!isSupabaseConfigured) throw new ChatError('failed', 'Chat is not available right now.');
+
+    const { data, error } = await supabase.from('messages').insert(message).select().single();
+    if (error?.code === '23505' && message.id) {
+      const existing = await supabase.from('messages').select('*').eq('id', message.id).single();
+      if (existing.data) return existing.data;
+    }
+    if (error) throw toChatError(error);
+    invalidateCache('conversations:');
+    return data;
+  },
+
+  /** The match between two people, if any. Decides whether the first-message limit applies. */
+  async getConnection(userId: string, partnerId: string): Promise<{ status: string; updatedAt: string } | null> {
+    if (isSampleId(partnerId) || !isSupabaseConfigured) return null;
+    const [a, b] = userId < partnerId ? [userId, partnerId] : [partnerId, userId];
+    const { data, error } = await supabase
+      .from('connections')
+      .select('status, updated_at')
+      .eq('user_a_id', a)
+      .eq('user_b_id', b)
+      .maybeSingle();
+    if (error) throw toChatError(error);
+    return data ? { status: data.status, updatedAt: data.updated_at } : null;
   },
 
   /**
    * Mark conversation messages as read
    */
   async markAsRead(conversationId: string, profileId: string): Promise<void> {
-    if (!isSupabaseConfigured || !conversationId || !profileId) return;
+    if (!conversationId || !profileId) return;
+    if (isSampleId(conversationId)) {
+      demoChatService.markAsRead(profileId, conversationId);
+      requestUnreadRefresh();
+      return;
+    }
+    if (!isSupabaseConfigured) return;
 
     await supabase
       .from('conversation_members')
@@ -260,19 +277,17 @@ export const messagingService = {
       .eq('profile_id', profileId);
 
     invalidateCache('conversations:');
+    // Badge also updates via realtime on conversation_members; this covers realtime being off.
+    requestUnreadRefresh();
   },
 
-  /**
-   * Subscribe to Supabase Realtime channel for live incoming messages.
-   */
-  subscribeToMessages(
-    conversationId: string,
-    onMessageReceived: (message: MessageRow) => void
-  ): RealtimeChannel | null {
-    if (!isSupabaseConfigured || !conversationId) return null;
+  /** Live incoming messages (Supabase Realtime, or the demo script). Returns an unsubscribe function. */
+  subscribe(userId: string, conversationId: string, listener: ChatListener): () => void {
+    if (isSampleId(conversationId)) return demoChatService.subscribe(userId, conversationId, listener);
+    if (!isSupabaseConfigured) return () => {};
 
     const channel = supabase
-      .channel(`chat:${conversationId}`)
+      .channel(uniqueChannelName(`chat:${conversationId}`))
       .on(
         'postgres_changes',
         {
@@ -281,13 +296,12 @@ export const messagingService = {
           table: 'messages',
           filter: `conversation_id=eq.${conversationId}`,
         },
-        payload => {
-          onMessageReceived(payload.new as MessageRow);
-        }
+        payload => listener.onMessage(payload.new as MessageRow)
       )
       .subscribe();
-
-    return channel;
+    return () => {
+      void supabase.removeChannel(channel);
+    };
   },
 };
 

@@ -112,7 +112,7 @@ export const LoginPage: React.FC = () => {
         {/* Top Header: Brand Identity */}
         <div className="relative z-10 flex items-center justify-between">
           <Link to="/" className="flex items-center gap-3 group">
-            <div className="w-10 h-10 rounded-xl bg-white/90 backdrop-blur-md border border-white/20 flex items-center justify-center shadow-minimal-sm group-hover:scale-105 transition-all">
+            <div className="w-10 h-10 rounded-xl bg-white/90 border border-white/20 flex items-center justify-center shadow-minimal-sm group-hover:scale-105 transition-all">
               <BrandLogo size={22} theme="light" />
             </div>
             <div className="flex flex-col">
@@ -130,7 +130,7 @@ export const LoginPage: React.FC = () => {
 
           <Link
             to="/"
-            className="hidden sm:inline-flex items-center gap-1.5 text-xs font-semibold text-white/90 hover:text-white px-3.5 py-1.5 rounded-xl bg-white/10 hover:bg-white/20 backdrop-blur-md border border-white/20 transition"
+            className="hidden sm:inline-flex items-center gap-1.5 text-xs font-semibold text-white/90 hover:text-white px-3.5 py-1.5 rounded-xl bg-white/20 hover:bg-white/30 border border-white/20 transition"
           >
             Explore Platform &rarr;
           </Link>
@@ -144,7 +144,7 @@ export const LoginPage: React.FC = () => {
             transition={{ duration: 0.35 }}
           >
             {/* Tagline pill */}
-            <div className="inline-flex items-center gap-2 px-3 py-1 rounded-full bg-white/15 backdrop-blur-md border border-white/20 text-xs font-semibold text-white mb-5">
+            <div className="inline-flex items-center gap-2 px-3 py-1 rounded-full bg-white/25 border border-white/20 text-xs font-semibold text-white mb-5">
               <Sparkles className="w-3.5 h-3.5 text-[#DCE7DC]" />
               <span>Lifestyle-Based Flatmate Discovery · Pune</span>
             </div>
@@ -162,19 +162,19 @@ export const LoginPage: React.FC = () => {
 
             {/* Three Editorial Trust Guarantees */}
             <div className="mt-7 grid grid-cols-1 sm:grid-cols-3 gap-2.5 border-t border-white/20 pt-5">
-              <div className="p-3 rounded-2xl bg-black/30 backdrop-blur-md border border-white/10">
+              <div className="p-3 rounded-2xl bg-black/45 border border-white/10">
                 <span className="text-[10px] font-bold font-mono text-[#DCE7DC] block">01</span>
                 <p className="text-xs font-bold text-white mt-0.5">100% Real Profiles</p>
                 <p className="text-[11px] text-white/70 mt-0.5">Mandatory 6 photos</p>
               </div>
 
-              <div className="p-3 rounded-2xl bg-black/30 backdrop-blur-md border border-white/10">
+              <div className="p-3 rounded-2xl bg-black/45 border border-white/10">
                 <span className="text-[10px] font-bold font-mono text-[#DCE7DC] block">02</span>
                 <p className="text-xs font-bold text-white mt-0.5">Zero Brokers</p>
                 <p className="text-[11px] text-white/70 mt-0.5">Direct flatmate connections</p>
               </div>
 
-              <div className="p-3 rounded-2xl bg-black/30 backdrop-blur-md border border-white/10">
+              <div className="p-3 rounded-2xl bg-black/45 border border-white/10">
                 <span className="text-[10px] font-bold font-mono text-[#DCE7DC] block">03</span>
                 <p className="text-xs font-bold text-white mt-0.5">Explainable Math</p>
                 <p className="text-[11px] text-white/70 mt-0.5">7-pillar lifestyle compatibility</p>
@@ -186,8 +186,8 @@ export const LoginPage: React.FC = () => {
           <motion.div
             initial={{ opacity: 0, y: 16 }}
             animate={{ opacity: 1, y: 0 }}
-            transition={{ delay: 0.2, duration: 0.4 }}
-            className="mt-6 p-4 rounded-xl bg-white/95 backdrop-blur-md text-[#252B28] shadow-minimal-lg max-w-md hidden sm:block border border-white/30"
+            transition={{ duration: 0.4 }}
+            className="mt-6 p-4 rounded-xl bg-white/95 text-[#252B28] shadow-minimal-lg max-w-md hidden sm:block border border-white/30"
           >
             <div className="flex items-center justify-between mb-2.5">
               <div className="flex items-center gap-3">

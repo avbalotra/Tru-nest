@@ -62,7 +62,7 @@ export const HeroSection: React.FC = () => {
             src="https://images.unsplash.com/photo-1600585154340-be6161a56a0c?auto=format&fit=crop&w=2000&q=85"
             alt="Bespoke Living Space in Pune"
             loading="eager"
-            fetchPriority="high"
+            {...{ fetchpriority: 'high' }}
             decoding="async"
             className="absolute inset-0 w-full h-full object-cover object-center pointer-events-none"
           />
@@ -79,7 +79,7 @@ export const HeroSection: React.FC = () => {
           {/* Asymmetric Bottom-Anchored Keynote Typography & Search Pill */}
           <div className="relative z-10 w-full max-w-4xl pt-24 sm:pt-28 md:pt-36 pb-28 sm:pb-16 md:pb-20">
             <div className="max-w-2xl">
-              <div className="inline-flex items-center gap-2 mb-3.5 px-3 py-1 rounded-full bg-white/15 backdrop-blur-md border border-white/25 text-[11px] font-medium text-[#DCE7DC] shadow-sm">
+              <div className="inline-flex items-center gap-2 mb-3.5 px-3 py-1 rounded-full bg-white/25 border border-white/25 text-[11px] font-medium text-[#DCE7DC] shadow-sm">
                 <span className="w-1.5 h-1.5 rounded-full bg-[#DCE7DC]" />
                 <span className="truncate">Pune Living · Baner · Koregaon Park · Viman Nagar · Wakad</span>
               </div>
@@ -96,7 +96,7 @@ export const HeroSection: React.FC = () => {
             {/* Specular Floating Search Capsule */}
             <form
               onSubmit={handleSearch}
-              className="mt-6 sm:mt-8 w-full max-w-xl bg-[#14221E]/85 sm:bg-[#14221E]/80 backdrop-blur-2xl rounded-2xl sm:rounded-full p-2.5 sm:p-2 border border-white/15 shadow-[0_24px_48px_-12px_rgba(13,24,21,0.5)] flex flex-col sm:flex-row items-stretch sm:items-center gap-2.5 sm:gap-2 text-[#F8F7F3]"
+              className="mt-6 sm:mt-8 w-full max-w-xl bg-[#14221E]/95 sm:bg-[#14221E]/90 rounded-2xl sm:rounded-full p-2.5 sm:p-2 border border-white/15 shadow-[0_24px_48px_-12px_rgba(13,24,21,0.5)] flex flex-col sm:flex-row items-stretch sm:items-center gap-2.5 sm:gap-2 text-[#F8F7F3]"
             >
               {/* Tactile Segmented Toggle (Flatmates | Homes) */}
               <div className="w-full sm:w-auto flex items-center bg-black/35 p-1 rounded-full shrink-0 relative border border-white/10">
@@ -183,7 +183,7 @@ export const HeroSection: React.FC = () => {
                 type="button"
                 onClick={() => {
                   playTap();
-                  navigate('/onboarding');
+                  navigate('/discover');
                 }}
                 className="inline-flex items-center justify-center gap-1.5 px-3.5 py-2.5 rounded-xl bg-white text-[#14221E] hover:bg-[#DCE7DC] border border-white/40 text-xs font-bold shadow-minimal-md transition active:scale-[0.97] min-h-[44px]"
               >
@@ -197,7 +197,7 @@ export const HeroSection: React.FC = () => {
                   playTap();
                   navigate('/explore?action=list-room');
                 }}
-                className="inline-flex items-center justify-center gap-1.5 px-3.5 py-2.5 rounded-xl bg-white/20 hover:bg-white/30 backdrop-blur-md border border-white/25 text-[#F8F7F3] text-xs font-bold shadow-minimal-xs transition active:scale-[0.97] min-h-[44px]"
+                className="inline-flex items-center justify-center gap-1.5 px-3.5 py-2.5 rounded-xl bg-white/30 hover:bg-white/40 border border-white/25 text-[#F8F7F3] text-xs font-bold shadow-minimal-xs transition active:scale-[0.97] min-h-[44px]"
               >
                 <Building2 className="w-3.5 h-3.5 text-[#DCE7DC] shrink-0" />
                 <span className="truncate">List a Room</span>

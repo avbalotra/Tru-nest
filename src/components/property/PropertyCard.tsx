@@ -62,7 +62,6 @@ export const PropertyCard: React.FC<PropertyCardProps> = ({
       whileInView={{ opacity: 1, y: 0 }}
       viewport={{ once: true, amount: 0.1 }}
       transition={{
-        delay: Math.min(index, 6) * 0.04,
         duration: 0.36,
         ease: [0.22, 1, 0.36, 1],
       }}
@@ -138,7 +137,7 @@ export const PropertyCard: React.FC<PropertyCardProps> = ({
       <div className="absolute top-4 inset-x-3.5 flex items-center justify-between z-30 pointer-events-auto">
         {/* Top-Left: Host Pill & Room Label Chip */}
         <div className="flex items-center gap-1.5 flex-wrap">
-          <div className="bg-black/40 hover:bg-black/50 backdrop-blur-md border border-white/20 rounded-full pl-1.5 pr-2.5 py-0.5 flex items-center gap-1.5 shadow-minimal-xs transition">
+          <div className="bg-black/55 hover:bg-black/50 border border-white/20 rounded-full pl-1.5 pr-2.5 py-0.5 flex items-center gap-1.5 shadow-minimal-xs transition">
             <div className="relative w-4 h-4 rounded-full overflow-hidden bg-white/20 shrink-0">
               <img src={hostPhoto} alt={hostName} className="w-full h-full object-cover" />
             </div>
@@ -149,7 +148,7 @@ export const PropertyCard: React.FC<PropertyCardProps> = ({
 
           {/* Room Label Chip */}
           {totalPhotos > 0 && (
-            <span className="px-2 py-0.5 rounded-full text-[9px] font-bold bg-[#14221E]/85 text-[#DCE7DC] border border-[#345348]/40 shadow-minimal-xs backdrop-blur-sm">
+            <span className="px-2 py-0.5 rounded-full text-[9px] font-bold bg-[#14221E]/92 text-[#DCE7DC] border border-[#345348]/40 shadow-minimal-xs">
               {currentRoomLabel}
             </span>
           )}
@@ -175,7 +174,7 @@ export const PropertyCard: React.FC<PropertyCardProps> = ({
             playBookmark(!isSaved);
             onToggleSave?.(property.id, property.title);
           }}
-          className="w-8 h-8 rounded-full bg-black/40 hover:bg-black/60 backdrop-blur-md border border-white/25 flex items-center justify-center transition-colors shadow-minimal-xs"
+          className="w-8 h-8 rounded-full bg-black/55 hover:bg-black/60 border border-white/25 flex items-center justify-center transition-colors shadow-minimal-xs"
           title={isSaved ? 'Remove from shortlist' : 'Save to shortlist'}
           aria-label="Save property"
         >
@@ -192,7 +191,7 @@ export const PropertyCard: React.FC<PropertyCardProps> = ({
       {property.walkthrough_video_path && (
         <div className="absolute right-3.5 top-14 z-30 pointer-events-auto">
           <span
-            className="px-2.5 py-1 rounded-full text-[10px] font-bold bg-[#14221E]/90 hover:bg-[#14221E] text-[#DCE7DC] border border-[#345348]/50 shadow-minimal-md flex items-center gap-1 backdrop-blur-md transition active:scale-95"
+            className="px-2.5 py-1 rounded-full text-[10px] font-bold bg-[#14221E]/90 hover:bg-[#14221E] text-[#DCE7DC] border border-[#345348]/50 shadow-minimal-md flex items-center gap-1 transition active:scale-95"
             title="Verified 10-Second Continuous Camera Walkthrough"
           >
             <Play className="w-2.5 h-2.5 fill-[#DCE7DC]" />
@@ -204,7 +203,7 @@ export const PropertyCard: React.FC<PropertyCardProps> = ({
       {/* ========================================================= */}
       {/* 3. BOTTOM HIGH-OPACITY FROSTED METADATA DOCK              */}
       {/* ========================================================= */}
-      <div className="absolute inset-x-0 bottom-0 p-4 bg-gradient-to-t from-[#13201C]/96 via-[#182722]/88 to-[#182722]/65 sm:backdrop-blur-md border-t border-white/15 text-[#F8F7F3] pointer-events-auto z-30">
+      <div className="absolute inset-x-0 bottom-0 p-4 bg-gradient-to-t from-[#13201C]/96 via-[#182722]/88 to-[#182722]/65 border-t border-white/15 text-[#F8F7F3] pointer-events-auto z-30">
         {/* Locality & Room Eyebrow */}
         <div className="text-[11px] uppercase tracking-wider text-[#DCE7DC]/90 font-medium flex items-center gap-1.5 truncate">
           <MapPin className="w-3 h-3 text-[#DCE7DC] shrink-0" strokeWidth={1.65} />

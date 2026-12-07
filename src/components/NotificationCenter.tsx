@@ -181,7 +181,7 @@ export const NotificationPillToast: React.FC = () => {
           onClick={handleClickToast}
           className="fixed top-4 left-1/2 -translate-x-1/2 z-[100] max-w-md w-[92vw] sm:w-auto cursor-pointer"
         >
-          <div className="nestr-glass rounded-full px-4 py-2.5 shadow-[0_12px_36px_rgba(36,59,53,0.12)] border border-white/80 bg-[#F8F7F3]/95 backdrop-blur-xl flex items-center gap-3 active:scale-[0.98] transition-transform">
+          <div className="nestr-glass rounded-full px-4 py-2.5 shadow-[0_12px_36px_rgba(36,59,53,0.12)] border border-white/80 bg-[#F8F7F3]/95 flex items-center gap-3 active:scale-[0.98] transition-transform">
             {/* Category Icon */}
             {(() => {
               const meta = getNotificationIcon(activeToast.type);
@@ -361,7 +361,7 @@ export const NotificationBell: React.FC = () => {
             animate={{ opacity: 1, y: 0, scale: 1 }}
             exit={{ opacity: 0, y: 8, scale: 0.96 }}
             transition={{ duration: 0.18, ease: [0.22, 1, 0.36, 1] }}
-            className="absolute right-0 mt-2 w-80 sm:w-96 rounded-3xl bg-white/95 backdrop-blur-xl border border-[#E9EBE6] shadow-minimal-lg p-3 z-50 overflow-hidden text-[#252B28]"
+            className="absolute right-0 mt-2 w-80 sm:w-96 rounded-3xl bg-white/95 border border-[#E9EBE6] shadow-minimal-lg p-3 z-50 overflow-hidden text-[#252B28]"
           >
             {/* Popover Header */}
             <div className="flex items-center justify-between px-3 py-2 border-b border-[#E9EBE6] mb-1">

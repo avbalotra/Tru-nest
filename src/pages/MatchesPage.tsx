@@ -281,7 +281,6 @@ export const MatchesPage: React.FC = () => {
                   key={item.connectionId}
                   initial={{ opacity: 0, y: 14 }}
                   animate={{ opacity: 1, y: 0 }}
-                  transition={{ delay: i * 0.05 }}
                   className="bg-white rounded-[28px] overflow-hidden border border-[#252B28]/[0.08] shadow-[0_2px_8px_rgba(27,45,40,0.03),0_16px_40px_-12px_rgba(27,45,40,0.07)] hover:shadow-[0_4px_16px_rgba(27,45,40,0.05),0_24px_48px_-12px_rgba(27,45,40,0.10)] transition-all group flex flex-col justify-between"
                 >
                   <div>
@@ -298,7 +297,7 @@ export const MatchesPage: React.FC = () => {
                       {/* Compatibility Badge */}
                       <Link
                         to={`/compatibility/${profile.id}`}
-                        className="absolute top-3.5 right-3.5 px-3 py-1 rounded-full text-xs font-bold text-[#345348] bg-[#DCE7DC]/95 backdrop-blur-md shadow-minimal-xs flex items-center gap-1.5 hover:bg-white transition"
+                        className="absolute top-3.5 right-3.5 px-3 py-1 rounded-full text-xs font-bold text-[#345348] bg-[#DCE7DC]/95 shadow-minimal-xs flex items-center gap-1.5 hover:bg-white transition"
                         title="View Compatibility Matrix"
                       >
                         <span className="w-1.5 h-1.5 rounded-full bg-[#345348]" />
@@ -309,7 +308,7 @@ export const MatchesPage: React.FC = () => {
                       <div className="absolute top-3.5 left-3.5">
                         <button
                           onClick={() => setActiveMenu(activeMenu === item.connectionId ? null : item.connectionId)}
-                          className="p-2 rounded-full bg-white/90 backdrop-blur-md hover:bg-white text-[#858C87] hover:text-[#252B28] transition shadow-minimal-xs border border-white/60 active:scale-[0.95]"
+                          className="p-2 rounded-full bg-white/90 hover:bg-white text-[#858C87] hover:text-[#252B28] transition shadow-minimal-xs border border-white/60 active:scale-[0.95]"
                           aria-label="Options"
                         >
                           <MoreVertical className="w-3.5 h-3.5" strokeWidth={1.65} />
@@ -330,13 +329,13 @@ export const MatchesPage: React.FC = () => {
                       {/* Badges: Resident Video Selfie & Institutional Campus/Work Trust */}
                       <div className="absolute bottom-3.5 left-3.5 flex flex-wrap items-center gap-1.5 max-w-[85%] z-10">
                         {profile.is_verified && (
-                          <div className="px-2.5 py-0.5 rounded-full text-[11px] font-medium text-[#14221E] bg-[#DCE7DC]/95 backdrop-blur-md shadow-minimal-xs flex items-center gap-1 border border-white/20 shrink-0">
+                          <div className="px-2.5 py-0.5 rounded-full text-[11px] font-medium text-[#14221E] bg-[#DCE7DC]/95 shadow-minimal-xs flex items-center gap-1 border border-white/20 shrink-0">
                             <ShieldCheck className="w-3.5 h-3.5 text-[#345348]" strokeWidth={1.65} />
                             <span>Verified Resident</span>
                           </div>
                         )}
                         {(profile as any).verified_institution && (
-                          <div className="px-2.5 py-0.5 rounded-full text-[11px] font-medium text-[#14221E] bg-[#DCE7DC]/95 backdrop-blur-md shadow-minimal-xs border border-white/20 flex items-center gap-1 shrink-0" title={`Verified at ${(profile as any).verified_institution}`}>
+                          <div className="px-2.5 py-0.5 rounded-full text-[11px] font-medium text-[#14221E] bg-[#DCE7DC]/95 shadow-minimal-xs border border-white/20 flex items-center gap-1 shrink-0" title={`Verified at ${(profile as any).verified_institution}`}>
                             <GraduationCap className="w-3.5 h-3.5 text-[#345348]" strokeWidth={1.65} />
                             <span className="truncate max-w-[120px]">Verified · {(profile as any).verified_institution}</span>
                           </div>

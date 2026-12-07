@@ -44,6 +44,12 @@ export const PageTransition: React.FC<PageTransitionProps> = ({ children, classN
   );
 };
 
+/*
+ * Avoid transition `delay` on elements that can unmount quickly: framer-motion 11 throws
+ * (mixObject, null) when a delayed animation's element is gone before its first frame, and
+ * every later animation then throws too.
+ */
+
 /**
  * Staggered Grid Container & Item helpers
  * 40ms stagger per item, capped at 6 items for silky flowing grids.

@@ -18,6 +18,7 @@ import {
 } from 'lucide-react';
 import { useAuth } from '../context/AuthContext';
 import { profileService, type ProfileRow, type LifestyleRow } from '../services/profileService';
+import DemoTag from '../components/common/DemoTag';
 import { matchingService } from '../services/matchingService';
 
 export const CompatibilityPage: React.FC = () => {
@@ -220,6 +221,7 @@ export const CompatibilityPage: React.FC = () => {
                   <Zap className="w-3.5 h-3.5 text-[#345348]" strokeWidth={1.65} />
                   <span>Deterministic 7-Point Algorithm</span>
                 </div>
+                <DemoTag profileId={targetProfile.id} className="ml-2 align-middle" />
                 <h1 className="text-2xl sm:text-3xl font-serif text-[#1C221F] tracking-[-0.03em] leading-[1.04] text-balance">
                   Lifestyle Compatibility Breakdown
                 </h1>

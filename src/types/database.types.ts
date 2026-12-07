@@ -1036,8 +1036,34 @@ export interface Database {
         ];
       };
     };
-    Views: Record<string, never>;
+    Views: {
+      public_profiles: {
+        /** PII-free projection of profiles (see migration 20261129000100). */
+        Row: PublicProfileRow;
+        Relationships: [];
+      };
+    };
     Functions: {
+      start_conversation: {
+        Args: { p_partner_id: string };
+        Returns: string;
+      };
+      block_user: {
+        Args: { p_partner_id: string };
+        Returns: undefined;
+      };
+      get_unread_total: {
+        Args: Record<string, never>;
+        Returns: number;
+      };
+      get_discover_feed: {
+        Args: {
+          p_limit?: number;
+          p_offset?: number;
+          p_city?: string | null;
+        };
+        Returns: { profile: Json; lifestyle: Json | null; total_count: number }[];
+      };
       calculate_compatibility: {
         Args: {
           p_user_a: string;
@@ -1117,3 +1143,16 @@ export type LeaseDocumentRow = Database['public']['Tables']['lease_documents']['
 export type LeaseDocumentInsert = Database['public']['Tables']['lease_documents']['Insert'];
 export type LeaseDocumentUpdate = Database['public']['Tables']['lease_documents']['Update'];
 
+
+/** Columns exposed by the public.public_profiles view (no email/phone/DOB/KYC/admin fields). */
+export type PublicProfileRow = Pick<
+  Database['public']['Tables']['profiles']['Row'],
+  | 'id' | 'name' | 'age' | 'gender' | 'profession' | 'company' | 'city' | 'locality' | 'budget'
+  | 'move_in_date' | 'about' | 'image_url' | 'photos' | 'photo_urls' | 'interests' | 'three_words'
+  | 'match_preferences' | 'has_room' | 'role_mode' | 'preferred_gender' | 'onboarding_completed'
+  | 'is_verified' | 'identity_verified' | 'verified_institution' | 'created_at' | 'updated_at'
+> & { is_demo?: boolean | null };
+
+/** Comma-separated select list matching PublicProfileRow, for embeds/selects. */
+export const PUBLIC_PROFILE_COLUMNS =
+  'id, name, age, gender, profession, company, city, locality, budget, move_in_date, about, image_url, photos, photo_urls, interests, three_words, match_preferences, has_room, role_mode, preferred_gender, onboarding_completed, is_demo, is_verified, identity_verified, verified_institution, created_at, updated_at';

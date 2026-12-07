@@ -26,6 +26,7 @@ import { propertyService, type PropertyInsert } from '../services/propertyServic
 import { identityService } from '../services/identityService';
 import { playTap, playSuccess } from '../utils/soundEngine';
 import IdentityVerificationModal from './IdentityVerificationModal';
+import DatePicker, { isoDate } from './common/DatePicker';
 
 export interface ExpressListRoomModalProps {
   isOpen: boolean;
@@ -907,11 +908,12 @@ export const ExpressListRoomModal: React.FC<ExpressListRoomModalProps> = ({
                       <label className="text-xs font-bold text-[#14221E] block mb-1">
                         Preferred Inspection Date
                       </label>
-                      <input
-                        type="date"
+                      <DatePicker
+                        size="sm"
                         value={inspectionDate}
-                        onChange={e => setInspectionDate(e.target.value)}
-                        className="w-full px-3 py-2 rounded-xl bg-[#F8F7F3] border border-[#E9EBE6] text-xs font-medium focus:border-[#345348] focus:outline-none"
+                        onChange={setInspectionDate}
+                        placeholder="Pick a date"
+                        min={isoDate()}
                       />
                     </div>
 
