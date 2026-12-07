@@ -82,7 +82,7 @@ export const UrgencyPassBanner: React.FC<UrgencyPassBannerProps> = ({
         </div>
 
         <div className="flex items-center gap-2 self-start sm:self-auto">
-          <span className="px-3 py-1.5 rounded-xl bg-white/10 text-white/90 text-xs font-semibold flex items-center gap-1.5 backdrop-blur-sm">
+          <span className="px-3 py-1.5 rounded-xl bg-white/20 text-white/90 text-xs font-semibold flex items-center gap-1.5">
             <CheckCircle2 className="w-3.5 h-3.5 text-[#DCE7DC]" />
             <span>Priority Badge Enabled</span>
           </span>

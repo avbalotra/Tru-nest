@@ -324,7 +324,7 @@ export const SixPhotoUploader: React.FC<SixPhotoUploaderProps> = ({
                 {/* Slot Header Labels */}
                 <div className="p-3 flex items-center justify-between z-10 bg-gradient-to-b from-black/40 via-black/10 to-transparent">
                   <div className="flex items-center gap-1.5">
-                    <span className="w-5 h-5 rounded-md bg-white/95 backdrop-blur-md text-[#252B28] font-mono text-[10px] font-black flex items-center justify-center border border-[#E9EBE6]">
+                    <span className="w-5 h-5 rounded-md bg-white/95 text-[#252B28] font-mono text-[10px] font-black flex items-center justify-center border border-[#E9EBE6]">
                       0{config.slot}
                     </span>
                     <span className="text-[9px] font-bold uppercase tracking-wider px-2 py-0.5 rounded-full border bg-[#DCE7DC] text-[#345348] border-[#345348]/20">
@@ -337,7 +337,7 @@ export const SixPhotoUploader: React.FC<SixPhotoUploaderProps> = ({
                       PRIMARY COVER
                     </span>
                   ) : photoUrl ? (
-                    <span className="text-[9px] font-medium text-white/90 bg-black/40 px-1.5 py-0.5 rounded backdrop-blur-sm">
+                    <span className="text-[9px] font-medium text-white/90 bg-black/55 px-1.5 py-0.5 rounded">
                       Slot {config.slot}
                     </span>
                   ) : null}
@@ -352,7 +352,7 @@ export const SixPhotoUploader: React.FC<SixPhotoUploaderProps> = ({
                         alt={`Profile slot ${config.slot}`}
                         loading={index === 0 ? 'eager' : 'lazy'}
                         decoding="async"
-                        fetchPriority={index === 0 ? 'high' : 'auto'}
+                        {...{ fetchpriority: index === 0 ? 'high' : 'auto' }}
                         className="w-full h-full object-cover transition-transform duration-300 hover:scale-105"
                       />
                       <div className="absolute inset-0 bg-gradient-to-t from-black/40 via-transparent to-transparent opacity-60 pointer-events-none" />
@@ -499,7 +499,7 @@ export const SixPhotoUploader: React.FC<SixPhotoUploaderProps> = ({
                 {/* Slot Header Labels */}
                 <div className="p-3 flex items-center justify-between z-10 bg-gradient-to-b from-black/40 via-black/10 to-transparent">
                   <div className="flex items-center gap-1.5">
-                    <span className="w-5 h-5 rounded-md bg-white/95 backdrop-blur-md text-[#252B28] font-mono text-[10px] font-black flex items-center justify-center border border-[#E9EBE6]">
+                    <span className="w-5 h-5 rounded-md bg-white/95 text-[#252B28] font-mono text-[10px] font-black flex items-center justify-center border border-[#E9EBE6]">
                       0{config.slot}
                     </span>
                     <span className="text-[9px] font-bold uppercase tracking-wider px-2 py-0.5 rounded-full border bg-white/90 text-[#252B28] border-[#E9EBE6]">
@@ -508,7 +508,7 @@ export const SixPhotoUploader: React.FC<SixPhotoUploaderProps> = ({
                   </div>
 
                   {photoUrl ? (
-                    <span className="text-[9px] font-medium text-white/90 bg-black/40 px-1.5 py-0.5 rounded backdrop-blur-sm">
+                    <span className="text-[9px] font-medium text-white/90 bg-black/55 px-1.5 py-0.5 rounded">
                       Slot {config.slot}
                     </span>
                   ) : null}

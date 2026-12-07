@@ -25,6 +25,8 @@ export const GlassAppShell: React.FC<GlassAppShellProps> = ({
   const location = useLocation();
   const isAuthPage = ['/login', '/signup', '/forgot-password'].includes(location.pathname);
   const isLandingPage = location.pathname === '/';
+  // Switching chats must not remount the inbox
+  const pageKey = location.pathname.startsWith('/messages') ? '/messages' : location.pathname;
 
   if (isAuthPage) {
     return (
@@ -44,11 +46,16 @@ export const GlassAppShell: React.FC<GlassAppShellProps> = ({
       {showBackground && <CinematicBackground />}
 
       {/* Top Header Navigation (Inner Pages: Sticky Laptop Header) */}
-      {showNavbar && !isLandingPage && <AppNavbar />}
+      {showNavbar && !isLandingPage && (
+        /* An open chat is full screen on phones and has its own header */
+        <div className={/^\/messages\/./.test(location.pathname) ? 'hidden md:contents' : 'contents'}>
+          <AppNavbar />
+        </div>
+      )}
 
       {/* Main Page Surface with safe-area bottom padding on mobile for MobileBottomNav */}
-      <main className={`relative z-10 w-full ${isLandingPage ? 'min-h-screen' : 'min-h-[calc(100vh-68px)]'} pb-[calc(5.5rem+env(safe-area-inset-bottom,0px))] md:pb-12`}>
-        <PageTransition key={location.pathname}>
+      <main className={`relative z-10 w-full ${isLandingPage ? 'min-h-screen' : 'min-h-[calc(100vh-68px)]'} ${pageKey === '/messages' ? '' : 'pb-[calc(5.5rem+env(safe-area-inset-bottom,0px))] md:pb-12'}`}>
+        <PageTransition key={pageKey}>
           {children}
         </PageTransition>
       </main>

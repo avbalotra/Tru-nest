@@ -264,7 +264,7 @@ export const PhotoGalleryUploader: React.FC<PhotoGalleryUploaderProps> = ({
 
                   {/* Top Badges */}
                   <div className="absolute top-2 inset-x-2 flex items-center justify-between z-10">
-                    <span className="w-5 h-5 rounded-full bg-black/60 backdrop-blur-md text-white text-[10px] font-bold flex items-center justify-center border border-white/20">
+                    <span className="w-5 h-5 rounded-full bg-black/60 text-white text-[10px] font-bold flex items-center justify-center border border-white/20">
                       {slotConfig.slot}
                     </span>
 
@@ -363,7 +363,7 @@ export const PhotoGalleryUploader: React.FC<PhotoGalleryUploaderProps> = ({
 
               {/* Uploading Spinner Overlay */}
               {isSlotUploading && (
-                <div className="absolute inset-0 bg-[#14221E]/80 backdrop-blur-sm flex flex-col items-center justify-center p-3 text-center text-white z-20">
+                <div className="absolute inset-0 bg-[#14221E]/90 flex flex-col items-center justify-center p-3 text-center text-white z-20">
                   <RefreshCw className="w-6 h-6 animate-spin text-[#DCE7DC] mb-2" />
                   <span className="text-[11px] font-semibold">{uploadStatus}</span>
                 </div>

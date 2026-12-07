@@ -1,6 +1,7 @@
 import React, { useEffect, Suspense, lazy } from 'react';
 import { BrowserRouter as Router, Routes, Route, Navigate, useLocation } from 'react-router-dom';
 import { AuthProvider } from './context/AuthContext';
+import { UnreadProvider } from './context/UnreadContext';
 import GlassAppShell from './components/layout/GlassAppShell';
 import ProtectedRoute from './components/auth/ProtectedRoute';
 import PublicOnlyRoute from './components/auth/PublicOnlyRoute';
@@ -23,7 +24,6 @@ const CompatibilityPage = lazy(() => import('./pages/CompatibilityPage'));
 const ExplorePage = lazy(() => import('./pages/ExplorePage'));
 const MatchesPage = lazy(() => import('./pages/MatchesPage'));
 const MessagesPage = lazy(() => import('./pages/MessagesPage'));
-const MessageDetailPage = lazy(() => import('./pages/MessageDetailPage'));
 const MyProfilePage = lazy(() => import('./pages/MyProfilePage'));
 const SettingsPage = lazy(() => import('./pages/SettingsPage'));
 
@@ -49,7 +49,8 @@ const ScrollToTop: React.FC = () => {
 const App: React.FC = () => (
   <ErrorBoundary>
     <AuthProvider>
-      <Router>
+    <UnreadProvider>
+      <Router future={{ v7_startTransition: true, v7_relativeSplatPath: true }}>
         <ScrollToTop />
         <RouteProgressBar />
         <NotificationPillToast />
@@ -144,19 +145,12 @@ const App: React.FC = () => (
                 </ProtectedRoute>
               }
             />
+            {/* One route, so switching chats doesn't remount the inbox */}
             <Route
-              path="/messages"
+              path="/messages/:id?"
               element={
                 <ProtectedRoute>
                   <MessagesPage />
-                </ProtectedRoute>
-              }
-            />
-            <Route
-              path="/messages/:id"
-              element={
-                <ProtectedRoute>
-                  <MessageDetailPage />
                 </ProtectedRoute>
               }
             />
@@ -183,6 +177,7 @@ const App: React.FC = () => (
         </Suspense>
       </GlassAppShell>
     </Router>
+    </UnreadProvider>
   </AuthProvider>
 </ErrorBoundary>
 );

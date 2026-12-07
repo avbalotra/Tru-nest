@@ -1,8 +1,7 @@
-import React, { useState, useEffect } from 'react';
+import React from 'react';
 import { NavLink, useLocation } from 'react-router-dom';
 import { Home, Users, Compass, Heart, MessageSquare } from 'lucide-react';
-import { useAuth } from '../../context/AuthContext';
-import { messagingService } from '../../services/messagingService';
+import { useUnreadTotal } from '../../context/UnreadContext';
 import { preloadRoute } from '../../utils/queryCache';
 import { playTap } from '../../utils/soundEngine';
 
@@ -13,35 +12,18 @@ import { playTap } from '../../utils/soundEngine';
  * Meets >= 44x44px touch target guidelines, safe-area bottom offset, and crisp 11px typography.
  */
 export const MobileBottomNav: React.FC = () => {
-  const { user } = useAuth();
   const location = useLocation();
-  const [unreadTotal, setUnreadTotal] = useState(0);
+  const { unreadTotal } = useUnreadTotal();
 
   // Hide on auth, onboarding, and active individual chat routes
   const hidePaths = ['/login', '/signup', '/forgot-password', '/onboarding'];
   const isMessageDetail = location.pathname.startsWith('/messages/') && location.pathname !== '/messages';
+  const isHidden = hidePaths.includes(location.pathname) || isMessageDetail;
 
-  if (hidePaths.includes(location.pathname) || isMessageDetail) {
+  // Early return must come after all hooks (Rules of Hooks)
+  if (isHidden) {
     return null;
   }
-
-  // Fetch real unread message count
-  useEffect(() => {
-    if (!user) {
-      setUnreadTotal(0);
-      return;
-    }
-    let isMounted = true;
-    messagingService.getConversations(user.id).then(convs => {
-      if (isMounted) {
-        const count = convs.reduce((acc, c) => acc + (c.unreadCount || 0), 0);
-        setUnreadTotal(count);
-      }
-    });
-    return () => {
-      isMounted = false;
-    };
-  }, [user, location.pathname]);
 
   const navItems = [
     {

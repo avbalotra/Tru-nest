@@ -154,7 +154,7 @@ export const FloatingPillSearch: React.FC<FloatingPillSearchProps> = ({
       {/* 2. HORIZONTAL CATEGORY ICON STRIP WITH SLIDING ACTIVE BAR  */}
       {/* ========================================================= */}
       {onLifestyleCategoryChange && (
-        <div className="w-full max-w-4xl mt-5 overflow-x-auto scrollbar-none pb-2 flex items-center justify-start sm:justify-center gap-3 sm:gap-6 border-b border-[#E9EBE6]/80 px-2">
+        <div className="w-full max-w-4xl mt-5 overflow-x-auto scrollbar-none pb-2 flex items-center justify-start sm:[justify-content:safe_center] gap-3 sm:gap-6 border-b border-[#E9EBE6]/80 px-2">
           {CATEGORY_ICONS.map(cat => {
             const Icon = cat.icon;
             const isActive = lifestyleCategory === cat.id;

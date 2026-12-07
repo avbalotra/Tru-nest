@@ -1,14 +1,11 @@
-import React, { useState, useEffect, useRef, useCallback } from 'react';
+import React, { useState, useEffect, useCallback } from 'react';
 import { useParams, useNavigate, Link } from 'react-router-dom';
 import { motion, AnimatePresence } from 'framer-motion';
 import {
   Search,
-  Send,
   ShieldCheck,
   MapPin,
-  Building,
   Check,
-  CheckCheck,
   ChevronLeft,
   MessageCircle,
   MoreVertical,
@@ -17,27 +14,19 @@ import {
   Loader2,
   Inbox,
   Sparkles,
-  Moon,
-  Utensils,
-  Coffee,
   X,
   Flag,
   Ban,
-  Lock,
   Volume2,
   VolumeX,
   Users,
   FileCheck2,
   FileText,
-  CheckCircle,
   Scale,
-  ShieldAlert,
-  GraduationCap,
-  ArrowRight,
-  Calendar,
 } from 'lucide-react';
 import { useAuth } from '../../context/AuthContext';
 import {
+  ChatError,
   messagingService,
   type ConversationSummary,
 } from '../../services/messagingService';
@@ -47,22 +36,26 @@ import { squadService, type SquadRow } from '../../services/squadService';
 import {
   leaseService,
   type LeaseAgreementRow,
-  type LeaseAgreementInsert,
 } from '../../services/leaseService';
 import { LeaveLicenseGeneratorModal } from '../monetization/LeaveLicenseGeneratorModal';
+import { useUnreadTotal } from '../../context/UnreadContext';
+import { useVisualViewport } from '../../hooks/useVisualViewport';
+import { UNREAD_REFRESH_EVENT } from '../../utils/unreadEvents';
+import { invalidateCache } from '../../utils/queryCache';
+import { CHAT_DEAL_TOOLS } from '../../config/features';
+import { isSampleId } from '../../data/sampleData';
+import ChatThread from './ChatThread';
+import DemoTag from '../common/DemoTag';
+import ProfilePhoto from '../common/ProfilePhoto';
 import { TrustBadgeStrip } from '../TrustBadgeStrip';
 import {
-  playMessageSent,
-  playMessageReceived,
   playMatchChime,
   playSuccess,
   isSoundEnabled,
   setSoundEnabled,
   playTap,
 } from '../../utils/soundEngine';
-import type { Database } from '../../types/database.types';
-
-type MessageRow = Database['public']['Tables']['messages']['Row'];
+import DatePicker, { isoDate } from '../common/DatePicker';
 
 interface MessagingAppProps {
   initialContactId?: string;
@@ -98,12 +91,10 @@ export const MessagingApp: React.FC<MessagingAppProps> = ({ initialContactId }) 
     setSoundEnabledState(next);
   };
 
-  // Messages state
-  const [messages, setMessages] = useState<MessageRow[]>([]);
-  const [loadingMessages, setLoadingMessages] = useState(false);
-  const [inputText, setInputText] = useState('');
   const [searchQuery, setSearchQuery] = useState('');
-  const [sending, setSending] = useState(false);
+  const [openError, setOpenError] = useState<string | null>(null);
+  const { unreadTotal } = useUnreadTotal();
+  useVisualViewport();
 
   // Co-Applicant Squad state with active partner
   const [partnerSquad, setPartnerSquad] = useState<SquadRow | null>(null);
@@ -127,104 +118,92 @@ export const MessagingApp: React.FC<MessagingAppProps> = ({ initialContactId }) 
   const [proposeHouseRules, setProposeHouseRules] = useState('');
   const [submittingProposal, setSubmittingProposal] = useState(false);
 
-  const messagesEndRef = useRef<HTMLDivElement>(null);
-  const messageInputRef = useRef<HTMLInputElement>(null);
+  const userId = user?.id;
 
-  const scrollToBottom = (behavior: ScrollBehavior = 'smooth') => {
-    messagesEndRef.current?.scrollIntoView({ behavior });
-  };
-
-  // 1. Fetch conversations from Supabase
-  const loadConversations = useCallback(async () => {
-    if (!user) {
-      setLoadingConversations(false);
-      return;
-    }
-    setLoadingConversations(true);
-    try {
-      const data = await messagingService.getConversations(user.id);
+  // 1. Inbox. Refreshes keep the current list on screen.
+  const loadConversations = useCallback(
+    async () => {
+      if (!userId) {
+        setLoadingConversations(false);
+        return [];
+      }
+      invalidateCache('conversations:');
+      const data = await messagingService.getConversations(userId);
       setConversations(data);
-    } catch (err) {
-      console.error('Error loading conversations:', err);
-      setConversations([]);
-    } finally {
       setLoadingConversations(false);
-    }
-  }, [user]);
+      return data;
+    },
+    [userId]
+  );
 
   useEffect(() => {
-    loadConversations();
-  }, [loadConversations]);
+    void loadConversations();
+    const refresh = () => void loadConversations();
+    window.addEventListener(UNREAD_REFRESH_EVENT, refresh);
+    return () => window.removeEventListener(UNREAD_REFRESH_EVENT, refresh);
+  }, [loadConversations, unreadTotal]);
 
-  // 2. Resolve active conversation from route param or initialContactId
+  // 2. Open the chat in the URL: a conversation ID, or a profile ID to message.
+  const targetId = routeParamId || initialContactId;
+  const knownConvId = conversations.find(c => c.id === targetId || c.partnerProfile.id === targetId)?.id;
   useEffect(() => {
-    const targetId = routeParamId || initialContactId;
-    if (!targetId || !user) return;
-
-    // Check if targetId is already one of the conversation IDs
-    const existing = conversations.find(c => c.id === targetId);
-    if (existing) {
-      setActiveConvId(existing.id);
+    setOpenError(null);
+    if (!targetId || !userId) {
+      setActiveConvId(null);
       return;
     }
-
-    // Check if targetId is a partner's profile ID in conversations
-    const existingByPartner = conversations.find(c => c.partnerProfile.id === targetId);
-    if (existingByPartner) {
-      setActiveConvId(existingByPartner.id);
+    if (knownConvId) {
+      setActiveConvId(knownConvId);
       return;
     }
+    setActiveConvId(null);
+    if (loadingConversations) return;
 
-    // Otherwise, attempt to create/find conversation with this partner user ID
     let isMounted = true;
     (async () => {
       try {
-        const convId = await messagingService.getOrCreateConversation(user.id, targetId);
-        if (convId && isMounted) {
-          setActiveConvId(convId);
-          await loadConversations();
-        }
+        const convId = await messagingService.getOrCreateConversation(userId, targetId);
+        if (!isMounted) return;
+        const list = await loadConversations();
+        if (!isMounted) return;
+        if (list.some(c => c.id === convId)) setActiveConvId(convId);
+        else setOpenError("Couldn't load this chat. Check your connection and try again.");
       } catch (err) {
-        console.error('Error initializing conversation with partner:', err);
+        if (isMounted) setOpenError(err instanceof ChatError ? err.message : "Couldn't open this chat.");
       }
     })();
-
     return () => {
       isMounted = false;
     };
-  }, [routeParamId, initialContactId, conversations, user, loadConversations]);
+  }, [targetId, knownConvId, userId, loadingConversations, loadConversations]);
 
-  // Active summary
   const activeSummary = conversations.find(c => c.id === activeConvId);
+  const activePartnerId = activeSummary?.partnerProfile.id;
+  const dealToolsOn = CHAT_DEAL_TOOLS && !isSampleId(activePartnerId);
 
-  // 3. Load partner full profile and lifestyle for drawer when activeSummary changes
+  // 3. Partner's profile and lifestyle for the header, openers and side panel
   useEffect(() => {
-    if (!activeSummary) {
-      setActivePartnerProfile(null);
-      setActivePartnerLifestyle(null);
-      return;
-    }
+    setActivePartnerProfile(null);
+    setActivePartnerLifestyle(null);
+    setShowActionsMenu(false);
+    if (!activePartnerId) return;
 
     let isMounted = true;
-    (async () => {
-      const [prof, life] = await Promise.all([
-        profileService.getProfile(activeSummary.partnerProfile.id),
-        profileService.getLifestyle(activeSummary.partnerProfile.id),
-      ]);
-      if (isMounted) {
+    Promise.all([profileService.getProfile(activePartnerId), profileService.getLifestyle(activePartnerId)])
+      .then(([prof, life]) => {
+        if (!isMounted) return;
         setActivePartnerProfile(prof);
         setActivePartnerLifestyle(life);
-      }
-    })();
-
+      })
+      .catch(err => console.error('Error loading chat partner:', err));
     return () => {
       isMounted = false;
     };
-  }, [activeSummary]);
+  }, [activePartnerId]);
 
   // 3b. Load Squad status with active partner
   const loadPartnerSquad = useCallback(async () => {
-    if (!user || !activeSummary) {
+    if (!dealToolsOn || !user || !activeSummary) {
       setPartnerSquad(null);
       return;
     }
@@ -237,7 +216,7 @@ export const MessagingApp: React.FC<MessagingAppProps> = ({ initialContactId }) 
     } finally {
       setLoadingSquad(false);
     }
-  }, [user, activeSummary]);
+  }, [dealToolsOn, user, activeSummary]);
 
   useEffect(() => {
     loadPartnerSquad();
@@ -245,7 +224,7 @@ export const MessagingApp: React.FC<MessagingAppProps> = ({ initialContactId }) 
 
   // 3c. Load Co-Living Dealbreaker agreements between users
   const loadAgreements = useCallback(async () => {
-    if (!user || !activeConvId) {
+    if (!dealToolsOn || !user || !activeConvId) {
       setAgreements([]);
       return;
     }
@@ -259,12 +238,12 @@ export const MessagingApp: React.FC<MessagingAppProps> = ({ initialContactId }) 
     } finally {
       setLoadingAgreements(false);
     }
-  }, [user, activeConvId]);
+  }, [dealToolsOn, user, activeConvId]);
 
   useEffect(() => {
     loadAgreements();
 
-    if (!activeConvId) return;
+    if (!dealToolsOn || !activeConvId) return;
     const unsubscribe = leaseService.subscribeToAgreements(activeConvId, () => {
       loadAgreements();
     });
@@ -272,103 +251,7 @@ export const MessagingApp: React.FC<MessagingAppProps> = ({ initialContactId }) 
     return () => {
       unsubscribe();
     };
-  }, [loadAgreements, activeConvId]);
-
-  // 4. Fetch messages & subscribe to live Realtime changes when activeConvId changes
-  useEffect(() => {
-    if (!activeConvId || !user) {
-      setMessages([]);
-      return;
-    }
-
-    let isMounted = true;
-    setLoadingMessages(true);
-
-    messagingService.getMessages(activeConvId).then(msgs => {
-      if (isMounted) {
-        setMessages(msgs);
-        setLoadingMessages(false);
-        setTimeout(() => scrollToBottom('auto'), 100);
-      }
-    });
-
-    // Mark as read
-    messagingService.markAsRead(activeConvId, user.id);
-
-    // Subscribe to live Realtime Postgres changes
-    const channel = messagingService.subscribeToMessages(activeConvId, newMsg => {
-      if (isMounted) {
-        setMessages(prev => {
-          if (prev.some(m => m.id === newMsg.id)) return prev;
-          return [...prev, newMsg];
-        });
-        if (newMsg.sender_id !== user.id) {
-          playMessageReceived();
-        }
-        setTimeout(() => scrollToBottom('smooth'), 50);
-      }
-    });
-
-    return () => {
-      isMounted = false;
-      if (channel) {
-        channel.unsubscribe();
-      }
-    };
-  }, [activeConvId, user]);
-
-  // 5. Send message
-  const handleSendMessage = async (e?: React.FormEvent) => {
-    if (e) e.preventDefault();
-    const text = inputText.trim();
-    if (!text || !activeConvId || !user || sending) return;
-
-    setSending(true);
-    setInputText('');
-
-    try {
-      const sent = await messagingService.sendMessage({
-        conversation_id: activeConvId,
-        sender_id: user.id,
-        content: text,
-        type: 'text',
-      });
-
-      if (sent) {
-        playMessageSent();
-        setMessages(prev => {
-          if (prev.some(m => m.id === sent.id)) return prev;
-          return [...prev, sent];
-        });
-        setTimeout(() => scrollToBottom('smooth'), 50);
-        // Refresh conversation list to show updated last message
-        loadConversations();
-      }
-    } catch (err) {
-      console.error('Error sending message:', err);
-    } finally {
-      setSending(false);
-    }
-  };
-
-  const handleReportUser = async () => {
-    setShowActionsMenu(false);
-    if (!user || !activeSummary) return;
-
-    try {
-      await matchingService.reportResident(
-        user.id,
-        activeSummary.partnerProfile.id,
-        'Inappropriate messaging or behavior',
-        `Reported directly from chat conversation ${activeConvId}`
-      );
-      setToastMessage('Report submitted to Tru-Nest Trust & Safety for review.');
-    } catch (err) {
-      console.error('Error reporting user:', err);
-      setToastMessage('Report submitted to Tru-Nest Trust & Safety for review.');
-    }
-    setTimeout(() => setToastMessage(null), 3000);
-  };
+  }, [dealToolsOn, loadAgreements, activeConvId]);
 
   const handleInviteSquad = async () => {
     if (!user || !activeSummary) return;
@@ -532,364 +415,259 @@ export const MessagingApp: React.FC<MessagingAppProps> = ({ initialContactId }) 
       });
     }
   };
+  const handleReportUser = async () => {
+    setShowActionsMenu(false);
+    if (!user || !activeSummary) return;
+    const ok = await matchingService.reportResident(
+      user.id,
+      activeSummary.partnerProfile.id,
+      'Inappropriate messaging or behavior',
+      `Reported directly from chat conversation ${activeConvId}`
+    );
+    setToastMessage(ok ? 'Report sent to Tru-Nest Trust & Safety.' : "Couldn't send the report. Please try again.");
+    setTimeout(() => setToastMessage(null), 3000);
+  };
 
   const handleBlockUser = async () => {
     setShowActionsMenu(false);
     if (!user || !activeSummary) return;
+    const { id, name } = activeSummary.partnerProfile;
+    if (!window.confirm(`Block ${name}? Neither of you will be able to send messages.`)) return;
 
-    try {
-      await matchingService.blockResident(user.id, activeSummary.partnerProfile.id);
-      setToastMessage('Resident blocked. You will no longer receive messages.');
-      // Remove conversation from local state and redirect to clean inbox
-      setConversations(prev => prev.filter(c => c.id !== activeConvId));
-      setActiveConvId(null);
+    if (await matchingService.blockResident(user.id, id)) {
+      setToastMessage(`${name} is blocked.`);
       navigate('/messages');
-      loadConversations();
-    } catch (err) {
-      console.error('Error blocking user:', err);
-      setToastMessage('Failed to block resident.');
+      void loadConversations();
+    } else {
+      setToastMessage(`Couldn't block ${name}. Please try again.`);
     }
     setTimeout(() => setToastMessage(null), 3000);
   };
 
-  // Filter conversations by search
-  const filteredConversations = conversations.filter(c => {
-    const q = searchQuery.toLowerCase();
-    return (
-      c.partnerProfile.name.toLowerCase().includes(q) ||
-      c.partnerProfile.locality.toLowerCase().includes(q) ||
-      (c.lastMessageText && c.lastMessageText.toLowerCase().includes(q))
-    );
-  });
+  // Chats opened but never used stay out of the list, except the open one and demo matches.
+  const query = searchQuery.trim().toLowerCase();
+  const listedConversations = conversations.filter(c => c.lastMessageText || c.isMatch || c.id === activeConvId);
+  const filteredConversations = listedConversations.filter(
+    c =>
+      c.partnerProfile.name.toLowerCase().includes(query) ||
+      c.partnerProfile.locality.toLowerCase().includes(query) ||
+      c.lastMessageText?.toLowerCase().includes(query)
+  );
 
-  // Calculate deterministic compatibility for partner
   const compat = activePartnerProfile
-    ? matchingService.calculateFromRows(
-        myProfile,
-        myLifestyle,
-        activePartnerProfile,
-        activePartnerLifestyle
-      )
+    ? matchingService.calculateFromRows(myProfile, myLifestyle, activePartnerProfile, activePartnerLifestyle)
     : null;
 
+  const inboxTime = (iso: string) => {
+    const date = new Date(iso);
+    return date.toDateString() === new Date().toDateString()
+      ? date.toLocaleTimeString('en-IN', { hour: 'numeric', minute: '2-digit' })
+      : date.toLocaleDateString('en-IN', { day: 'numeric', month: 'short' });
+  };
+
   return (
-    <div className="h-[calc(100dvh-68px)] max-w-[1360px] mx-auto bg-[#F8F7F3] text-[#252B28] flex md:grid md:grid-cols-[300px_1fr] lg:grid-cols-[340px_1fr] overflow-hidden selection:bg-[#DCE7DC] selection:text-[#243B35]">
-      {/* Toast Notification */}
-      <AnimatePresence>
-        {toastMessage && (
-          <motion.div
-            initial={{ opacity: 0, y: -20, scale: 0.95 }}
-            animate={{ opacity: 1, y: 0, scale: 1 }}
-            exit={{ opacity: 0, y: -20, scale: 0.95 }}
-            className="fixed top-20 left-1/2 -translate-x-1/2 z-50 bg-[#243B35] text-white text-xs font-semibold px-4 py-2.5 rounded-full shadow-minimal-lg flex items-center gap-2 border border-white/10"
-          >
-            <Check className="w-4 h-4 text-[#DCE7DC]" />
-            <span>{toastMessage}</span>
-          </motion.div>
-        )}
-      </AnimatePresence>
+    <div className="mx-auto flex h-[calc(100dvh-68px)] max-w-[1360px] sm:h-[calc(100dvh-80px)] overflow-hidden bg-[#F8F7F3] text-[#252B28] md:grid md:grid-cols-[300px_1fr] lg:grid-cols-[340px_1fr]">
+      {toastMessage && (
+        <div role="status" className="fixed left-1/2 top-20 z-[70] w-max max-w-[90vw] -translate-x-1/2 rounded-2xl bg-[#243B35] px-4 py-2.5 text-sm font-semibold text-white shadow-minimal-lg">
+          {toastMessage}
+        </div>
+      )}
 
-      {/* ========================================================= */}
-      {/* LEFT PANE (300px / 340px): Conversation Threads List      */}
-      {/* ========================================================= */}
+      {/* LEFT PANE: inbox. On phones it shows only when no chat is open. */}
       <div
-        className={`w-full shrink-0 border-r border-[#E9EBE6] bg-white flex flex-col h-full overflow-hidden ${
-          activeConvId ? 'hidden md:flex' : 'flex'
-        }`}
+        data-testid="inbox"
+        className={`h-full w-full shrink-0 flex-col overflow-hidden border-r border-[#E3E6E0] bg-white ${targetId ? 'hidden md:flex' : 'flex'}`}
       >
-        {/* Header */}
-        <div className="p-4 border-b border-[#E9EBE6]">
-          <div className="flex items-center justify-between mb-3">
-            <h2 className="text-xl font-serif font-bold text-[#243B35] flex items-center gap-2">
-              <MessageCircle className="w-5 h-5 text-[#345348]" /> Conversations
-            </h2>
-            <span className="text-[11px] font-bold px-2.5 py-0.5 rounded-full bg-[#DCE7DC] text-[#345348]">
-              {conversations.length} Active
-            </span>
-          </div>
-
-          {/* Search box */}
+        <div className="border-b border-[#E9EBE6] p-4">
+          <h1 className="mb-3 font-serif text-2xl text-[#243B35]">Messages</h1>
           <div className="relative">
-            <Search className="w-4 h-4 text-[#858C87] absolute left-3 top-1/2 -translate-y-1/2" />
+            <Search className="absolute left-3 top-1/2 h-4 w-4 -translate-y-1/2 text-[#6B746F]" />
             <input
-              type="text"
-              placeholder="Search conversations..."
+              type="search"
+              aria-label="Search messages"
+              placeholder="Search"
               value={searchQuery}
               onChange={e => setSearchQuery(e.target.value)}
-              className="w-full pl-9 pr-3 py-2 bg-[#F8F7F3] border border-[#E9EBE6] rounded-xl text-xs text-[#252B28] placeholder-[#858C87] focus:outline-none focus:border-[#345348] focus:bg-white transition"
+              className="min-h-[44px] w-full rounded-xl border border-[#DDE1DA] bg-[#F8F7F3] pl-9 pr-3 text-base focus:border-[#345348] focus:bg-white focus:outline-none md:text-sm"
             />
           </div>
         </div>
 
-        {/* Conversation List */}
-        <div className="flex-1 overflow-y-auto divide-y divide-[#F4F5F1]">
+        <div className="flex-1 overflow-y-auto pb-24 md:pb-0">
           {loadingConversations ? (
-            <div className="p-3 space-y-3">
+            <div className="space-y-3 p-3">
               {[1, 2, 3, 4].map(i => (
                 <div key={i} className="flex items-center gap-3 p-2">
-                  <div className="w-11 h-11 rounded-2xl shimmer-mask shrink-0" />
+                  <div className="shimmer-mask h-12 w-12 shrink-0 rounded-full" />
                   <div className="flex-1 space-y-2">
-                    <div className="h-3 w-2/3 rounded-full shimmer-mask" />
-                    <div className="h-2.5 w-full rounded-full shimmer-mask" />
+                    <div className="shimmer-mask h-3 w-2/3 rounded-full" />
+                    <div className="shimmer-mask h-2.5 w-full rounded-full" />
                   </div>
                 </div>
               ))}
             </div>
           ) : filteredConversations.length === 0 ? (
-            /* MANDATORY EMPTY STATE: Explaining real user messaging */
-            <div className="p-8 text-center text-[#858C87]">
-              <div className="w-12 h-12 rounded-2xl bg-[#F8F7F3] border border-[#E9EBE6] flex items-center justify-center mx-auto mb-3 text-[#345348]">
-                <Inbox className="w-6 h-6 opacity-60" />
-              </div>
-              <h4 className="text-sm font-serif font-bold text-[#243B35]">No conversations yet</h4>
-              <p className="text-xs text-[#858C87] mt-1.5 mb-4 leading-relaxed">
-                Connect with mutual matches to begin messaging. Tru-Nest never simulates fake incoming chats or automated bots.
+            <div className="p-8 text-center">
+              <Inbox className="mx-auto h-9 w-9 text-[#345348]" />
+              <h2 className="mt-3 font-serif text-xl text-[#243B35]">{query ? 'No chats found' : 'No messages yet'}</h2>
+              <p className="mt-1 text-sm leading-relaxed text-[#5A6560]">
+                {query ? 'Try another name or area.' : 'Message anyone from their card, or match first.'}
               </p>
-              <Link
-                to="/matches"
-                className="inline-flex items-center gap-1.5 px-4 py-2 rounded-xl bg-[#345348] hover:bg-[#243B35] text-white text-xs font-semibold transition shadow-minimal-xs"
-              >
-                <span>Browse Mutual Matches</span>
-                <ArrowUpRight className="w-3.5 h-3.5" />
-              </Link>
+              {!query && (
+                <Link to="/discover" className="mt-4 inline-flex min-h-[44px] items-center rounded-full bg-[#345348] px-5 text-sm font-bold text-white hover:bg-[#243B35]">
+                  Find flatmates
+                </Link>
+              )}
             </div>
           ) : (
-            filteredConversations.map(conv => {
-              const isSelected = conv.id === activeConvId;
-              const photoUrl =
-                conv.partnerProfile.imageUrl ||
-                'https://images.unsplash.com/photo-1534528741775-53994a69daeb?auto=format&fit=crop&w=400&q=80';
-
-              return (
-                <button
-                  key={conv.id}
-                  onClick={() => {
-                    setActiveConvId(conv.id);
-                    navigate(`/messages/${conv.id}`);
-                  }}
-                  className={`w-full text-left p-4 flex items-start gap-3 transition-colors ${
-                    isSelected ? 'bg-[#F4F5F1] border-l-4 border-l-[#345348]' : 'hover:bg-[#F8F7F3]'
-                  }`}
-                >
-                  {/* Avatar */}
-                  <div className="relative shrink-0">
-                    <img
-                      src={photoUrl}
-                      alt={conv.partnerProfile.name}
-                      className="w-11 h-11 rounded-2xl object-cover border border-[#E9EBE6]"
-                    />
-                    <div className="absolute -bottom-0.5 -right-0.5 w-3 h-3 rounded-full bg-[#345348] border-2 border-white" />
+            filteredConversations.map(conv => (
+              <button
+                key={conv.id}
+                type="button"
+                onClick={() => navigate(`/messages/${conv.id}`)}
+                aria-current={conv.id === activeConvId}
+                className={`flex w-full items-center gap-3 border-b border-[#F0F1ED] px-4 py-3 text-left ${
+                  conv.id === activeConvId ? 'bg-[#EEF3EC]' : 'hover:bg-[#F8F7F3]'
+                }`}
+              >
+                <ProfilePhoto src={conv.partnerProfile.imageUrl} name={conv.partnerProfile.name} className="h-12 w-12 shrink-0 rounded-full" />
+                <div className="min-w-0 flex-1">
+                  <div className="flex items-center gap-2">
+                    <span className={`truncate text-[15px] ${conv.unreadCount ? 'font-bold' : 'font-semibold'}`}>{conv.partnerProfile.name}</span>
+                    <DemoTag profileId={conv.partnerProfile.id} />
+                    {conv.lastMessageText && conv.lastMessageAt && (
+                      <span className="ml-auto shrink-0 text-xs text-[#6B746F]">{inboxTime(conv.lastMessageAt)}</span>
+                    )}
                   </div>
-
-                  {/* Content */}
-                  <div className="min-w-0 flex-1">
-                    <div className="flex items-center justify-between mb-1">
-                      <h4 className="text-xs font-bold text-[#252B28] truncate font-serif">
-                        {conv.partnerProfile.name}
-                      </h4>
-                      {conv.lastMessageAt && (
-                        <span className="text-[10px] text-[#858C87] shrink-0">
-                          {new Date(conv.lastMessageAt).toLocaleTimeString([], {
-                            hour: '2-digit',
-                            minute: '2-digit',
-                          })}
-                        </span>
-                      )}
-                    </div>
-                    <p className="text-[11px] text-[#858C87] truncate">
-                      {conv.lastMessageText || 'Connected on Tru-Nest'}
-                    </p>
-                    <p className="text-[10px] text-[#345348] font-semibold mt-0.5 truncate">
-                      {conv.partnerProfile.locality}, {conv.partnerProfile.city}
-                    </p>
-                  </div>
-
-                  {conv.unreadCount > 0 && (
-                    <span className="w-5 h-5 rounded-full bg-[#345348] text-white text-[10px] font-bold flex items-center justify-center shrink-0">
-                      {conv.unreadCount}
-                    </span>
-                  )}
-                </button>
-              );
-            })
+                  <p className={`truncate text-sm ${conv.unreadCount ? 'font-semibold text-[#252B28]' : 'text-[#5A6560]'}`}>
+                    {conv.lastMessageText || (conv.isMatch ? 'You matched. Say hello' : 'New chat')}
+                  </p>
+                </div>
+                {conv.unreadCount > 0 && (
+                  <span
+                    aria-label={`${conv.unreadCount} unread`}
+                    className="flex h-5 min-w-[20px] shrink-0 items-center justify-center rounded-full bg-[#345348] px-1.5 text-[11px] font-bold text-white"
+                  >
+                    {conv.unreadCount}
+                  </span>
+                )}
+              </button>
+            ))
           )}
         </div>
       </div>
 
-      {/* ========================================================= */}
-      {/* RIGHT PANE: Active Conversation Thread                    */}
-      {/* ========================================================= */}
-      <div className={`flex flex-col bg-[#F8F7F3] min-w-0 h-full overflow-hidden ${!activeConvId ? 'hidden md:flex' : 'fixed inset-0 z-50 bg-[#F8F7F3] flex flex-col md:relative md:inset-auto md:z-auto'}`}>
+      {/* RIGHT PANE: open chat. Full screen on phones, sized to stay above the keyboard. */}
+      <div
+        data-testid="thread"
+        className={`min-w-0 overflow-hidden bg-[#F8F7F3] ${
+          targetId
+            ? 'fixed inset-x-0 top-[var(--vv-top,0px)] z-50 flex h-[var(--vv-height,100dvh)] md:relative md:top-auto md:z-auto md:h-full'
+            : 'hidden h-full md:flex'
+        }`}
+      >
         {!activeConvId || !activeSummary ? (
-          /* Empty Chat State */
-          <div className="flex-1 flex flex-col items-center justify-center p-8 text-center">
-            <div className="w-16 h-16 rounded-3xl bg-white border border-[#E9EBE6] shadow-minimal-sm flex items-center justify-center text-[#345348] mb-4">
-              <MessageCircle className="w-8 h-8 opacity-60" />
-            </div>
-            <h3 className="text-2xl font-serif font-bold text-[#243B35]">
-              No conversation selected
-            </h3>
-            <p className="text-xs sm:text-sm text-[#858C87] max-w-sm mt-1.5 mb-6 leading-relaxed">
-              Select an active conversation from the sidebar or visit your mutual matches to connect with real residents.
-            </p>
-            <Link
-              to="/matches"
-              className="px-6 py-2.5 rounded-2xl bg-[#345348] hover:bg-[#243B35] text-white text-xs font-semibold shadow-minimal-xs transition"
-            >
-              Browse Mutual Matches
-            </Link>
+          <div className="flex flex-1 flex-col items-center justify-center p-8 text-center">
+            {targetId && !openError ? (
+              <Loader2 className="h-7 w-7 animate-spin text-[#345348]" aria-label="Opening chat" />
+            ) : (
+              <>
+                <MessageCircle className="h-10 w-10 text-[#345348]" />
+                <h2 className="mt-3 font-serif text-2xl text-[#243B35]">{openError ? "This chat can't be opened" : 'Pick a chat'}</h2>
+                <p className="mt-1 max-w-sm text-sm leading-relaxed text-[#5A6560]">
+                  {openError || 'Choose someone from the list, or find new people to talk to.'}
+                </p>
+                <Link
+                  to={openError ? '/messages' : '/discover'}
+                  className="mt-5 inline-flex min-h-[44px] items-center rounded-full bg-[#345348] px-5 text-sm font-bold text-white hover:bg-[#243B35]"
+                >
+                  {openError ? 'Back to messages' : 'Find flatmates'}
+                </Link>
+              </>
+            )}
           </div>
         ) : (
-          <>
-            {/* Editorial Thread Header */}
-            <div className="h-16 sm:h-18 px-4 sm:px-5 bg-white border-b border-[#E9EBE6] flex items-center justify-between shrink-0 shadow-minimal-xs relative z-20">
-              <div className="flex items-center gap-2.5 sm:gap-3">
-                <button
-                  onClick={() => {
-                    setActiveConvId(null);
-                    navigate('/messages');
-                  }}
-                  className="min-w-[44px] min-h-[44px] flex items-center justify-center rounded-xl text-[#252B28] hover:bg-[#F4F5F1] md:hidden active:scale-[0.98]"
-                  aria-label="Back to threads"
-                >
-                  <ChevronLeft className="w-5 h-5" />
-                </button>
-                <img
-                  src={
-                    activeSummary.partnerProfile.imageUrl ||
-                    'https://images.unsplash.com/photo-1534528741775-53994a69daeb?auto=format&fit=crop&w=400&q=80'
-                  }
-                  alt={activeSummary.partnerProfile.name}
-                  loading="eager"
-                  fetchPriority="high"
-                  decoding="async"
-                  className="w-10 h-10 sm:w-11 sm:h-11 rounded-2xl object-cover border border-[#E9EBE6]"
-                />
-                <div>
-                  <div className="flex items-center gap-2 flex-wrap">
-                    <h3 className="text-base font-serif font-bold text-[#243B35]">
-                      {activeSummary.partnerProfile.name}
-                    </h3>
-                    <TrustBadgeStrip
-                      identityVerified={Boolean(activePartnerProfile?.identity_verified ?? activePartnerProfile?.is_verified ?? true)}
-                      verifiedInstitution={activePartnerProfile?.verified_institution}
-                      compact
-                    />
-                    {compat && (
-                      <span className="px-2 py-0.5 rounded-full text-[10px] font-bold bg-[#DCE7DC] text-[#345348]">
-                        {compat.overall}% Match
-                      </span>
-                    )}
+          <div className="flex min-w-0 flex-1 flex-col">
+            <div className="relative z-20 flex min-h-[64px] shrink-0 items-center gap-2 border-b border-[#E3E6E0] bg-white px-2 pt-[env(safe-area-inset-top,0px)] sm:px-4">
+              <button
+                type="button"
+                onClick={() => navigate('/messages')}
+                className="flex h-11 w-11 shrink-0 items-center justify-center rounded-xl hover:bg-[#F4F5F1] md:hidden"
+                aria-label="Back to messages"
+              >
+                <ChevronLeft className="h-6 w-6" />
+              </button>
+              <Link to={`/profile/${activeSummary.partnerProfile.id}`} className="flex min-w-0 flex-1 items-center gap-3">
+                <ProfilePhoto src={activeSummary.partnerProfile.imageUrl} name={activeSummary.partnerProfile.name} eager className="h-10 w-10 shrink-0 rounded-full" />
+                <div className="min-w-0">
+                  <div className="flex items-center gap-2">
+                    <h2 className="truncate font-sans text-base font-bold text-[#1C221F]">{activeSummary.partnerProfile.name}</h2>
+                    <DemoTag profileId={activeSummary.partnerProfile.id} />
                   </div>
-                  <div className="flex items-center gap-1.5 mt-0.5 text-xs text-[#858C87]">
-                    <span>{activeSummary.partnerProfile.locality}, {activeSummary.partnerProfile.city}</span>
-                    <span className="text-[#858C87]/40">·</span>
-                    <span className="inline-flex items-center gap-1.5 text-[11px] text-[#345348] font-medium">
-                      <span className="flex items-center gap-0.5">
-                        <span className="w-1.5 h-1.5 rounded-full bg-[#345348] typing-dot-1" />
-                        <span className="w-1.5 h-1.5 rounded-full bg-[#345348] typing-dot-2" />
-                        <span className="w-1.5 h-1.5 rounded-full bg-[#345348] typing-dot-3" />
-                      </span>
-                      <span>Active</span>
-                    </span>
-                  </div>
+                  <p className="truncate text-[13px] text-[#5A6560]">
+                    {activeSummary.partnerProfile.locality}
+                    {compat ? ` · ${compat.overall}% match` : ''}
+                  </p>
                 </div>
-              </div>
+              </Link>
 
-              <div className="flex items-center gap-2">
-                {/* Squad Up Button in Header */}
-                {(!partnerSquad || partnerSquad.status === 'dissolved') && (
-                  <button
-                    type="button"
-                    onClick={handleInviteSquad}
-                    className="inline-flex items-center gap-1.5 px-3 py-2 rounded-xl text-xs font-semibold bg-[#DCE7DC] hover:bg-[#cde0cd] text-[#345348] border border-[#345348]/20 transition active:scale-[0.97]"
-                    title="Invite to Squad Up and merge budgets"
-                  >
-                    <Users className="w-3.5 h-3.5" />
-                    <span className="hidden sm:inline">Squad Up</span>
-                  </button>
+              {dealToolsOn && (!partnerSquad || partnerSquad.status === 'dissolved') && (
+                <button
+                  type="button"
+                  onClick={handleInviteSquad}
+                  className="inline-flex items-center gap-1.5 rounded-xl border border-[#345348]/20 bg-[#DCE7DC] px-3 py-2 text-xs font-semibold text-[#345348]"
+                >
+                  <Users className="h-3.5 w-3.5" />
+                  <span className="hidden sm:inline">Squad Up</span>
+                </button>
+              )}
+              <button
+                type="button"
+                onClick={() => setShowRightDrawer(prev => !prev)}
+                className="hidden min-h-[40px] items-center gap-1.5 rounded-xl border border-[#DDE1DA] px-3 text-[13px] font-semibold text-[#345348] hover:bg-[#F4F5F1] lg:flex"
+              >
+                <Sparkles className="h-4 w-4" /> {showRightDrawer ? 'Hide details' : 'Show details'}
+              </button>
+              <button
+                type="button"
+                onClick={handleToggleSound}
+                className="hidden h-11 w-11 items-center justify-center rounded-xl text-[#5A6560] hover:bg-[#F4F5F1] sm:flex"
+                aria-label={soundEnabled ? 'Mute chat sounds' : 'Turn on chat sounds'}
+              >
+                {soundEnabled ? <Volume2 className="h-4 w-4" /> : <VolumeX className="h-4 w-4" />}
+              </button>
+              <div className="relative">
+                <button
+                  type="button"
+                  onClick={() => setShowActionsMenu(open => !open)}
+                  aria-expanded={showActionsMenu}
+                  aria-label="Block or report"
+                  title="Block or report"
+                  className="flex h-11 w-11 items-center justify-center rounded-xl text-[#5A6560] hover:bg-[#F4F5F1]"
+                >
+                  <MoreVertical className="h-5 w-5" />
+                </button>
+                {showActionsMenu && (
+                  <div className="absolute right-0 top-full z-30 mt-1 w-52 rounded-2xl border border-[#E3E6E0] bg-white p-1.5 text-sm shadow-minimal-lg">
+                    <Link to={`/profile/${activeSummary.partnerProfile.id}`} className="flex min-h-[44px] items-center gap-2 rounded-xl px-3 hover:bg-[#F8F7F3]">
+                      <User className="h-4 w-4 text-[#345348]" /> View profile
+                    </Link>
+                    <button type="button" onClick={handleBlockUser} className="flex min-h-[44px] w-full items-center gap-2 rounded-xl px-3 text-[#9B3A2E] hover:bg-rose-50">
+                      <Ban className="h-4 w-4" /> Block
+                    </button>
+                    <button type="button" onClick={handleReportUser} className="flex min-h-[44px] w-full items-center gap-2 rounded-xl px-3 text-[#9B3A2E] hover:bg-rose-50">
+                      <Flag className="h-4 w-4" /> Report
+                    </button>
+                  </div>
                 )}
-
-                <button
-                  type="button"
-                  onClick={() => setShowRightDrawer(prev => !prev)}
-                  className={`hidden lg:flex items-center gap-1.5 px-3 py-2 rounded-xl text-xs font-semibold border transition ${
-                    showRightDrawer
-                      ? 'bg-[#345348] text-white border-[#345348]'
-                      : 'bg-white text-[#345348] border-[#E9EBE6] hover:bg-[#F4F5F1]'
-                  }`}
-                  title={showRightDrawer ? 'Hide Compatibility Dossier' : 'Show Compatibility Dossier'}
-                >
-                  <Sparkles className="w-3.5 h-3.5" />
-                  <span>{showRightDrawer ? 'Hide Fit' : 'View Fit'}</span>
-                </button>
-
-                <Link
-                  to={`/profile/${activeSummary.partnerProfile.id}`}
-                  className="text-xs font-semibold text-[#345348] hover:bg-[#F4F5F1] px-3.5 py-2 rounded-xl border border-[#E9EBE6] transition flex items-center gap-1"
-                >
-                  <User className="w-3.5 h-3.5" />
-                  <span className="hidden sm:inline">Dossier</span>
-                </Link>
-
-                {/* Web Audio Chat Sounds Toggle */}
-                <button
-                  type="button"
-                  onClick={handleToggleSound}
-                  className="p-2 rounded-xl text-[#858C87] hover:text-[#252B28] hover:bg-[#F4F5F1] border border-[#E9EBE6] transition"
-                  title={soundEnabled ? 'Mute Web Audio effects' : 'Enable Web Audio effects'}
-                  aria-label={soundEnabled ? 'Mute Web Audio effects' : 'Enable Web Audio effects'}
-                >
-                  {soundEnabled ? (
-                    <Volume2 className="w-4 h-4 text-[#345348]" />
-                  ) : (
-                    <VolumeX className="w-4 h-4 text-[#858C87]" />
-                  )}
-                </button>
-
-                <div className="relative">
-                  <button
-                    onClick={() => setShowActionsMenu(!showActionsMenu)}
-                    className="p-2 rounded-xl text-[#858C87] hover:text-[#252B28] hover:bg-[#F4F5F1] transition"
-                    title="Conversation options"
-                  >
-                    <MoreVertical className="w-4 h-4" />
-                  </button>
-
-                  {/* Actions Dropdown */}
-                  {showActionsMenu && (
-                    <div className="absolute right-0 top-full mt-1 w-48 bg-white border border-[#E9EBE6] rounded-2xl shadow-minimal-lg p-1.5 z-30 text-xs">
-                      <Link
-                        to={`/profile/${activeSummary.partnerProfile.id}`}
-                        onClick={() => setShowActionsMenu(false)}
-                        className="flex items-center gap-2 px-3 py-2 rounded-xl hover:bg-[#F8F7F3] text-[#252B28] transition"
-                      >
-                        <User className="w-3.5 h-3.5 text-[#345348]" />
-                        <span>View Profile</span>
-                      </Link>
-                      <button
-                        onClick={handleBlockUser}
-                        className="w-full flex items-center gap-2 px-3 py-2 rounded-xl hover:bg-rose-50 text-rose-600 transition"
-                      >
-                        <Ban className="w-3.5 h-3.5" />
-                        <span>Block Resident</span>
-                      </button>
-                      <button
-                        onClick={handleReportUser}
-                        className="w-full flex items-center gap-2 px-3 py-2 rounded-xl hover:bg-rose-50 text-rose-600 transition"
-                      >
-                        <Flag className="w-3.5 h-3.5" />
-                        <span>Report to Tru-Nest</span>
-                      </button>
-                    </div>
-                  )}
-                </div>
               </div>
             </div>
 
+            {dealToolsOn && (
+              <>
             {/* Active Co-Applicant Squad Banner */}
             {partnerSquad && partnerSquad.status === 'active' && (
-              <div className="bg-[#DCE7DC]/80 backdrop-blur-md border-b border-[#345348]/20 px-4 sm:px-6 py-2.5 flex flex-wrap items-center justify-between gap-3 text-xs z-10">
+              <div className="bg-[#DCE7DC]/95 border-b border-[#345348]/20 px-4 sm:px-6 py-2.5 flex flex-wrap items-center justify-between gap-3 text-xs z-10">
                 <div className="flex items-center gap-2.5">
                   <div className="flex -space-x-2 overflow-hidden">
                     <img
@@ -978,40 +756,38 @@ export const MessagingApp: React.FC<MessagingAppProps> = ({ initialContactId }) 
                 )}
               </div>
             )}
+              </>
+            )}
 
-            {/* Messages Scroll Area */}
-            <div className="flex-1 overflow-y-auto p-4 sm:p-6 space-y-4">
-              {/* Intro Message Banner at the top */}
-              <div className="p-5 rounded-3xl bg-white border border-[#E9EBE6] shadow-minimal-sm max-w-lg mx-auto text-center">
-                <div className="w-10 h-10 rounded-2xl bg-[#DCE7DC] flex items-center justify-center mx-auto mb-2.5 text-[#345348]">
-                  <Sparkles className="w-5 h-5" />
-                </div>
-                <h4 className="font-serif font-bold text-base text-[#243B35]">
-                  Connected with {activeSummary.partnerProfile.name}
-                </h4>
-                <p className="text-xs text-[#858C87] mt-1 max-w-sm mx-auto leading-relaxed">
-                  You both connected based on shared living alignment in Pune. Coordinate room tours, discuss lease expectations, or plan move-in timelines.
-                </p>
-
-                {compat && (
-                  <div className="flex flex-wrap justify-center gap-1.5 mt-3 pt-3 border-t border-[#E9EBE6]">
-                    <span className="px-2.5 py-0.5 rounded-full text-[10px] font-bold bg-[#DCE7DC] text-[#345348]">
-                      {compat.overall}% Overall Alignment
-                    </span>
-                    {activePartnerLifestyle?.sleep_schedule && (
-                      <span className="px-2.5 py-0.5 rounded-full text-[10px] font-semibold bg-[#F8F7F3] border border-[#E9EBE6] text-[#252B28]">
-                        {activePartnerLifestyle.sleep_schedule}
-                      </span>
-                    )}
-                    {activePartnerLifestyle?.cleanliness && (
-                      <span className="px-2.5 py-0.5 rounded-full text-[10px] font-semibold bg-[#F8F7F3] border border-[#E9EBE6] text-[#252B28]">
-                        {activePartnerLifestyle.cleanliness} clean
-                      </span>
-                    )}
-                  </div>
-                )}
-              </div>
-
+            {userId && (
+              <ChatThread
+                key={activeConvId}
+                userId={userId}
+                conversationId={activeConvId}
+                partnerId={activeSummary.partnerProfile.id}
+                partnerName={activeSummary.partnerProfile.name}
+                partnerProfile={activePartnerProfile}
+                partnerLifestyle={activePartnerLifestyle}
+                onActivity={() => void loadConversations()}
+                composerTool={
+                  dealToolsOn ? (
+              <button
+                type="button"
+                onClick={() => {
+                  playTap();
+                  setIsProposeModalOpen(true);
+                }}
+                className="inline-flex items-center gap-1.5 px-3 py-2 rounded-full bg-[#DCE7DC] hover:bg-[#cde0cd] border border-[#345348]/20 text-[#345348] text-xs font-semibold shadow-minimal-xs transition-all active:scale-[0.97] shrink-0"
+                title="Propose Co-Living Dealbreaker Agreement & Rent Split"
+              >
+                <FileCheck2 className="w-3.5 h-3.5 text-[#345348]" strokeWidth={1.65} />
+                <span className="hidden sm:inline">Split & Rules</span>
+              </button>
+                  ) : null
+                }
+                tools={
+                  dealToolsOn ? (
+                    <div className="space-y-4">
               {/* Structured Co-Living Dealbreaker Cards in Message Stream */}
               {agreements.map(agr => {
                 const isProposer = agr.proposer_id === user?.id;
@@ -1180,162 +956,13 @@ export const MessagingApp: React.FC<MessagingAppProps> = ({ initialContactId }) 
                   </motion.div>
                 );
               })}
-
-              {loadingMessages ? (
-                <div className="space-y-3 py-4">
-                  <div className="flex justify-start">
-                    <div className="w-48 h-12 rounded-2xl rounded-bl-sm shimmer-mask" />
-                  </div>
-                  <div className="flex justify-end">
-                    <div className="w-56 h-14 rounded-2xl rounded-br-sm shimmer-mask" />
-                  </div>
-                  <div className="flex justify-start">
-                    <div className="w-64 h-12 rounded-2xl rounded-bl-sm shimmer-mask" />
-                  </div>
-                </div>
-              ) : messages.length === 0 ? (
-                <div className="text-center py-10 px-4 max-w-sm mx-auto space-y-4">
-                  <div className="w-12 h-12 rounded-2xl bg-[#DCE7DC] text-[#345348] flex items-center justify-center mx-auto shadow-minimal-xs">
-                    <Sparkles className="w-6 h-6 text-[#345348]" strokeWidth={1.8} />
-                  </div>
-                  <div>
-                    <h4 className="font-serif font-bold text-base text-[#14221E]">
-                      Connected with {activeSummary?.partnerProfile.name.split(' ')[0]}
-                    </h4>
-                    <p className="text-xs text-[#5A6560] mt-1 leading-relaxed">
-                      Send an icebreaker to start aligning on shared living rhythm, rent, and rules:
-                    </p>
-                  </div>
-
-                  {/* Quick-Start Icebreaker Pills */}
-                  <div className="flex flex-col gap-2 pt-2">
-                    <button
-                      type="button"
-                      onClick={() => {
-                        playTap();
-                        const partnerFirst = activeSummary?.partnerProfile.name.split(' ')[0] || 'there';
-                        setInputText(
-                          `Hey ${partnerFirst}! Great to connect. My routine is ${myLifestyle?.sleep_schedule || 'regular'}, ${myLifestyle?.cleanliness || 'clean'}, and I'm targeting a move around ${activeSummary?.partnerProfile.locality || 'Pune'}. What's your schedule like?`
-                        );
-                        messageInputRef.current?.focus();
-                      }}
-                      className="px-3.5 py-2.5 rounded-2xl bg-white hover:bg-[#F4F5F1] text-xs font-semibold text-[#14221E] border border-[#252B28]/10 text-left flex items-center justify-between group transition active:scale-[0.98] shadow-minimal-xs"
-                    >
-                      <span>Share 13-Axis Lifestyle Summary</span>
-                      <ArrowRight className="w-3.5 h-3.5 text-[#345348] opacity-70 group-hover:translate-x-0.5 transition-transform" />
-                    </button>
-
-                    <button
-                      type="button"
-                      onClick={() => {
-                        playTap();
-                        setIsProposeModalOpen(true);
-                      }}
-                      className="px-3.5 py-2.5 rounded-2xl bg-[#DCE7DC]/70 hover:bg-[#DCE7DC] text-xs font-semibold text-[#14221E] border border-[#345348]/20 text-left flex items-center justify-between group transition active:scale-[0.98] shadow-minimal-xs"
-                    >
-                      <span>Propose Split & Rules Card</span>
-                      <FileCheck2 className="w-3.5 h-3.5 text-[#345348] opacity-80 group-hover:scale-105 transition-transform" />
-                    </button>
-
-                    <button
-                      type="button"
-                      onClick={() => {
-                        playTap();
-                        const partnerFirst = activeSummary?.partnerProfile.name.split(' ')[0] || 'there';
-                        setInputText(
-                          `Hey ${partnerFirst}, what target move-in date are you aiming for in ${activeSummary?.partnerProfile.locality || 'Pune'}?`
-                        );
-                        messageInputRef.current?.focus();
-                      }}
-                      className="px-3.5 py-2.5 rounded-2xl bg-white hover:bg-[#F4F5F1] text-xs font-semibold text-[#14221E] border border-[#252B28]/10 text-left flex items-center justify-between group transition active:scale-[0.98] shadow-minimal-xs"
-                    >
-                      <span>Ask about Move-In Date</span>
-                      <Calendar className="w-3.5 h-3.5 text-[#345348] opacity-70 group-hover:translate-x-0.5 transition-transform" />
-                    </button>
-                  </div>
-                </div>
-              ) : (
-                messages.map(msg => {
-                  const isMe = msg.sender_id === user?.id;
-                  const timeFormatted = new Date(msg.created_at).toLocaleTimeString([], {
-                    hour: '2-digit',
-                    minute: '2-digit',
-                  });
-
-                  return (
-                    <motion.div
-                      key={msg.id}
-                      initial={{ opacity: 0, scale: 0.94, y: 8 }}
-                      animate={{ opacity: 1, scale: 1, y: 0 }}
-                      transition={{
-                        duration: 0.16,
-                        ease: [0.22, 1, 0.36, 1],
-                      }}
-                      className={`flex ${isMe ? 'justify-end origin-bottom-right' : 'justify-start origin-bottom-left'}`}
-                    >
-                      <div
-                        className={`max-w-[80%] sm:max-w-[70%] p-3.5 text-xs shadow-minimal-xs ${
-                          isMe
-                            ? 'bg-[#345348] text-white rounded-2xl rounded-br-sm'
-                            : 'bg-[#EFECE6] text-[#252B28] border border-[#E0DCD3] rounded-2xl rounded-bl-sm'
-                        }`}
-                      >
-                        <p className="leading-relaxed whitespace-pre-wrap">{msg.content}</p>
-                        <div
-                          className={`flex items-center justify-end gap-1 mt-1 text-[10px] ${
-                            isMe ? 'text-white/70' : 'text-[#858C87]'
-                          }`}
-                        >
-                          <span>{timeFormatted}</span>
-                          {isMe && <CheckCheck className="w-3 h-3 text-white/90" />}
-                        </div>
-                      </div>
-                    </motion.div>
-                  );
-                })
-              )}
-              <div ref={messagesEndRef} />
-            </div>
-
-            {/* Input Form with safe-area bottom offset */}
-            <form
-              onSubmit={handleSendMessage}
-              className="p-3 sm:p-4 bg-white border-t border-[#252B28]/[0.08] flex items-center gap-2 pb-[calc(0.75rem+env(safe-area-inset-bottom,0px))] md:pb-4 shrink-0"
-            >
-              <button
-                type="button"
-                onClick={() => {
-                  playTap();
-                  setIsProposeModalOpen(true);
-                }}
-                className="inline-flex items-center gap-1.5 px-3 py-2 rounded-full bg-[#DCE7DC] hover:bg-[#cde0cd] border border-[#345348]/20 text-[#345348] text-xs font-semibold shadow-minimal-xs transition-all active:scale-[0.97] shrink-0"
-                title="Propose Co-Living Dealbreaker Agreement & Rent Split"
-              >
-                <FileCheck2 className="w-3.5 h-3.5 text-[#345348]" strokeWidth={1.65} />
-                <span className="hidden sm:inline">Split & Rules</span>
-              </button>
-
-              <input
-                ref={messageInputRef}
-                type="text"
-                placeholder={`Message ${activeSummary.partnerProfile.name}...`}
-                value={inputText}
-                onChange={e => setInputText(e.target.value)}
-                className="flex-1 bg-[#F8F7F3] border border-[#252B28]/[0.08] rounded-full px-5 py-2.5 text-xs text-[#252B28] placeholder-[#858C87] min-h-[44px] focus:outline-none focus:border-[#345348] focus:bg-white transition"
+                    </div>
+                  ) : null
+                }
               />
-              <button
-                type="submit"
-                disabled={!inputText.trim() || sending}
-                className="min-w-[44px] min-h-[44px] w-11 h-11 rounded-full bg-[#345348] hover:bg-[#243B35] disabled:opacity-40 text-white flex items-center justify-center transition-all duration-150 active:scale-[0.95] shadow-sm shrink-0"
-                title="Send message"
-              >
-                <Send className="w-4 h-4" strokeWidth={1.65} />
-              </button>
-            </form>
-          </>
+            )}
+          </div>
         )}
-      </div>
-
       {/* ========================================================= */}
       {/* RIGHT DRAWER: Profile & Compatibility Dossier (300px)     */}
       {/* ========================================================= */}
@@ -1363,7 +990,7 @@ export const MessagingApp: React.FC<MessagingAppProps> = ({ initialContactId }) 
             </p>
             <div className="flex justify-center mt-2.5">
               <TrustBadgeStrip
-                identityVerified={Boolean(activePartnerProfile?.identity_verified ?? activePartnerProfile?.is_verified ?? true)}
+                identityVerified={Boolean(activePartnerProfile?.identity_verified || activePartnerProfile?.is_verified)}
                 verifiedInstitution={activePartnerProfile?.verified_institution}
                 compact
               />
@@ -1428,7 +1055,10 @@ export const MessagingApp: React.FC<MessagingAppProps> = ({ initialContactId }) 
           </div>
         </div>
       )}
+      </div>
 
+      {dealToolsOn && (
+        <>
       {/* ========================================================= */}
       {/* 1. PROPOSE DEALBREAKER & SPLIT MODAL                      */}
       {/* ========================================================= */}
@@ -1542,11 +1172,12 @@ export const MessagingApp: React.FC<MessagingAppProps> = ({ initialContactId }) 
 
                 <div>
                   <label className="block font-bold text-[#1C221F] mb-1">Target Move-in Date</label>
-                  <input
-                    type="date"
+                  <DatePicker
+                    size="sm"
                     value={proposeMoveInDate}
-                    onChange={e => setProposeMoveInDate(e.target.value)}
-                    className="w-full p-2.5 bg-[#F8F7F3] border border-[#252B28]/10 rounded-xl text-[#1C221F]"
+                    onChange={setProposeMoveInDate}
+                    placeholder="Pick a move-in date"
+                    min={isoDate()}
                   />
                 </div>
 
@@ -1676,6 +1307,8 @@ export const MessagingApp: React.FC<MessagingAppProps> = ({ initialContactId }) 
             setTimeout(() => setToastMessage(null), 3500);
           }}
         />
+      )}
+        </>
       )}
     </div>
   );

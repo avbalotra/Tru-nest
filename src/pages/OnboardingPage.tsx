@@ -29,6 +29,7 @@ import PhotoGalleryUploader from '../components/PhotoGalleryUploader';
 import { playTap, playSuccess } from '../utils/soundEngine';
 import BrandLogo from '../components/BrandLogo';
 import EntryGatewayModal from '../components/EntryGatewayModal';
+import DatePicker, { isoDate } from '../components/common/DatePicker';
 
 const STEPS = [
   { id: 1, title: 'Identity & Match Preferences', icon: User },
@@ -720,20 +721,22 @@ export const OnboardingPage: React.FC = () => {
               <div className="grid grid-cols-1 sm:grid-cols-2 gap-4">
                 <div>
                   <label className="text-xs font-bold text-[#14221E] block mb-1.5">Date of Birth</label>
-                  <input
-                    type="date"
+                  <DatePicker
+                    mode="birthday"
                     value={formData.dateOfBirth}
-                    onChange={e => setFormData({ ...formData, dateOfBirth: e.target.value })}
-                    className="w-full px-4 py-3 rounded-2xl bg-[#F8F7F3] border border-[#E9EBE6] text-sm text-[#14221E] focus:outline-none focus:border-[#345348] focus:bg-white transition shadow-minimal-xs"
+                    onChange={v => setFormData({ ...formData, dateOfBirth: v })}
+                    placeholder="When were you born?"
+                    min={isoDate(100)}
+                    max={isoDate(16)}
                   />
                 </div>
                 <div>
                   <label className="text-xs font-bold text-[#14221E] block mb-1.5">Target Move-in Date</label>
-                  <input
-                    type="date"
+                  <DatePicker
                     value={formData.moveInDate}
-                    onChange={e => setFormData({ ...formData, moveInDate: e.target.value })}
-                    className="w-full px-4 py-3 rounded-2xl bg-[#F8F7F3] border border-[#E9EBE6] text-sm text-[#14221E] focus:outline-none focus:border-[#345348] focus:bg-white transition shadow-minimal-xs"
+                    onChange={v => setFormData({ ...formData, moveInDate: v })}
+                    placeholder="Pick a move-in date"
+                    min={isoDate(0)}
                   />
                 </div>
               </div>

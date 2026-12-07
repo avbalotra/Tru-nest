@@ -1,7 +1,8 @@
-import React, { createContext, useContext, useEffect, useState } from 'react';
+import React, { createContext, useCallback, useContext, useEffect, useMemo, useState } from 'react';
 import type { User, Session } from '@supabase/supabase-js';
 import { supabase, isSupabaseConfigured } from '../lib/supabase';
 import { authService } from '../services/authService';
+import { invalidateCache } from '../utils/queryCache';
 import {
   profileService,
   type ProfileRow,
@@ -49,7 +50,7 @@ export const AuthProvider: React.FC<{ children: React.ReactNode }> = ({ children
     if (!isSupabaseConfigured) return;
     try {
       let [fetchedProfile, fetchedLifestyle] = await Promise.all([
-        profileService.getProfile(userId),
+        profileService.getOwnProfile(userId),
         profileService.getLifestyle(userId),
       ]);
 
@@ -65,7 +66,8 @@ export const AuthProvider: React.FC<{ children: React.ReactNode }> = ({ children
           budget: 20000,
           onboarding_completed: false,
         });
-        fetchedProfile = await profileService.getProfile(userId);
+        invalidateCache(`profile:${userId}`); // drop the cached null
+        fetchedProfile = await profileService.getOwnProfile(userId);
       }
 
       setProfile(fetchedProfile);
@@ -82,93 +84,109 @@ export const AuthProvider: React.FC<{ children: React.ReactNode }> = ({ children
     }
 
     let isMounted = true;
+    let loadedForUserId: string | null = null;
+    let deferred: ReturnType<typeof setTimeout> | null = null;
 
-    // 1. Check existing session
-    supabase.auth.getSession().then(({ data: { session } }) => {
-      if (!isMounted) return;
-      setSession(session);
-      setUser(session?.user ?? null);
-      if (session?.user) {
-        loadUserData(session.user.id, session.user).finally(() => {
-          if (isMounted) setLoading(false);
-        });
-      } else {
-        setLoading(false);
-      }
-    });
-
-    // 2. Subscribe to auth state updates
+    // onAuthStateChange is the single source of truth: it fires INITIAL_SESSION on
+    // subscribe (replacing a separate getSession() call), then SIGNED_IN /
+    // SIGNED_OUT / TOKEN_REFRESHED / USER_UPDATED. The callback must stay
+    // synchronous: awaiting Supabase calls inside it can deadlock supabase-js's
+    // auth lock, so profile loading is deferred with setTimeout.
     const {
       data: { subscription },
-    } = supabase.auth.onAuthStateChange(async (_event, session) => {
+    } = supabase.auth.onAuthStateChange((event, nextSession) => {
       if (!isMounted) return;
-      setSession(session);
-      setUser(session?.user ?? null);
-      if (session?.user) {
-        await loadUserData(session.user.id, session.user);
-      } else {
+      setSession(nextSession);
+      setUser(nextSession?.user ?? null);
+
+      const nextUser = nextSession?.user ?? null;
+      if (!nextUser) {
+        loadedForUserId = null;
         setProfile(null);
         setLifestyle(null);
+        setLoading(false);
+        return;
       }
-      setLoading(false);
+
+      // A refreshed token (or a repeat event for the same user) needs no refetch.
+      if (event === 'TOKEN_REFRESHED' || loadedForUserId === nextUser.id) {
+        setLoading(false);
+        return;
+      }
+
+      loadedForUserId = nextUser.id;
+      // Until the profile arrives we can't tell if onboarding is done. Without this, the route
+      // guards send onboarded users through /onboarding right after login.
+      setLoading(true);
+      if (deferred) clearTimeout(deferred);
+      deferred = setTimeout(() => {
+        deferred = null;
+        loadUserData(nextUser.id, nextUser).finally(() => {
+          if (isMounted) setLoading(false);
+        });
+      }, 0);
     });
 
     return () => {
       isMounted = false;
+      if (deferred) clearTimeout(deferred);
       subscription.unsubscribe();
     };
   }, []);
 
-  const signOut = async () => {
+  const signOut = useCallback(async () => {
     await authService.signOut();
     setUser(null);
     setSession(null);
     setProfile(null);
     setLifestyle(null);
-  };
+  }, []);
 
-  const refreshProfile = async () => {
+  const refreshProfile = useCallback(async () => {
     if (user) {
       await loadUserData(user.id, user);
     }
-  };
+  }, [user]);
 
-  const updateProfile = async (updates: ProfileUpdate): Promise<boolean> => {
+  const updateProfile = useCallback(async (updates: ProfileUpdate): Promise<boolean> => {
     if (!user) return false;
     const ok = await profileService.updateProfile(user.id, updates);
     if (ok) {
-      await refreshProfile();
+      await loadUserData(user.id, user);
     }
     return ok;
-  };
+  }, [user]);
 
-  const updateLifestyle = async (updates: LifestyleUpdate): Promise<boolean> => {
+  const updateLifestyle = useCallback(async (updates: LifestyleUpdate): Promise<boolean> => {
     if (!user) return false;
     const ok = await profileService.updateLifestyle(user.id, updates);
     if (ok) {
-      await refreshProfile();
+      await loadUserData(user.id, user);
     }
     return ok;
-  };
+  }, [user]);
 
   const isOnboarded = Boolean(profile?.onboarding_completed);
 
+  const value = useMemo<AuthContextType>(
+    () => ({
+      user,
+      session,
+      profile,
+      lifestyle,
+      loading,
+      isConfigured: isSupabaseConfigured,
+      isOnboarded,
+      signOut,
+      refreshProfile,
+      updateProfile,
+      updateLifestyle,
+    }),
+    [user, session, profile, lifestyle, loading, isOnboarded, signOut, refreshProfile, updateProfile, updateLifestyle]
+  );
+
   return (
-    <AuthContext.Provider
-      value={{
-        user,
-        session,
-        profile,
-        lifestyle,
-        loading,
-        isConfigured: isSupabaseConfigured,
-        isOnboarded,
-        signOut,
-        refreshProfile,
-        updateProfile,
-        updateLifestyle,
-      }}
-    >
+    <AuthContext.Provider value={value}>
       {children}
     </AuthContext.Provider>
   );

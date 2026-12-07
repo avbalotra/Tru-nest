@@ -18,13 +18,11 @@
  */
 
 import { supabase, isSupabaseConfigured } from '../lib/supabase';
-import type { Database } from '../types/database.types';
+import { PUBLIC_PROFILE_COLUMNS, type Database } from '../types/database.types';
 import type { ProfileRow, LifestyleRow } from './profileService';
 import { isSampleId } from '../data/sampleData';
+import { demoLikesBack, getDemoDecisions, setDemoDecision } from './demoStore';
 import { getCachedOrFetch, invalidateCache } from '../utils/queryCache';
-
-// In-memory set of reviewed sample IDs for the active session
-const sampleReviewedSet = new Set<string>();
 
 export type MatchRow = Database['public']['Tables']['matches']['Row'];
 export type ConnectionRow = Database['public']['Tables']['connections']['Row'];
@@ -277,10 +275,10 @@ export const matchingService = {
       return { success: false, isMutual: false };
     }
 
-    // Pre-launch sample flatmate safety guard: do not pollute Supabase matches FK
+    // Demo people live in localStorage only, never in Supabase
     if (isSampleId(targetUserId)) {
-      sampleReviewedSet.add(targetUserId);
-      return { success: true, isMutual: false };
+      setDemoDecision(currentUserId, targetUserId, 'liked');
+      return { success: true, isMutual: demoLikesBack(targetUserId) };
     }
 
     if (!isSupabaseConfigured) {
@@ -337,11 +335,8 @@ export const matchingService = {
   async passUser(currentUserId: string, targetUserId: string): Promise<boolean> {
     if (!currentUserId || !targetUserId) return false;
 
-    // Pre-launch sample flatmate safety guard: do not pollute Supabase matches FK
     if (isSampleId(targetUserId)) {
-      sampleReviewedSet.add(targetUserId);
-      invalidateCache('matches:');
-      invalidateCache('discover:');
+      setDemoDecision(currentUserId, targetUserId, 'passed');
       return true;
     }
 
@@ -374,12 +369,44 @@ export const matchingService = {
   },
 
   /**
+   * Removes a saved PASS so the person can be shown again. RLS hides rows it won't
+   * delete instead of raising an error, so success means a row came back.
+   * Needs the DELETE policy from 20261203000000_start_conversation.sql.
+   */
+  async undoPass(currentUserId: string, targetUserId: string): Promise<boolean> {
+    if (!currentUserId || !targetUserId) return false;
+    if (isSampleId(targetUserId)) return setDemoDecision(currentUserId, targetUserId, null);
+    if (!isSupabaseConfigured) return false;
+
+    try {
+      const { data, error } = await supabase
+        .from('matches')
+        .delete()
+        .eq('user_id', currentUserId)
+        .eq('target_user_id', targetUserId)
+        .eq('status', 'passed')
+        .select('id');
+
+      if (error || !data?.length) {
+        console.error('Error undoing pass:', error?.message || 'no row was deleted (missing RLS DELETE policy?)');
+        return false;
+      }
+      invalidateCache('matches:');
+      invalidateCache('discover:');
+      return true;
+    } catch (err) {
+      console.error('Error undoing pass:', err);
+      return false;
+    }
+  },
+
+  /**
    * Fetches all user IDs that currentUserId has already liked, passed, or blocked,
    * so they are never shown again in Discover deck or grid.
    * Cached with stale-while-revalidate for fast repeat navigation.
    */
   async getPassedOrLikedUserIds(currentUserId: string): Promise<string[]> {
-    const reviewedSampleIds = Array.from(sampleReviewedSet);
+    const reviewedSampleIds = Object.keys(getDemoDecisions(currentUserId));
 
     if (!isSupabaseConfigured || !currentUserId) {
       return reviewedSampleIds;
@@ -449,32 +476,10 @@ export const matchingService = {
 
             const [partnerProfileRes, partnerLifestyleRes] = await Promise.all([
               supabase
-                .from('profiles')
-                .select(`
-                  id,
-                  name,
-                  age,
-                  date_of_birth,
-                  city,
-                  locality,
-                  budget,
-                  profession,
-                  company,
-                  about,
-                  interests,
-                  photos,
-                  image_url,
-                  is_verified,
-                  phone,
-                  onboarding_completed,
-                  move_in_date,
-                  verification_status,
-                  is_admin,
-                  created_at,
-                  updated_at
-                `)
+                .from('public_profiles')
+                .select(PUBLIC_PROFILE_COLUMNS)
                 .eq('id', partnerId)
-                .single(),
+                .maybeSingle(),
               supabase
                 .from('lifestyle_preferences')
                 .select('*')
@@ -544,42 +549,16 @@ export const matchingService = {
    */
   async blockResident(currentUserId: string, targetUserId: string): Promise<boolean> {
     if (!currentUserId || !targetUserId) return false;
+    if (isSampleId(targetUserId)) return setDemoDecision(currentUserId, targetUserId, 'blocked');
     if (!isSupabaseConfigured) return true;
 
     try {
-      const [uA, uB] = currentUserId < targetUserId
-        ? [currentUserId, targetUserId]
-        : [targetUserId, currentUserId];
-
-      // Upsert into connections with status = 'blocked'
-      const { error: connError } = await supabase
-        .from('connections')
-        .upsert(
-          {
-            user_a_id: uA,
-            user_b_id: uB,
-            status: 'blocked',
-            updated_at: new Date().toISOString(),
-          },
-          { onConflict: 'user_a_id,user_b_id' }
-        );
-
-      if (connError) {
-        console.warn('Error setting connection status to blocked:', connError.message);
+      // Works with or without an existing connection (20261203000000_start_conversation.sql)
+      const { error } = await supabase.rpc('block_user', { p_partner_id: targetUserId });
+      if (error) {
+        console.error('Error blocking resident:', error.message);
+        return false;
       }
-
-      // Record pass in matches
-      await supabase
-        .from('matches')
-        .upsert(
-          {
-            user_id: currentUserId,
-            target_user_id: targetUserId,
-            status: 'passed',
-            created_at: new Date().toISOString(),
-          },
-          { onConflict: 'user_id,target_user_id' }
-        );
 
       // Invalidate relevant caches so they are excluded immediately across all tabs
       invalidateCache('matches:');
@@ -603,6 +582,7 @@ export const matchingService = {
     details?: string
   ): Promise<boolean> {
     if (!reporterId || !reportedUserId || !reason) return false;
+    if (isSampleId(reportedUserId)) return true; // nothing to review: fictional person
     if (!isSupabaseConfigured) return true;
 
     try {

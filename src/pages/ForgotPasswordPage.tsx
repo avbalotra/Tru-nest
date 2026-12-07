@@ -52,7 +52,7 @@ export const ForgotPasswordPage: React.FC = () => {
         {/* Top Header: Brand Identity */}
         <div className="relative z-10 flex items-center justify-between">
           <Link to="/" className="flex items-center gap-3 group">
-            <div className="w-10 h-10 rounded-xl bg-white/90 backdrop-blur-md border border-white/20 flex items-center justify-center shadow-minimal-sm group-hover:scale-105 transition-all">
+            <div className="w-10 h-10 rounded-xl bg-white/90 border border-white/20 flex items-center justify-center shadow-minimal-sm group-hover:scale-105 transition-all">
               <BrandLogo size={22} theme="light" />
             </div>
             <div className="flex flex-col">
@@ -70,7 +70,7 @@ export const ForgotPasswordPage: React.FC = () => {
 
           <Link
             to="/login"
-            className="hidden sm:inline-flex items-center gap-1.5 text-xs font-semibold text-white/90 hover:text-white px-3.5 py-1.5 rounded-xl bg-white/10 hover:bg-white/20 backdrop-blur-md border border-white/20 transition"
+            className="hidden sm:inline-flex items-center gap-1.5 text-xs font-semibold text-white/90 hover:text-white px-3.5 py-1.5 rounded-xl bg-white/20 hover:bg-white/30 border border-white/20 transition"
           >
             <ArrowLeft className="w-3.5 h-3.5" /> Back to Sign In
           </Link>
@@ -83,7 +83,7 @@ export const ForgotPasswordPage: React.FC = () => {
             animate={{ opacity: 1, y: 0 }}
             transition={{ duration: 0.35 }}
           >
-            <div className="inline-flex items-center gap-2 px-3 py-1 rounded-full bg-white/15 backdrop-blur-md border border-white/20 text-xs font-semibold text-white mb-5">
+            <div className="inline-flex items-center gap-2 px-3 py-1 rounded-full bg-white/25 border border-white/20 text-xs font-semibold text-white mb-5">
               <KeyRound className="w-3.5 h-3.5 text-[#DCE7DC]" />
               <span>Account Recovery</span>
             </div>

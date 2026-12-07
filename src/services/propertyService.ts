@@ -92,7 +92,6 @@ export const propertyService = {
             title,
             locality,
             city,
-            address,
             rent,
             deposit,
             furnishing,
@@ -110,7 +109,7 @@ export const propertyService = {
             available_room_type,
             created_at,
             updated_at,
-            profiles:owner_id (
+            profiles:public_profiles!owner_id (
               id,
               name,
               photos,
@@ -186,7 +185,6 @@ export const propertyService = {
             description,
             locality,
             city,
-            address,
             rent,
             deposit,
             furnishing,
@@ -204,7 +202,7 @@ export const propertyService = {
             available_room_type,
             created_at,
             updated_at,
-            profiles:owner_id (
+            profiles:public_profiles!owner_id (
               id,
               name,
               photos,
@@ -301,6 +299,10 @@ export const propertyService = {
       delete safeUpdates.id;
       delete safeUpdates.owner_id;
       delete safeUpdates.is_verified; // Read-only / admin approved
+      // Locked by DB trigger guard_property_verification_columns (admin only)
+      for (const k of ['space_verified', 'space_verification_status', 'listing_verification_status', 'inspection_meeting_link']) {
+        delete (safeUpdates as Record<string, unknown>)[k];
+      }
       safeUpdates.updated_at = new Date().toISOString();
 
       const { error } = await supabase
@@ -580,14 +582,14 @@ export const propertyService = {
               images,
               room_type
             ),
-            requester:requester_id (
+            requester:public_profiles!requester_id (
               id,
               name,
               photos,
               image_url,
               locality
             ),
-            host:host_id (
+            host:public_profiles!host_id (
               id,
               name,
               photos,

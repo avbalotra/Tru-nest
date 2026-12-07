@@ -1,4 +1,5 @@
 import { supabase } from '../lib/supabase';
+import { uniqueChannelName } from '../lib/realtime';
 import type { LeaseAgreementInsert, LeaseAgreementRow } from '../types/database.types';
 
 export type { LeaseAgreementInsert, LeaseAgreementRow };
@@ -111,7 +112,7 @@ export const leaseService = {
     callback: (payload: { eventType: string; new?: LeaseAgreementRow; old?: LeaseAgreementRow }) => void
   ) {
     const channel = supabase
-      .channel(`lease_agreements:${conversationId}`)
+      .channel(uniqueChannelName(`lease_agreements:${conversationId}`))
       .on(
         'postgres_changes',
         {

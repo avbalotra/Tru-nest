@@ -29,6 +29,8 @@ import {
 import { useAuth } from '../context/AuthContext';
 import { profileService, type ProfileRow, type LifestyleRow } from '../services/profileService';
 import { matchingService } from '../services/matchingService';
+import DemoTag from '../components/common/DemoTag';
+import { isDemoProfile } from '../data/sampleData';
 import { ResidentDossierCard } from '../components/discovery/ResidentDossierCard';
 import { InstitutionalVerificationCard } from '../components/profile/InstitutionalVerificationCard';
 import { TrustBadgeStrip } from '../components/TrustBadgeStrip';
@@ -174,7 +176,7 @@ const ProfilePage: React.FC = () => {
             initial={{ opacity: 0, y: -20, scale: 0.95 }}
             animate={{ opacity: 1, y: 0, scale: 1 }}
             exit={{ opacity: 0, y: -20, scale: 0.95 }}
-            className="fixed top-24 left-1/2 -translate-x-1/2 z-50 px-5 py-2.5 rounded-full bg-white/95 backdrop-blur-2xl border border-[#345348]/20 text-[#252B28] text-xs font-semibold shadow-minimal-md flex items-center gap-2"
+            className="fixed top-24 left-1/2 -translate-x-1/2 z-50 px-5 py-2.5 rounded-full bg-white/95 border border-[#345348]/20 text-[#252B28] text-xs font-semibold shadow-minimal-md flex items-center gap-2"
           >
             <Check className="w-3.5 h-3.5 text-[#345348]" />
             <span>{toastMessage}</span>
@@ -230,7 +232,11 @@ const ProfilePage: React.FC = () => {
                     Trust & Verification Status
                   </span>
                   <span className="text-[10px] text-[#858C87]">
-                    Zero simulated profiles · Verified Pune resident
+                    {isDemoProfile(profile.id)
+                      ? 'Fictional demo person · not verified'
+                      : profile.is_verified || profile.identity_verified
+                      ? 'Verified Pune resident'
+                      : 'Not verified yet'}
                   </span>
                 </div>
               </div>
@@ -246,7 +252,7 @@ const ProfilePage: React.FC = () => {
                 <div className="flex items-center justify-between text-[#858C87]">
                   <span>Identity Verification</span>
                   <span className="font-semibold text-[#345348] flex items-center gap-1">
-                    <ShieldCheck className="w-3.5 h-3.5" /> {profile.is_verified ? 'Verified Video Selfie' : 'Active Account'}
+                    <ShieldCheck className="w-3.5 h-3.5" /> {profile.is_verified ? 'Verified Video Selfie' : isDemoProfile(profile.id) ? 'Demo' : 'Active Account'}
                   </span>
                 </div>
                 {profile.verified_institution && (
@@ -279,7 +285,7 @@ const ProfilePage: React.FC = () => {
             {/* About & Bio */}
             <div className="bg-white rounded-3xl p-6 sm:p-8 border border-[#E9EBE6] shadow-minimal-xs">
               <h2 className="text-lg sm:text-xl font-serif text-[#243B35] mb-3">
-                About {profile.name}
+                About {profile.name} <DemoTag profileId={profile.id} className="align-middle" />
               </h2>
 
               {/* Signature 3-Word Vibe Pills */}
@@ -360,7 +366,7 @@ const ProfilePage: React.FC = () => {
                 <h2 className="text-lg sm:text-xl font-serif text-[#243B35]">
                   Daily Living Habits
                 </h2>
-                <span className="text-xs text-[#345348] font-bold">Verified Living Rhythms</span>
+                <span className="text-xs text-[#345348] font-bold">{isDemoProfile(profile.id) ? 'Demo data' : 'Self-reported'}</span>
               </div>
 
               <div className="grid grid-cols-2 sm:grid-cols-3 gap-3.5">

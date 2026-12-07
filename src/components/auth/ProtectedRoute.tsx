@@ -18,7 +18,7 @@ export const ProtectedRoute: React.FC<ProtectedRouteProps> = ({
   if (loading) {
     return (
       <div className="min-h-[80vh] flex flex-col items-center justify-center relative overflow-hidden">
-        <div className="w-16 h-16 rounded-3xl bg-white/10 backdrop-blur-2xl border border-white/20 flex items-center justify-center shadow-glass-lg animate-pulse mb-4">
+        <div className="w-16 h-16 rounded-3xl bg-white/20 border border-white/20 flex items-center justify-center shadow-glass-lg animate-pulse mb-4">
           <BrandLogo size={32} theme="glass" />
         </div>
         <p className="text-xs text-[#D8C9B5] font-semibold tracking-wider uppercase animate-pulse">

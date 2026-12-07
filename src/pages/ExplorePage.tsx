@@ -44,6 +44,7 @@ import { playNotificationChime, playBookmark, playSuccess, playTap } from '../ut
 import { supabase } from '../lib/supabase';
 import { invalidateCache } from '../utils/queryCache';
 import { MICRO_CORRIDORS } from '../data/corridors';
+import DatePicker, { isoDate } from '../components/common/DatePicker';
 
 const CATEGORIES = [
   'All Homes',
@@ -1055,7 +1056,7 @@ export const ExplorePage: React.FC = () => {
                       </button>
 
                       {/* Dots */}
-                      <div className="absolute bottom-4 left-1/2 -translate-x-1/2 flex items-center gap-1.5 bg-black/40 backdrop-blur-md px-3 py-1.5 rounded-full">
+                      <div className="absolute bottom-4 left-1/2 -translate-x-1/2 flex items-center gap-1.5 bg-black/55 px-3 py-1.5 rounded-full">
                         {inspectingProperty.images.map((_, dotIdx) => (
                           <button
                             key={dotIdx}
@@ -1228,11 +1229,13 @@ export const ExplorePage: React.FC = () => {
                       </button>
                     ) : (
                       <div className="flex flex-col sm:flex-row items-center gap-2.5 w-full sm:w-auto">
-                        <input
-                          type="date"
+                        <DatePicker
+                          size="sm"
                           value={viewingDate}
-                          onChange={e => setViewingDate(e.target.value)}
-                          className="bg-white border border-[#252B28]/10 rounded-xl px-3 py-2 text-xs font-bold text-[#1C221F]"
+                          onChange={setViewingDate}
+                          placeholder="Viewing date"
+                          min={isoDate()}
+                          className="w-full sm:w-44"
                         />
                         <select
                           value={viewingTimeSlot}
@@ -1402,11 +1405,12 @@ export const ExplorePage: React.FC = () => {
                   </div>
                   <div>
                     <label className="block font-bold text-[#1C221F] mb-1">Available Date</label>
-                    <input
-                      type="date"
+                    <DatePicker
+                      size="sm"
                       value={newAvailableFrom}
-                      onChange={e => setNewAvailableFrom(e.target.value)}
-                      className="w-full p-2.5 bg-[#F8F7F3] border border-[#252B28]/10 rounded-xl text-[#1C221F]"
+                      onChange={setNewAvailableFrom}
+                      placeholder="Available from"
+                      min={isoDate()}
                     />
                   </div>
                 </div>

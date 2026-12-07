@@ -1,4 +1,5 @@
 import { supabase } from '../lib/supabase';
+import { uniqueChannelName } from '../lib/realtime';
 import type { Database } from '../types/database.types';
 import { getCachedOrFetch, invalidateCache } from '../utils/queryCache';
 
@@ -120,7 +121,7 @@ export const notificationService = {
   ): () => void {
     if (!userId) return () => {};
 
-    const channelName = `user-notifications-${userId}-${Date.now()}`;
+    const channelName = uniqueChannelName(`user-notifications:${userId}`);
     const channel = supabase
       .channel(channelName)
       .on(

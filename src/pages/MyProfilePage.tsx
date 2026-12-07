@@ -38,6 +38,7 @@ import { monetizationService } from '../services/monetizationService';
 import { UrgencyPassBanner } from '../components/monetization/UrgencyPassBanner';
 import { TrustBadgeStrip } from '../components/TrustBadgeStrip';
 import type { UserPassRow } from '../types/database.types';
+import DatePicker, { isoDate } from '../components/common/DatePicker';
 
 const puneLocalities = [
   'Baner',
@@ -297,7 +298,7 @@ const MyProfilePage: React.FC = () => {
             initial={{ opacity: 0, y: -20, scale: 0.95 }}
             animate={{ opacity: 1, y: 0, scale: 1 }}
             exit={{ opacity: 0, y: -20, scale: 0.95 }}
-            className="fixed top-24 left-1/2 -translate-x-1/2 z-50 px-5 py-2.5 rounded-full bg-white/95 backdrop-blur-2xl border border-[#345348]/20 text-[#252B28] text-xs font-semibold shadow-minimal-md flex items-center gap-2"
+            className="fixed top-24 left-1/2 -translate-x-1/2 z-50 px-5 py-2.5 rounded-full bg-white/95 border border-[#345348]/20 text-[#252B28] text-xs font-semibold shadow-minimal-md flex items-center gap-2"
           >
             <CheckCircle2 className="w-4 h-4 text-[#345348]" />
             <span>Profile and all 6 photographs updated in Supabase!</span>
@@ -616,7 +617,7 @@ const MyProfilePage: React.FC = () => {
 
                 {/* Photo slot index pill */}
                 {displayPhotos.length > 0 && (
-                  <div className="absolute top-4 right-4 px-2.5 py-1 rounded-xl text-[10px] font-mono font-bold text-white bg-black/60 backdrop-blur-md">
+                  <div className="absolute top-4 right-4 px-2.5 py-1 rounded-xl text-[10px] font-mono font-bold text-white bg-black/60">
                     Photo {selectedPhotoIndex + 1} of {displayPhotos.length}
                   </div>
                 )}
@@ -941,11 +942,11 @@ const MyProfilePage: React.FC = () => {
                 <div>
                   <label className="text-xs font-bold text-[#252B28] block mb-1.5">Target Move-in Date</label>
                   {isEditing ? (
-                    <input
-                      type="date"
+                    <DatePicker
                       value={formData.moveInDate}
-                      onChange={e => setFormData({ ...formData, moveInDate: e.target.value })}
-                      className="w-full px-4 py-2.5 rounded-2xl bg-[#F8F7F3] border border-[#E9EBE6] text-sm text-[#252B28] focus:outline-none focus:border-[#345348] focus:bg-white transition shadow-minimal-xs"
+                      onChange={v => setFormData({ ...formData, moveInDate: v })}
+                      placeholder="Pick a move-in date"
+                      min={isoDate()}
                     />
                   ) : (
                     <p className="text-sm font-bold text-[#252B28] px-1 py-1">{formData.moveInDate || 'Flexible'}</p>

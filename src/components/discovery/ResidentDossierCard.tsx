@@ -16,6 +16,7 @@ import {
   Lock,
   Clock,
 } from 'lucide-react';
+import DemoTag from '../common/DemoTag';
 import TrustBadgeStrip from '../TrustBadgeStrip';
 import type { ProfileRow, LifestyleRow } from '../../services/profileService';
 import type { CompatibilityReport } from '../../services/matchingService';
@@ -309,20 +310,21 @@ export const ResidentDossierCard: React.FC<ResidentDossierCardProps> = ({
               <span>Priority Move-In</span>
             </div>
           )}
+          <DemoTag profileId={profile.id} />
           <TrustBadgeStrip
             identityVerified={Boolean((profile as any).identity_verified || isVerified)}
             verifiedInstitution={(profile as any).verified_institution}
             isOwnerPending={Boolean(user?.id && profile.id === user.id && !((profile as any).identity_verified || isVerified))}
             compact
           />
-          <span className="px-2 py-0.5 rounded-full text-[10px] font-mono font-medium text-white/90 bg-black/40 backdrop-blur-md border border-white/15 tabular-nums shrink-0">
+          <span className="px-2 py-0.5 rounded-full text-[10px] font-mono font-medium text-white/90 bg-black/55 border border-white/15 tabular-nums shrink-0">
             {activePhotoIndex + 1} / {totalPhotos}
           </span>
         </div>
 
         <Link
           to={`/profile/${profile.id}`}
-          className="w-9 h-9 rounded-full bg-black/35 hover:bg-black/50 backdrop-blur-md border border-white/20 text-white flex items-center justify-center transition-all duration-150 active:scale-[0.97] shadow-minimal-xs"
+          className="w-9 h-9 rounded-full bg-black/50 hover:bg-black/50 border border-white/20 text-white flex items-center justify-center transition-all duration-150 active:scale-[0.97] shadow-minimal-xs"
           title="View full resident dossier"
           aria-label="View full profile"
         >
@@ -358,7 +360,7 @@ export const ResidentDossierCard: React.FC<ResidentDossierCardProps> = ({
             <button
               type="button"
               onClick={handleMessageClick}
-              className="w-11 h-11 rounded-full bg-white/20 hover:bg-white/30 backdrop-blur-md border border-white/25 text-[#F8F7F3] flex items-center justify-center transition-all duration-150 active:scale-[0.97] shadow-minimal-xs"
+              className="w-11 h-11 rounded-full bg-white/30 hover:bg-white/40 border border-white/25 text-[#F8F7F3] flex items-center justify-center transition-all duration-150 active:scale-[0.97] shadow-minimal-xs"
               title={`Message ${profile.name}`}
               aria-label="Send message"
             >
@@ -388,7 +390,7 @@ export const ResidentDossierCard: React.FC<ResidentDossierCardProps> = ({
         </p>
 
         {/* 3-COLUMN REAL FLATMATES STATS GRID (tabular-nums) */}
-        <div className="bg-white/10 backdrop-blur-md rounded-2xl p-3 border border-white/15 my-2.5 grid grid-cols-3 gap-2 text-center">
+        <div className="bg-white/20 rounded-2xl p-3 border border-white/15 my-2.5 grid grid-cols-3 gap-2 text-center">
           <div className="border-r border-white/10 pr-1">
             <span className="text-base sm:text-lg font-black text-[#DCE7DC] font-sans tabular-nums block leading-tight">
               {overallScore}%
@@ -438,7 +440,7 @@ export const ResidentDossierCard: React.FC<ResidentDossierCardProps> = ({
             {displayTags.map((tag, idx) => (
               <span
                 key={idx}
-                className="bg-white/12 backdrop-blur-md border border-white/15 rounded-full px-3 py-1 text-xs text-[#F8F7F3] shadow-minimal-xs"
+                className="bg-white/20 border border-white/15 rounded-full px-3 py-1 text-xs text-[#F8F7F3] shadow-minimal-xs"
               >
                 {tag}
               </span>
@@ -477,7 +479,7 @@ export const ResidentDossierCard: React.FC<ResidentDossierCardProps> = ({
                   <button
                     type="button"
                     onClick={handlePrevPhoto}
-                    className="w-9 h-9 min-w-[36px] min-h-[36px] sm:w-8 sm:h-8 rounded-full bg-white/20 hover:bg-white/30 backdrop-blur-md border border-white/20 text-white flex items-center justify-center transition-all duration-150 active:scale-[0.95]"
+                    className="w-9 h-9 min-w-[36px] min-h-[36px] sm:w-8 sm:h-8 rounded-full bg-white/30 hover:bg-white/40 border border-white/20 text-white flex items-center justify-center transition-all duration-150 active:scale-[0.95]"
                     title="Previous photo"
                     aria-label="Previous photo"
                   >
@@ -486,7 +488,7 @@ export const ResidentDossierCard: React.FC<ResidentDossierCardProps> = ({
                   <button
                     type="button"
                     onClick={handleNextPhoto}
-                    className="w-9 h-9 min-w-[36px] min-h-[36px] sm:w-8 sm:h-8 rounded-full bg-white/20 hover:bg-white/30 backdrop-blur-md border border-white/20 text-white flex items-center justify-center transition-all duration-150 active:scale-[0.95]"
+                    className="w-9 h-9 min-w-[36px] min-h-[36px] sm:w-8 sm:h-8 rounded-full bg-white/30 hover:bg-white/40 border border-white/20 text-white flex items-center justify-center transition-all duration-150 active:scale-[0.95]"
                     title="Next photo"
                     aria-label="Next photo"
                   >
@@ -512,7 +514,7 @@ export const ResidentDossierCard: React.FC<ResidentDossierCardProps> = ({
         </div>
 
         {/* BOTTOM EDITORIAL QUOTE / RESIDENT NOTE BLOCK */}
-        <div className="bg-black/25 backdrop-blur-sm rounded-2xl p-3 border border-white/10 mt-3">
+        <div className="bg-black/40 rounded-2xl p-3 border border-white/10 mt-3">
           <p className="font-serif italic text-xs sm:text-sm text-[#F8F7F3]/90 leading-relaxed">
             &ldquo;{aboutBio}&rdquo;
           </p>
