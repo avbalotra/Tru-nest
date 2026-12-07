@@ -153,6 +153,21 @@ export const DiscoverPage: React.FC = () => {
     [remaining, filters]
   );
 
+  // Demo mode: the deck never runs out. Once every person has been swiped, the
+  // demo people come round again (blocked ones stay hidden). Likes and matches
+  // are kept; only the cards reappear.
+  useEffect(() => {
+    if (!ENABLE_SAMPLE_DATA || !userId || loading || remaining.length > 0) return;
+    const decisions = getDemoDecisions(userId);
+    const again = feed
+      .map(r => r.profile.id)
+      .filter(id => isSampleId(id) && decisions[id] !== 'blocked' && !(id in pendingSaves.current));
+    if (again.length === 0) return;
+    const recycle = new Set(again);
+    setDecided(prev => new Set([...prev].filter(id => !recycle.has(id))));
+    setLastPass(null);
+  }, [feed, remaining.length, loading, userId]);
+
   const hide = useCallback((id: string) => setDecided(prev => new Set(prev).add(id)), []);
   const restore = useCallback((id: string) => {
     setDecided(prev => {
