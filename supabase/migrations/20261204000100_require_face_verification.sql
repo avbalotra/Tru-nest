@@ -45,6 +45,9 @@ AS $$
                   OR (c.user_b_id = auth.uid() AND c.user_a_id = p_other))
     OR EXISTS (SELECT 1 FROM public.conversation_members me
                JOIN public.conversation_members them ON them.conversation_id = me.conversation_id
+               WHERE me.profile_id = auth.uid() AND them.profile_id = p_other)
+    OR EXISTS (SELECT 1 FROM public.conversation_participants me
+               JOIN public.conversation_participants them ON them.conversation_id = me.conversation_id
                WHERE me.user_id = auth.uid() AND them.user_id = p_other)
     OR EXISTS (SELECT 1 FROM public.viewing_requests v
                WHERE (v.requester_id = auth.uid() AND v.host_id = p_other)
