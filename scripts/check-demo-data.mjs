@@ -27,7 +27,8 @@ for (const p of people) {
   assert.ok(isSampleId(p.id), `${p.name}: demo ID prefix`);
   assert.ok(p.age >= 20 && p.age <= 32, `${p.name}: adult aged 20-32`);
   assert.ok(p.budget >= 8000 && p.budget <= 35000, `${p.name}: budget range`);
-  assert.ok(!p.is_verified && !p.identity_verified, `${p.name}: not verified`);
+  assert.ok(!p.is_verified && !p.identity_verified, `${p.name}: no ID verification`);
+  assert.equal(p.face_verification_status, 'verified', `${p.name}: counts as face verified`);
   assert.ok(existsSync(`public${p.image_url}`), `${p.name}: portrait exists`);
   assert.equal(lifestyles.filter(l => l.profile_id === p.id).length, 1, `${p.name}: one lifestyle`);
   assert.equal(prompts[p.id]?.length, 3, `${p.name}: three prompts`);

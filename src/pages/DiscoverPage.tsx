@@ -14,8 +14,7 @@ import MatchOverlay from '../components/discovery/MatchOverlay';
 import type { DeckItem, SwipeDirection } from '../components/discovery/deckTypes';
 import { FloatingPillSearch } from '../components/navigation/FloatingPillSearch';
 import { UrgencyPassBanner } from '../components/monetization/UrgencyPassBanner';
-import IdentityVerificationModal from '../components/IdentityVerificationModal';
-import TrustBadgeStrip from '../components/TrustBadgeStrip';
+import { isFaceVerifiedProfile } from '../services/faceVerificationService';
 import { playMatchChime, playTap } from '../utils/soundEngine';
 import type { UserPassRow } from '../types/database.types';
 
@@ -38,11 +37,11 @@ const inCorridor = (locality: string, corridorId: string) => {
   return !corridor?.localities.length || corridor.localities.some(l => normalise(locality).includes(normalise(l)));
 };
 
-/** Real profiles must be verified and have 6 photos. Demo people are exempt, in demo mode only. */
+/** Real profiles must be face verified and have 6 photos. Demo people are exempt, in demo mode only. */
 function isListable(p: ProfileRow): boolean {
   if (isDemoProfile(p.id)) return true;
   const photos = p.photo_urls?.length ? p.photo_urls : p.photos || [];
-  return (p.identity_verified === true || p.is_verified === true) && photos.filter(Boolean).length >= 6;
+  return isFaceVerifiedProfile(p) && photos.filter(Boolean).length >= 6;
 }
 
 function passesFilters(p: ProfileRow, l: LifestyleRow | null, f: Filters): boolean {
@@ -51,7 +50,7 @@ function passesFilters(p: ProfileRow, l: LifestyleRow | null, f: Filters): boole
   if (p.budget > f.maxBudget) return false;
   switch (f.lifestyle) {
     case 'verified':
-      return Boolean(p.is_verified || p.identity_verified);
+      return isFaceVerifiedProfile(p);
     case 'early-bird':
       return !l?.sleep_schedule || l.sleep_schedule === 'Early bird';
     case 'veg':
@@ -82,7 +81,7 @@ function filtersFromUrl(params: URLSearchParams): Filters {
 export const DiscoverPage: React.FC = () => {
   const navigate = useNavigate();
   const [searchParams] = useSearchParams();
-  const { user, profile: myProfile, lifestyle: myLifestyle, refreshProfile } = useAuth();
+  const { user, profile: myProfile, lifestyle: myLifestyle } = useAuth();
   const userId = user?.id;
 
   const [viewMode, setViewMode] = useState<'deck' | 'grid'>('deck');
@@ -96,7 +95,6 @@ export const DiscoverPage: React.FC = () => {
   const [lastPass, setLastPass] = useState<{ item: DeckItem; saved: Promise<boolean> } | null>(null);
   const [match, setMatch] = useState<ProfileRow | null>(null);
   const [toast, setToast] = useState<{ text: string; error?: boolean } | null>(null);
-  const [isKycModalOpen, setIsKycModalOpen] = useState(false);
   const [activePass, setActivePass] = useState<UserPassRow | null>(null);
 
   // Saves still running, by profile ID. The card leaves first; a failed save brings it back.
@@ -361,7 +359,7 @@ export const DiscoverPage: React.FC = () => {
                 onMessage={item => openChat(item.profile.id)}
                 onUndo={undoLastPass}
                 canUndo={Boolean(lastPass)}
-                disabled={Boolean(match) || isKycModalOpen}
+                disabled={Boolean(match)}
               />
             ) : (
               <div className="grid grid-cols-1 gap-6 sm:grid-cols-2 lg:grid-cols-3 xl:grid-cols-4">
@@ -383,15 +381,6 @@ export const DiscoverPage: React.FC = () => {
 
         {user && (
           <div className="mx-auto mt-10 max-w-4xl space-y-4">
-            {(!myProfile?.identity_verified || !myProfile?.is_verified) && (
-              <div className="flex justify-center">
-                <TrustBadgeStrip
-                  isOwnerPending
-                  kycProgressText="Verify your identity so others can see you"
-                  onOpenVerification={() => setIsKycModalOpen(true)}
-                />
-              </div>
-            )}
             <UrgencyPassBanner
               userId={user.id}
               activePass={activePass}
@@ -408,15 +397,6 @@ export const DiscoverPage: React.FC = () => {
           partner={match}
           onMessage={() => openChat(match.id)}
           onClose={() => setMatch(null)}
-        />
-      )}
-
-      {user && (
-        <IdentityVerificationModal
-          isOpen={isKycModalOpen}
-          onClose={() => setIsKycModalOpen(false)}
-          userId={user.id}
-          onVerificationSubmitted={() => refreshProfile?.()}
         />
       )}
     </div>

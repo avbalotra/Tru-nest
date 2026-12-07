@@ -18,6 +18,7 @@ import {
 } from 'lucide-react';
 import DemoTag from '../common/DemoTag';
 import TrustBadgeStrip from '../TrustBadgeStrip';
+import { isFaceVerifiedProfile } from '../../services/faceVerificationService';
 import type { ProfileRow, LifestyleRow } from '../../services/profileService';
 import type { CompatibilityReport } from '../../services/matchingService';
 import { calculateCompatibility } from '../../utils/compatibility';
@@ -312,9 +313,10 @@ export const ResidentDossierCard: React.FC<ResidentDossierCardProps> = ({
           )}
           <DemoTag profileId={profile.id} />
           <TrustBadgeStrip
-            identityVerified={Boolean((profile as any).identity_verified || isVerified)}
+            faceVerified={isFaceVerifiedProfile(profile)}
+            faceVerifiedAt={(profile as ProfileRow).face_verified_at}
             verifiedInstitution={(profile as any).verified_institution}
-            isOwnerPending={Boolean(user?.id && profile.id === user.id && !((profile as any).identity_verified || isVerified))}
+            isOwnerPending={Boolean(user?.id && profile.id === user.id && !isFaceVerifiedProfile(profile))}
             compact
           />
           <span className="px-2 py-0.5 rounded-full text-[10px] font-mono font-medium text-white/90 bg-black/55 border border-white/15 tabular-nums shrink-0">

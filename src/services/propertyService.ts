@@ -16,6 +16,8 @@ export interface PropertyHostProfile {
   photos?: string[];
   image_url?: string | null;
   is_verified?: boolean;
+  face_verification_status?: string | null;
+  face_verified_at?: string | null;
   locality?: string;
   profession?: string | null;
   verified_institution?: string | null;
@@ -115,6 +117,8 @@ export const propertyService = {
               photos,
               image_url,
               is_verified,
+              face_verification_status,
+              face_verified_at,
               locality,
               profession,
               verified_institution
@@ -208,6 +212,8 @@ export const propertyService = {
               photos,
               image_url,
               is_verified,
+              face_verification_status,
+              face_verified_at,
               locality,
               profession,
               verified_institution
