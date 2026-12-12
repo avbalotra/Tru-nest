@@ -5,13 +5,32 @@
  */
 import type { FaceLandmarker } from '@mediapipe/tasks-vision';
 import { FACE_API_MODEL_URL, FACE_LANDMARKER_MODEL_URL, MEDIAPIPE_WASM_URL } from './config';
-import type { FrameMetrics } from './liveness';
+import { toVisibleCrop, type FrameMetrics } from './liveness';
+import { FaceDetectorError } from './support';
 
 type FaceApi = typeof import('@vladmandic/face-api');
 
 let landmarkerPromise: Promise<FaceLandmarker> | null = null;
 let faceApiPromise: Promise<FaceApi> | null = null;
 
+/** One detection on a blank canvas: proves the detector really runs in this browser. */
+function warmUp(landmarker: FaceLandmarker): void {
+  const canvas = document.createElement('canvas');
+  canvas.width = 64;
+  canvas.height = 64;
+  const ctx = canvas.getContext('2d');
+  if (ctx) {
+    ctx.fillStyle = '#808080';
+    ctx.fillRect(0, 0, 64, 64);
+  }
+  landmarker.detectForVideo(canvas, performance.now());
+}
+
+/**
+ * Loads the landmarker and runs one warm-up detection. A landmarker that
+ * can't detect (no WebGL2) is created without complaint and only fails on
+ * the first frame, so the warm-up is what actually proves it works.
+ */
 export function loadLandmarker(): Promise<FaceLandmarker> {
   if (!landmarkerPromise) {
     landmarkerPromise = (async () => {
@@ -25,17 +44,50 @@ export function loadLandmarker(): Promise<FaceLandmarker> {
           outputFaceBlendshapes: true,
           outputFacialTransformationMatrixes: false,
         });
-      try {
-        return await create('GPU');
-      } catch {
-        return await create('CPU');
+      let lastError: unknown = null;
+      for (const delegate of ['GPU', 'CPU'] as const) {
+        let landmarker: FaceLandmarker | null = null;
+        try {
+          landmarker = await create(delegate);
+        } catch (err) {
+          lastError = err;
+          continue; // e.g. GPU delegate refused: try CPU
+        }
+        try {
+          warmUp(landmarker);
+          return landmarker;
+        } catch (err) {
+          lastError = err;
+          try {
+            landmarker.close();
+          } catch {
+            // already broken
+          }
+        }
       }
+      console.error('Face detector could not run:', lastError);
+      throw new FaceDetectorError('graphics', 'The face detector could not run in this browser.');
     })().catch(err => {
       landmarkerPromise = null; // allow a retry after a network error
       throw err;
     });
   }
   return landmarkerPromise;
+}
+
+/** Drops the cached landmarker so the next scan builds a fresh one. */
+export function resetLandmarker(): void {
+  const pending = landmarkerPromise;
+  landmarkerPromise = null;
+  pending
+    ?.then(l => {
+      try {
+        l.close();
+      } catch {
+        // already broken
+      }
+    })
+    .catch(() => undefined);
 }
 
 export function loadFaceApi(): Promise<FaceApi> {
@@ -71,7 +123,11 @@ function score(categories: { categoryName: string; score: number }[] | undefined
   return hits.length ? hits.reduce((sum, c) => sum + c.score, 0) / hits.length : 0;
 }
 
-/** Runs the landmarker on one video frame and reduces it to the numbers liveness needs. */
+/**
+ * Runs the landmarker on one video frame and reduces it to the numbers liveness
+ * needs. The face box is converted to the visible 3:4 crop. Throws if the
+ * detector fails; the caller decides how many bad frames to tolerate.
+ */
 export function readFrame(landmarker: FaceLandmarker, video: HTMLVideoElement, timestampMs: number): FrameMetrics {
   const result = landmarker.detectForVideo(video, timestampMs);
   const faces = result.faceLandmarks.length;
@@ -95,7 +151,7 @@ export function readFrame(landmarker: FaceLandmarker, video: HTMLVideoElement, t
     yaw,
     blink: score(categories, ['eyeBlinkLeft', 'eyeBlinkRight']),
     smile: score(categories, ['mouthSmileLeft', 'mouthSmileRight']),
-    box: { x: minX, y: minY, width: maxX - minX, height: maxY - minY },
+    box: toVisibleCrop({ x: minX, y: minY, width: maxX - minX, height: maxY - minY }, video.videoWidth, video.videoHeight),
   };
 }
 
