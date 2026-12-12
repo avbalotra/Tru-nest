@@ -17,6 +17,14 @@ interface DatePickerProps {
   /** 'sm' matches compact form fields (text-xs, rounded-xl) */
   size?: 'md' | 'sm';
   className?: string;
+  /** id for the trigger button, so a label or error link can target it */
+  id?: string;
+  /** Shows a red border and sets aria-invalid */
+  invalid?: boolean;
+  /** id of the element describing the error */
+  describedBy?: string;
+  /** id of the visible label */
+  labelledBy?: string;
 }
 
 /** Local-time ISO date (YYYY-MM-DD), optionally offset by whole years into the past. */
@@ -51,6 +59,10 @@ export default function DatePicker({
   mode = 'default',
   size = 'md',
   className = '',
+  id,
+  invalid = false,
+  describedBy,
+  labelledBy,
 }: DatePickerProps) {
   const selected = parse(value);
   const minD = parse(min);
@@ -182,13 +194,19 @@ export default function DatePicker({
       <button
         type="button"
         onClick={() => (open ? setOpen(false) : openPicker())}
+        id={id}
         aria-haspopup="dialog"
         aria-expanded={open}
+        aria-invalid={invalid || undefined}
+        aria-describedby={describedBy}
+        aria-labelledby={labelledBy && id ? `${labelledBy} ${id}` : labelledBy}
         className={`w-full flex items-center text-left transition border ${
           size === 'sm' ? 'gap-2 px-3 py-2 rounded-xl text-xs' : 'gap-3 px-4 py-3 rounded-2xl text-sm shadow-minimal-xs'
         } ${
           open
             ? 'bg-white border-[#345348] ring-4 ring-[#345348]/10'
+            : invalid
+            ? 'bg-[#FFF5F5] border-red-400 hover:border-red-500'
             : 'bg-[#F8F7F3] border-[#E9EBE6] hover:border-[#C9CEC8]'
         }`}
       >
