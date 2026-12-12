@@ -130,6 +130,8 @@ export const OnboardingPage: React.FC = () => {
   const [alertTick, setAlertTick] = useState(0);
   /** Inline note next to the word cloud (never scrolls the page). */
   const [wordNotice, setWordNotice] = useState<string | null>(null);
+  /** Photos are uploading or not saved yet: Complete waits. */
+  const [photosBusy, setPhotosBusy] = useState(false);
   const alertAreaRef = useRef<HTMLDivElement>(null);
 
   // Custom 1-word tag state
@@ -209,7 +211,7 @@ export const OnboardingPage: React.FC = () => {
     setFormData(prev => ({
       ...prev,
       photos: updatedPhotos,
-      imageUrl: updatedPhotos[0] || prev.imageUrl,
+      imageUrl: updatedPhotos[0] || '',
     }));
   };
 
@@ -354,6 +356,7 @@ export const OnboardingPage: React.FC = () => {
 
   // Final Onboarding Submission
   const handleCompleteOnboarding = async () => {
+    if (photosBusy) return; // the uploader is still saving the photos
     if (!user) {
       setErrorMessage('You must be signed in to complete onboarding.');
       raiseAlert();
@@ -1138,6 +1141,7 @@ export const OnboardingPage: React.FC = () => {
                   <PhotoGalleryUploader
                     photos={formData.photos}
                     onChange={handlePhotosChange}
+                    onBusyChange={setPhotosBusy}
                     userId={user?.id || 'demo-user'}
                   />
                 </div>
@@ -1200,7 +1204,8 @@ export const OnboardingPage: React.FC = () => {
               <button
                 type="button"
                 onClick={handleCompleteOnboarding}
-                disabled={saving}
+                disabled={saving || photosBusy}
+                aria-describedby={photosBusy ? 'onb-photos-busy' : undefined}
                 className="px-8 py-3.5 rounded-full bg-gradient-to-r from-[#345348] to-[#14221E] hover:from-[#243B35] hover:to-[#0A1210] text-white text-xs font-bold transition flex items-center gap-2 shadow-minimal-md disabled:opacity-50 active:scale-95"
               >
                 {saving ? (
@@ -1214,6 +1219,11 @@ export const OnboardingPage: React.FC = () => {
               </button>
             )}
           </div>
+          {currentStep === 3 && photosBusy && (
+            <p id="onb-photos-busy" className="mt-3 text-right text-[11px] font-semibold text-[#5A6560]">
+              Wait for your photos to finish uploading.
+            </p>
+          )}
         </div>
       </div>
 
