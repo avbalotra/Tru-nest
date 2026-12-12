@@ -81,6 +81,8 @@ const MyProfilePage: React.FC = () => {
   const [searchParams] = useSearchParams();
   // ?edit=photos (from the face check) opens the photo editor.
   const [isEditing, setIsEditing] = useState(() => searchParams.get('edit') === 'photos');
+  /** Photos are uploading or not saved yet: Save waits. */
+  const [photosBusy, setPhotosBusy] = useState(false);
   const [isAdminQueueOpen, setIsAdminQueueOpen] = useState(false);
   const [saving, setSaving] = useState(false);
   const [savedSuccess, setSavedSuccess] = useState(false);
@@ -213,7 +215,7 @@ const MyProfilePage: React.FC = () => {
   };
 
   const handleSave = async () => {
-    if (!user) return;
+    if (!user || photosBusy) return; // photos still uploading or unsaved
     setSaving(true);
     setErrorMessage(null);
 
@@ -341,6 +343,7 @@ const MyProfilePage: React.FC = () => {
               <button
                 type="button"
                 onClick={() => setIsEditing(false)}
+                disabled={photosBusy}
                 className="px-4 py-2.5 min-h-[42px] rounded-full bg-white hover:bg-[#F4F5F1] active:scale-[0.97] text-[#252B28] text-xs font-semibold transition-all duration-150 border border-[#252B28]/[0.08] shadow-minimal-xs"
               >
                 Cancel
@@ -348,7 +351,8 @@ const MyProfilePage: React.FC = () => {
             )}
             <button
               onClick={() => (isEditing ? handleSave() : setIsEditing(true))}
-              disabled={saving}
+              disabled={saving || (isEditing && photosBusy)}
+              aria-describedby={isEditing && photosBusy ? 'profile-photos-busy' : undefined}
               className="inline-flex items-center gap-2 px-6 py-2.5 min-h-[42px] rounded-full bg-[#345348] hover:bg-[#243B35] active:scale-[0.97] disabled:opacity-60 text-white text-xs font-semibold transition-all duration-150 shadow-minimal-sm border border-transparent shrink-0"
             >
               {isEditing ? (
@@ -365,6 +369,12 @@ const MyProfilePage: React.FC = () => {
             </button>
           </div>
         </div>
+
+        {isEditing && photosBusy && (
+          <p id="profile-photos-busy" className="mb-4 text-xs font-semibold text-[#5A6560] text-right">
+            Wait for your photos to finish uploading before saving.
+          </p>
+        )}
 
         {errorMessage && (
           <div className="mb-6 p-4 rounded-2xl bg-rose-50 border border-rose-200 text-rose-700 text-xs font-semibold flex items-center gap-2">
@@ -392,6 +402,7 @@ const MyProfilePage: React.FC = () => {
             <PhotoGalleryUploader
               photos={formData.photos}
               onChange={handlePhotosChange}
+              onBusyChange={setPhotosBusy}
               userId={user?.id || ''}
             />
           </div>

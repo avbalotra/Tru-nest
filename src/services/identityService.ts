@@ -1,167 +1,90 @@
 import { supabase, isSupabaseConfigured } from '../lib/supabase';
+import { preparePhoto, PhotoFileError } from '../lib/photos/preparePhoto';
+import { PHOTO_BUCKET, normalizePhotos } from '../lib/photos/slots';
+import type { PhotoService } from '../lib/photos/uploadQueue';
 
 // Profile photo helpers. (The ID-document KYC that used to live here
 // was replaced by face verification: see faceVerificationService.ts.)
+//
+// Uploading and saving are separate on purpose: uploadPhotoFile only stores a
+// file and returns its URL, and updatePhotoUrls writes all 6 slots at once.
+// (The old per-photo upload read the array, changed one slot and wrote it
+// back, so parallel uploads overwrote each other.)
 
-/**
- * Compresses an image file client-side to WebP format with capped dimension and quality.
- */
-export async function compressImageToWebP(
-  fileOrBlob: File | Blob,
-  maxWidth = 1080,
-  quality = 0.82
-): Promise<Blob> {
-  return new Promise((resolve, reject) => {
-    const reader = new FileReader();
-    reader.onerror = () => reject(new Error('Failed to read image file'));
-    reader.onload = (e) => {
-      const img = new Image();
-      img.onerror = () => reject(new Error('Failed to load image for compression'));
-      img.onload = () => {
-        let width = img.width;
-        let height = img.height;
-
-        if (width > maxWidth) {
-          height = Math.round((height * maxWidth) / width);
-          width = maxWidth;
-        }
-
-        const canvas = document.createElement('canvas');
-        canvas.width = width;
-        canvas.height = height;
-        const ctx = canvas.getContext('2d');
-        if (!ctx) {
-          reject(new Error('Canvas 2D context unavailable'));
-          return;
-        }
-
-        ctx.drawImage(img, 0, 0, width, height);
-        canvas.toBlob(
-          (blob) => {
-            if (blob) {
-              resolve(blob);
-            } else {
-              // Fallback to original blob if canvas export fails
-              resolve(fileOrBlob);
-            }
-          },
-          'image/webp',
-          quality
-        );
-      };
-      img.src = e.target?.result as string;
-    };
-    reader.readAsDataURL(fileOrBlob);
-  });
+/** Unique file name inside the person's own folder (storage RLS allows only that folder). */
+function newPhotoPath(userId: string, extension: string): string {
+  const id =
+    typeof crypto !== 'undefined' && 'randomUUID' in crypto
+      ? crypto.randomUUID()
+      : `${Date.now().toString(36)}-${Math.random().toString(36).slice(2, 10)}`;
+  return `${userId}/${id}.${extension}`;
 }
 
 export const identityService = {
   /**
-   * Compresses an image client-side to WebP and uploads it to 'profile-photos' bucket.
+   * Checks, compresses (WebP, or JPEG where WebP isn't available) and uploads
+   * one photo under a new unique name. Returns its public URL. Never touches
+   * the profile row. Throws an Error with a message for the person.
    */
-  async uploadProfilePhoto(userId: string, file: File, slotIndex: number): Promise<string | null> {
-    if (!isSupabaseConfigured || !userId || !file) return null;
-
-    try {
-      // 1. Client-side WebP compression
-      const compressedBlob = await compressImageToWebP(file, 1080, 0.82);
-      const filePath = `${userId}/photo_${slotIndex}.webp`;
-
-      // 2. Upload to profile-photos bucket
-      const { error: uploadError } = await supabase.storage
-        .from('profile-photos')
-        .upload(filePath, compressedBlob, {
-          contentType: 'image/webp',
-          upsert: true,
-        });
-
-      if (uploadError) {
-        console.error('Error uploading profile photo to storage:', uploadError);
-        return null;
-      }
-
-      // 3. Obtain public URL
-      const { data: { publicUrl } } = supabase.storage
-        .from('profile-photos')
-        .getPublicUrl(filePath);
-
-      const urlWithCacheBust = `${publicUrl}?v=${Date.now()}`;
-
-      // 4. Update photo_urls array on profiles
-      const { data: profile } = await supabase
-        .from('profiles')
-        .select('photo_urls, photos')
-        .eq('id', userId)
-        .single();
-
-      const existingUrls: string[] = (profile as any)?.photo_urls || profile?.photos || [];
-      const updatedUrls = Array.from({ length: 6 }, (_, i) => existingUrls[i] || '');
-      updatedUrls[slotIndex - 1] = urlWithCacheBust;
-
-      const cleanedUrls = updatedUrls.map(u => u.trim());
-
-      await supabase
-        .from('profiles')
-        .update({
-          photo_urls: cleanedUrls,
-          photos: cleanedUrls,
-          image_url: cleanedUrls[0] || null,
-          updated_at: new Date().toISOString(),
-        })
-        .eq('id', userId);
-
-      return urlWithCacheBust;
-    } catch (err) {
-      console.error('Unexpected error uploading profile photo:', err);
-      return null;
+  async uploadPhotoFile(userId: string, file: File): Promise<string> {
+    if (!isSupabaseConfigured || !userId) {
+      throw new PhotoFileError('Photo uploads aren’t available right now.', true);
     }
+    const prepared = await preparePhoto(file);
+    const path = newPhotoPath(userId, prepared.extension);
+    const { error } = await supabase.storage.from(PHOTO_BUCKET).upload(path, prepared.blob, {
+      contentType: prepared.contentType,
+      cacheControl: '31536000', // the name never changes, so it can be cached for good
+      upsert: false,
+    });
+    if (error) {
+      console.error('Error uploading profile photo:', error.message);
+      throw new PhotoFileError(`${file.name || 'This photo'} didn’t upload. Check your connection and try again.`, true);
+    }
+    return supabase.storage.from(PHOTO_BUCKET).getPublicUrl(path).data.publicUrl;
   },
 
-  /**
-   * Updates the user's 6-photo array in public.profiles.
-   */
+  /** Writes all 6 slots (and image_url = slot 1) in one update. False if it didn't save. */
   async updatePhotoUrls(userId: string, photoUrls: string[]): Promise<boolean> {
     if (!isSupabaseConfigured || !userId) return false;
-
     try {
-      const normalized = Array.from({ length: 6 }, (_, i) => photoUrls[i] || '');
-      const primaryUrl = normalized[0] || null;
-
-      const { error } = await supabase
+      const normalized = normalizePhotos(photoUrls);
+      const { data, error } = await supabase
         .from('profiles')
         .update({
           photo_urls: normalized,
           photos: normalized,
-          image_url: primaryUrl,
+          image_url: normalized[0] || null,
           updated_at: new Date().toISOString(),
         })
-        .eq('id', userId);
-
-      return !error;
+        .eq('id', userId)
+        .select('id');
+      if (error) {
+        console.error('Error saving photos:', error.message);
+        return false;
+      }
+      // RLS hides rows it won't update instead of failing: nothing back = not saved.
+      return Boolean(data && data.length);
     } catch (err) {
-      console.error('Error updating photo_urls:', err);
+      console.error('Error saving photos:', err);
       return false;
     }
   },
 
-  /**
-   * Deletes a profile photo slot and removes it from storage and database.
-   */
-  async deleteProfilePhoto(userId: string, slotIndex: number, currentUrls: string[]): Promise<string[]> {
-    if (!isSupabaseConfigured || !userId) return currentUrls;
+  /** Best effort: deletes files from the person's own folder. Callers pass only unused paths. */
+  async removePhotoFiles(userId: string, paths: string[]): Promise<void> {
+    const own = paths.filter(p => p.startsWith(`${userId}/`));
+    if (!isSupabaseConfigured || !own.length) return;
+    const { error } = await supabase.storage.from(PHOTO_BUCKET).remove(own);
+    if (error) console.warn('Could not delete old photo files:', error.message);
+  },
 
-    try {
-      const filePath = `${userId}/photo_${slotIndex}.webp`;
-      await supabase.storage.from('profile-photos').remove([filePath]);
-
-      const nextUrls = [...currentUrls];
-      nextUrls[slotIndex - 1] = '';
-
-      await this.updatePhotoUrls(userId, nextUrls);
-      return nextUrls;
-    } catch (err) {
-      console.error('Error deleting profile photo:', err);
-      return currentUrls;
-    }
+  /** The PhotoService the gallery's upload queue uses. */
+  photoService(userId: string): PhotoService {
+    return {
+      upload: file => this.uploadPhotoFile(userId, file),
+      save: photos => this.updatePhotoUrls(userId, photos),
+      removeFiles: paths => this.removePhotoFiles(userId, paths),
+    };
   },
 };
