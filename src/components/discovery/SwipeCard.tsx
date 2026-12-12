@@ -3,6 +3,7 @@ import { animate, motion, useMotionValue, useTransform, type PanInfo } from 'fra
 import { Briefcase, CalendarDays, Check, Home, MapPin, Search, Wallet } from 'lucide-react';
 import ProfilePhoto from '../common/ProfilePhoto';
 import DemoTag from '../common/DemoTag';
+import ActiveStatus from '../common/ActiveStatus';
 import TrustBadgeStrip from '../TrustBadgeStrip';
 import { isFaceVerifiedProfile } from '../../services/faceVerificationService';
 import { DEMO_PROMPTS } from '../../data/sampleData';
@@ -160,6 +161,7 @@ export const SwipeCard: React.FC<SwipeCardProps> = ({
                 {hasRoom ? 'Has a room' : 'Needs a room'}
               </span>
             </div>
+            <ActiveStatus lastActiveAt={p.last_active_at} className="mt-1" />
             <ul className="mt-2 grid grid-cols-1 gap-x-3 gap-y-1.5 text-sm text-[#3F4A45] min-[360px]:grid-cols-2">
               {facts.map(({ icon: Icon, text }) => (
                 <li key={text} className="flex min-w-0 items-start gap-1.5">

@@ -23,6 +23,8 @@ import { useAuth } from '../context/AuthContext';
 import { matchingService, type MutualConnection } from '../services/matchingService';
 import { squadService, type SquadWithPartner } from '../services/squadService';
 import LivingOsSection from '../components/squad/LivingOsSection';
+import LikesYouSection from '../components/discovery/LikesYouSection';
+import { invalidateCache } from '../utils/queryCache';
 
 export const MatchesPage: React.FC = () => {
   const location = useLocation();
@@ -158,6 +160,22 @@ export const MatchesPage: React.FC = () => {
             </Link>
           </div>
         </div>
+
+        {user && (
+          <LikesYouSection
+            userId={user.id}
+            onToast={text => {
+              setToastMessage(text);
+              setTimeout(() => setToastMessage(null), 2500);
+            }}
+            onMatched={name => {
+              invalidateCache('matches:');
+              void loadConnections();
+              setToastMessage(`It’s a match! You and ${name} can chat now.`);
+              setTimeout(() => setToastMessage(null), 3000);
+            }}
+          />
+        )}
 
         {/* Active Co-Applicant Squad Banner */}
         {mySquad && mySquad.status === 'active' && (

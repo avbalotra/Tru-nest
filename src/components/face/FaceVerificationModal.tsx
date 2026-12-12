@@ -49,6 +49,7 @@ type Step =
   | { kind: 'result'; verdict: FaceVerdict }
   | { kind: 'review' }
   | { kind: 'verified' }
+  | { kind: 'preview_done' }
   | { kind: 'error'; message: string; canSimulate?: boolean; needsPhoto?: boolean }
   | { kind: 'simulating'; index: number };
 
@@ -362,9 +363,11 @@ export const FaceVerificationModal: React.FC<FaceVerificationModalProps> = ({
       await new Promise(r => setTimeout(r, 1100));
       if (!mountedRef.current || runId !== runIdRef.current) return;
     }
+    // Browser-only: unlocks demo people. Never touches the database, so real
+    // people can't see this person and they can't see real people.
     writeDemoFace(userId);
     playSuccess();
-    setStep({ kind: 'result', verdict: { status: 'verified', matchDistance: null, attemptsRemaining: MAX_FACE_ATTEMPTS, reason: null } });
+    setStep({ kind: 'preview_done' });
     await onVerdict();
   }, [onVerdict, stopCamera, userId]);
 
@@ -573,7 +576,7 @@ export const FaceVerificationModal: React.FC<FaceVerificationModalProps> = ({
           )}
 
           {step.kind === 'simulating' && (
-            <Centered icon={<Sparkles className="w-7 h-7 text-[#345348] animate-pulse" />} title="Simulated scan (demo mode)">
+            <Centered icon={<Sparkles className="w-7 h-7 text-[#345348] animate-pulse" />} title="Demo preview (simulated scan)">
               {step.index < SIMULATED_ACTIONS.length
                 ? `${ACTION_PROMPTS[SIMULATED_ACTIONS[step.index]].title}… ✓`
                 : 'Comparing with your main photo… ✓'}
@@ -629,6 +632,19 @@ export const FaceVerificationModal: React.FC<FaceVerificationModalProps> = ({
           )}
 
           {step.kind === 'verified' && <SuccessView onDone={close} />}
+
+          {step.kind === 'preview_done' && (
+            <Centered icon={<Sparkles className="w-7 h-7 text-[#345348]" />} title="Demo preview is on">
+              You can browse <strong>demo people only</strong>. You’re not face verified, so real people can’t see you and
+              you can’t see them.
+              <div className="pt-3 space-y-2">
+                <PrimaryButton onClick={startScan} icon={<Camera className="w-4 h-4 text-[#DCE7DC]" />}>
+                  Do the real face scan
+                </PrimaryButton>
+                <SecondaryButton onClick={close}>Browse demo people</SecondaryButton>
+              </div>
+            </Centered>
+          )}
 
           {step.kind === 'error' && (
             <>
@@ -712,7 +728,7 @@ const DemoButton: React.FC<{ onClick: () => void }> = ({ onClick }) => (
     className="w-full min-h-[44px] px-5 rounded-2xl border border-dashed border-[#345348]/40 text-[#345348] text-xs font-bold hover:bg-[#DCE7DC]/40 flex items-center justify-center gap-2"
   >
     <Sparkles className="w-3.5 h-3.5" />
-    Run a simulated scan (demo mode)
+    Preview with demo people only
   </button>
 );
 

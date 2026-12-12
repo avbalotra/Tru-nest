@@ -7,6 +7,7 @@ import type { Database } from '../../types/database.types';
 import { playMessageReceived, playMessageSent } from '../../utils/soundEngine';
 import { getOpeners } from './openers';
 import { getDraft, outbox, saveDraft, useOutbox } from './outbox';
+import { setActiveChat } from '../../utils/activeChat';
 
 type MessageRow = Database['public']['Tables']['messages']['Row'];
 
@@ -121,13 +122,21 @@ export const ChatThread: React.FC<ChatThreadProps> = ({
         activityRef.current();
       },
       onTyping: setTyping,
+      // After a dropped connection: merge whatever arrived meanwhile.
+      onReconnect: () => {
+        void loadNewest();
+        loadConnection();
+        if (!document.hidden) void messagingService.markAsRead(conversationId, userId);
+      },
     });
+    setActiveChat(conversationId);
     const onVisible = () => {
       if (!document.hidden) void messagingService.markAsRead(conversationId, userId);
     };
     document.addEventListener('visibilitychange', onVisible);
     return () => {
       unsubscribe();
+      setActiveChat(null);
       document.removeEventListener('visibilitychange', onVisible);
     };
   }, [conversationId, loadConnection, loadNewest, userId]);

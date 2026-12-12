@@ -1,4 +1,6 @@
 import React, { useState, useEffect, useCallback } from 'react';
+import { onResume } from '../../lib/realtime';
+import ActiveStatus from '../common/ActiveStatus';
 import { useParams, useNavigate, Link } from 'react-router-dom';
 import { motion, AnimatePresence } from 'framer-motion';
 import {
@@ -141,7 +143,11 @@ export const MessagingApp: React.FC<MessagingAppProps> = ({ initialContactId }) 
     void loadConversations();
     const refresh = () => void loadConversations();
     window.addEventListener(UNREAD_REFRESH_EVENT, refresh);
-    return () => window.removeEventListener(UNREAD_REFRESH_EVENT, refresh);
+    const stopResume = onResume(refresh); // catch up after the tab sleeps or the network drops
+    return () => {
+      stopResume();
+      window.removeEventListener(UNREAD_REFRESH_EVENT, refresh);
+    };
   }, [loadConversations, unreadTotal]);
 
   // 2. Open the chat in the URL: a conversation ID, or a profile ID to message.
@@ -606,6 +612,12 @@ export const MessagingApp: React.FC<MessagingAppProps> = ({ initialContactId }) 
                     <DemoTag profileId={activeSummary.partnerProfile.id} />
                   </div>
                   <p className="truncate text-[13px] text-[#5A6560]">
+                    {activePartnerProfile?.last_active_at && (
+                      <>
+                        <ActiveStatus lastActiveAt={activePartnerProfile.last_active_at} className="text-[12px]" />
+                        {' · '}
+                      </>
+                    )}
                     {activeSummary.partnerProfile.locality}
                     {compat ? ` · ${compat.overall}% match` : ''}
                   </p>

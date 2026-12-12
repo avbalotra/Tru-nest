@@ -1,5 +1,6 @@
 import React, { useState, useEffect, useCallback } from 'react';
 import { useParams, Link, useNavigate } from 'react-router-dom';
+import ActiveStatus from '../components/common/ActiveStatus';
 import { motion, AnimatePresence } from 'framer-motion';
 import {
   Heart,
@@ -47,6 +48,10 @@ const ProfilePage: React.FC = () => {
   const [loading, setLoading] = useState(true);
 
   const [liked, setLiked] = useState(false);
+  /** This person liked me and I haven't liked or passed them yet (server check). */
+  const [likesMe, setLikesMe] = useState(false);
+  const [deciding, setDeciding] = useState<'like' | 'pass' | null>(null);
+  const [matched, setMatched] = useState(false);
   const [copiedLink, setCopiedLink] = useState(false);
   const [toastMessage, setToastMessage] = useState<string | null>(null);
 
@@ -60,6 +65,20 @@ const ProfilePage: React.FC = () => {
       setLifestyle(life);
     });
   }, [id]);
+
+  useEffect(() => {
+    if (!id || !user || id === user.id) {
+      setLikesMe(false);
+      return;
+    }
+    let isMounted = true;
+    matchingService.getLikesYou(user.id).then(list => {
+      if (isMounted) setLikesMe(list.some(l => l.profile.id === id));
+    });
+    return () => {
+      isMounted = false;
+    };
+  }, [id, user]);
 
   useEffect(() => {
     if (!id) {
@@ -164,6 +183,33 @@ const ProfilePage: React.FC = () => {
     setTimeout(() => setToastMessage(null), 2500);
   };
 
+  const showToast = (text: string) => {
+    setToastMessage(text);
+    setTimeout(() => setToastMessage(null), 2500);
+  };
+
+  // Answer someone who liked me. A pass is silent: they're never told.
+  const answerLike = async (choice: 'like' | 'pass') => {
+    if (!user || deciding) return;
+    setDeciding(choice);
+    if (choice === 'like') {
+      const res = await matchingService.likeUser(user.id, profile.id, compat.overall);
+      setDeciding(null);
+      if (!res.success) return showToast('Couldn’t save that. Please try again.');
+      setLikesMe(false);
+      setLiked(true);
+      playNotificationChime();
+      if (res.isMutual) setMatched(true);
+      showToast(res.isMutual ? `It’s a match! You and ${profile.name} can chat now.` : `You liked ${profile.name}.`);
+    } else {
+      const ok = await matchingService.passUser(user.id, profile.id);
+      setDeciding(null);
+      if (!ok) return showToast('Couldn’t save that. Please try again.');
+      setLikesMe(false);
+      navigate('/matches', { replace: true });
+    }
+  };
+
   return (
     <div className="min-h-screen py-8 sm:py-10 px-4 sm:px-6 lg:px-12 relative overflow-hidden bg-[#F8F7F3] text-[#252B28]">
       {/* Subtle ambient warmth */}
@@ -212,6 +258,54 @@ const ProfilePage: React.FC = () => {
           {/* LEFT COLUMN: SIGNATURE FROSTED-GLASS RESIDENT DOSSIER CARD               */}
           {/* ========================================================================= */}
           <div className="lg:col-span-5 flex flex-col gap-6 lg:sticky lg:top-24">
+            {(likesMe || matched) && (
+              <div className="bg-white rounded-3xl p-5 border border-[#345348]/25 shadow-minimal-sm" role="region" aria-label="Likes you">
+                <div className="flex items-center gap-2.5">
+                  <div className="w-9 h-9 rounded-xl bg-[#FBE9E4] text-[#B5523B] flex items-center justify-center shrink-0">
+                    <Heart className="w-4 h-4" />
+                  </div>
+                  <div className="min-w-0">
+                    <p className="text-sm font-bold text-[#14221E]">
+                      {matched ? `You and ${profile.name} matched` : `${profile.name} likes you`}
+                    </p>
+                    <p className="text-[11px] text-[#5A6560]">
+                      {matched ? 'Say hello while it’s fresh.' : 'Like them back to match, or pass. They won’t be told if you pass.'}
+                    </p>
+                  </div>
+                </div>
+                <div className="mt-4 grid grid-cols-2 gap-2">
+                  {matched ? (
+                    <button
+                      type="button"
+                      onClick={() => navigate(`/messages/${profile.id}`)}
+                      className="col-span-2 min-h-[44px] rounded-2xl bg-[#345348] hover:bg-[#253D35] text-white text-sm font-bold flex items-center justify-center gap-2"
+                    >
+                      <MessageCircle className="w-4 h-4" /> Message {profile.name.split(' ')[0]}
+                    </button>
+                  ) : (
+                    <>
+                      <button
+                        type="button"
+                        onClick={() => answerLike('pass')}
+                        disabled={Boolean(deciding)}
+                        className="min-h-[44px] rounded-2xl bg-white border border-[#E9EBE6] text-[#14221E] text-sm font-bold hover:bg-[#F4F5F1] disabled:opacity-60"
+                      >
+                        {deciding === 'pass' ? <Loader2 className="w-4 h-4 animate-spin mx-auto" /> : 'Pass'}
+                      </button>
+                      <button
+                        type="button"
+                        onClick={() => answerLike('like')}
+                        disabled={Boolean(deciding)}
+                        className="min-h-[44px] rounded-2xl bg-[#345348] hover:bg-[#253D35] text-white text-sm font-bold flex items-center justify-center gap-2 disabled:opacity-60"
+                      >
+                        {deciding === 'like' ? <Loader2 className="w-4 h-4 animate-spin" /> : <Heart className="w-4 h-4" />} Like back
+                      </button>
+                    </>
+                  )}
+                </div>
+              </div>
+            )}
+
             <ResidentDossierCard
               profile={profile}
               lifestyle={lifestyle}
@@ -294,6 +388,7 @@ const ProfilePage: React.FC = () => {
               <h2 className="text-lg sm:text-xl font-serif text-[#243B35] mb-3">
                 About {profile.name} <DemoTag profileId={profile.id} className="align-middle" />
               </h2>
+              <ActiveStatus lastActiveAt={profile.last_active_at} className="-mt-1 mb-3" />
 
               {/* Signature 3-Word Vibe Pills */}
               {Array.isArray((profile as any).three_words) && (profile as any).three_words.length > 0 && (

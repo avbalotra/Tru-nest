@@ -8,10 +8,18 @@ const FaceVerificationModal = lazy(() => import('../components/face/FaceVerifica
 export type FaceOpenReason = 'photos' | 'gate' | 'profile';
 
 interface FaceVerificationContextValue {
-  /** Effective status for the signed-in user (demo scans included). */
+  /** Real status from the server. A simulated demo scan never changes it. */
   status: FaceStatus;
   verifiedAt: string | null;
+  /** Really face verified (server). Use for badges and anything other people rely on. */
   isVerified: boolean;
+  /**
+   * Did only the simulated scan (demo mode): may browse demo people, but the
+   * server still treats them as unverified, so real people stay hidden both ways.
+   */
+  isDemoPreview: boolean;
+  /** May open Flatmates / Homes: really verified, or a demo preview. */
+  canBrowse: boolean;
   /** Open the "Verify it's you" modal. */
   openVerification: (reason?: FaceOpenReason) => void;
   /** Called when the photo gallery is complete: opens the modal unless already verified or under review. */
@@ -28,6 +36,8 @@ const FaceVerificationContext = createContext<FaceVerificationContextValue>({
   status: null,
   verifiedAt: null,
   isVerified: false,
+  isDemoPreview: false,
+  canBrowse: false,
   openVerification: () => {},
   promptAfterPhotos: () => {},
   refresh: async () => {},
@@ -49,9 +59,11 @@ export const FaceVerificationProvider: React.FC<{ children: React.ReactNode }> =
   );
 
   const fresh = server && server.userId === user?.id ? server : null;
-  const status: FaceStatus = demo ? 'verified' : fresh ? fresh.status : profile?.face_verification_status ?? null;
-  const verifiedAt = demo ? demo.verifiedAt : fresh ? fresh.verifiedAt : profile?.face_verified_at ?? null;
+  const status: FaceStatus = fresh ? fresh.status : profile?.face_verification_status ?? null;
+  const verifiedAt = fresh ? fresh.verifiedAt : profile?.face_verified_at ?? null;
   const isVerified = status === 'verified';
+  const isDemoPreview = !isVerified && Boolean(demo);
+  const canBrowse = isVerified || isDemoPreview;
 
   const openVerification = useCallback((reason: FaceOpenReason = 'profile') => setOpenReason(reason), []);
 
@@ -72,8 +84,8 @@ export const FaceVerificationProvider: React.FC<{ children: React.ReactNode }> =
   }, [user]);
 
   const value = useMemo(
-    () => ({ status, verifiedAt, isVerified, openVerification, promptAfterPhotos, refresh }),
-    [status, verifiedAt, isVerified, openVerification, promptAfterPhotos, refresh]
+    () => ({ status, verifiedAt, isVerified, isDemoPreview, canBrowse, openVerification, promptAfterPhotos, refresh }),
+    [status, verifiedAt, isVerified, isDemoPreview, canBrowse, openVerification, promptAfterPhotos, refresh]
   );
 
   return (
