@@ -24,8 +24,9 @@ export const VerifiedRoute: React.FC<VerifiedRouteProps> = ({ children, area }) 
 );
 
 const FaceGate: React.FC<VerifiedRouteProps> = ({ children, area }) => {
-  const { isVerified } = useFaceVerification();
-  if (isVerified) return <>{children}</>;
+  // A demo preview opens the page too; the server still only returns demo people to it.
+  const { canBrowse } = useFaceVerification();
+  if (canBrowse) return <>{children}</>;
   return <FaceVerificationGateScreen area={area} />;
 };
 

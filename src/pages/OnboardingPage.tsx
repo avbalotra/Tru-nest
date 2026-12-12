@@ -1,5 +1,5 @@
-import React, { useState, useEffect } from 'react';
-import { useNavigate, useLocation } from 'react-router-dom';
+import React, { useState, useEffect, useMemo, useRef } from 'react';
+import { useNavigate } from 'react-router-dom';
 import { motion, AnimatePresence } from 'framer-motion';
 import {
   User,
@@ -30,6 +30,31 @@ import { playTap, playSuccess } from '../utils/soundEngine';
 import BrandLogo from '../components/BrandLogo';
 import EntryGatewayModal from '../components/EntryGatewayModal';
 import DatePicker, { isoDate } from '../components/common/DatePicker';
+import {
+  localIsoDate,
+  validateOnboardingStep,
+  type FieldIssue,
+  type OnboardingField,
+} from '../utils/onboardingValidation';
+import { focusField, scrollBelowNavbar, scrollToTop } from '../utils/scrollBelowNavbar';
+
+const fieldId = (f: OnboardingField) => `onb-${f}`;
+const errorId = (f: OnboardingField) => `onb-${f}-error`;
+const labelId = (f: OnboardingField) => `onb-${f}-label`;
+
+/** Short message under a field that still needs attention. */
+const FieldError: React.FC<{ issue?: FieldIssue }> = ({ issue }) =>
+  issue ? (
+    <p id={errorId(issue.field)} className="mt-1.5 text-[11px] font-semibold text-red-700 flex items-center gap-1">
+      <AlertCircle className="w-3 h-3 shrink-0" />
+      <span>{issue.message}</span>
+    </p>
+  ) : null;
+
+const inputClass = (invalid: boolean) =>
+  `w-full px-4 py-3 rounded-2xl text-sm text-[#14221E] focus:outline-none focus:bg-white transition shadow-minimal-xs border ${
+    invalid ? 'bg-[#FFF5F5] border-red-400 focus:border-red-500' : 'bg-[#F8F7F3] border-[#E9EBE6] focus:border-[#345348]'
+  }`;
 
 const STEPS = [
   { id: 1, title: 'Identity & Match Preferences', icon: User },
@@ -93,13 +118,19 @@ const HARD_DEALBREAKERS = [
 
 export const OnboardingPage: React.FC = () => {
   const navigate = useNavigate();
-  const location = useLocation();
   const { user, profile, refreshProfile } = useAuth();
 
   const [currentStep, setCurrentStep] = useState(1);
   const [saving, setSaving] = useState(false);
   const [errorMessage, setErrorMessage] = useState<string | null>(null);
   const [gatewayOpen, setGatewayOpen] = useState(false);
+  /** Steps where Continue was pressed: their missing fields are highlighted from then on. */
+  const [attempted, setAttempted] = useState<Record<number, boolean>>({});
+  /** Bumped to scroll the alert area into view, even when the same error repeats. */
+  const [alertTick, setAlertTick] = useState(0);
+  /** Inline note next to the word cloud (never scrolls the page). */
+  const [wordNotice, setWordNotice] = useState<string | null>(null);
+  const alertAreaRef = useRef<HTMLDivElement>(null);
 
   // Custom 1-word tag state
   const [customTagInput, setCustomTagInput] = useState('');
@@ -117,7 +148,7 @@ export const OnboardingPage: React.FC = () => {
     preferredGender: 'any' as 'male' | 'female' | 'any',
     profession: '',
     company: '',
-    moveInDate: '2026-12-01',
+    moveInDate: localIsoDate(),
 
     // Step 2: Likes, Wants & Dealbreakers
     myVibe: ['Early Riser', 'Home Cooking'] as string[],
@@ -219,24 +250,15 @@ export const OnboardingPage: React.FC = () => {
   // 3-word exact selection handler
   const handleToggleWord = (word: string) => {
     playTap();
-    setFormData(prev => {
-      const exists = prev.threeWords.includes(word);
-      if (exists) {
-        return {
-          ...prev,
-          threeWords: prev.threeWords.filter(w => w !== word),
-        };
-      }
-      if (prev.threeWords.length >= 3) {
-        setErrorMessage('Exactly 3 signature vibe words are permitted. Deselect one word to replace it.');
-        setTimeout(() => setErrorMessage(null), 3000);
-        return prev;
-      }
-      return {
-        ...prev,
-        threeWords: [...prev.threeWords, word],
-      };
-    });
+    if (!formData.threeWords.includes(word) && formData.threeWords.length >= 3) {
+      setWordNotice('You already have 3 words. Remove one to pick another.');
+      return;
+    }
+    setWordNotice(null);
+    setFormData(prev => ({
+      ...prev,
+      threeWords: prev.threeWords.includes(word) ? prev.threeWords.filter(w => w !== word) : [...prev.threeWords, word],
+    }));
   };
 
   const handleAddCustomWord = (e: React.FormEvent) => {
@@ -244,7 +266,7 @@ export const OnboardingPage: React.FC = () => {
     const clean = customTagInput.trim().replace(/[^a-zA-Z0-9-]/g, '');
     if (!clean) return;
     if (clean.length > 18) {
-      setErrorMessage('Custom tag must be under 18 characters.');
+      setWordNotice('Custom words must be under 18 characters.');
       return;
     }
     if (formData.threeWords.includes(clean)) {
@@ -252,7 +274,7 @@ export const OnboardingPage: React.FC = () => {
       return;
     }
     if (formData.threeWords.length >= 3) {
-      setErrorMessage('You already selected 3 words. Deselect one word to add your custom tag.');
+      setWordNotice('You already have 3 words. Remove one to add your own.');
       return;
     }
     playTap();
@@ -261,7 +283,51 @@ export const OnboardingPage: React.FC = () => {
       threeWords: [...prev.threeWords, clean],
     }));
     setCustomTagInput('');
-    setErrorMessage(null);
+    setWordNotice(null);
+  };
+
+  // Live list of what's still missing on this step
+  const stepIssues = useMemo(() => validateOnboardingStep(currentStep, formData), [currentStep, formData]);
+  const showIssues = !!attempted[currentStep] && stepIssues.length > 0;
+  const issueFor = (field: OnboardingField) =>
+    attempted[currentStep] ? stepIssues.find(i => i.field === field) : undefined;
+  /** aria wiring for a field (or a group of buttons acting as one field). */
+  const a11y = (field: OnboardingField) => {
+    const issue = issueFor(field);
+    return {
+      id: fieldId(field),
+      'aria-invalid': issue ? true : undefined,
+      'aria-describedby': issue ? errorId(field) : undefined,
+    } as const;
+  };
+
+  /** Brings the banner fully into view below the header and moves focus to it. */
+  const raiseAlert = () => setAlertTick(t => t + 1);
+  useEffect(() => {
+    if (!alertTick) return;
+    const frame = requestAnimationFrame(() => {
+      const area = alertAreaRef.current;
+      if (!area) return;
+      scrollBelowNavbar(area);
+      area.querySelector<HTMLElement>('[data-alert]')?.focus({ preventScroll: true });
+    });
+    return () => cancelAnimationFrame(frame);
+  }, [alertTick]);
+
+  /** Returns true when the step is complete; otherwise highlights what's missing. */
+  const checkStep = (step: number) => {
+    const issues = validateOnboardingStep(step, formData);
+    if (issues.length === 0) return true;
+    setAttempted(prev => ({ ...prev, [step]: true }));
+    raiseAlert();
+    return false;
+  };
+
+  const goToField = (field: OnboardingField) => {
+    const el = document.getElementById(fieldId(field));
+    if (!el) return;
+    scrollBelowNavbar(el, 32);
+    focusField(el);
   };
 
   // Navigation handlers
@@ -269,41 +335,11 @@ export const OnboardingPage: React.FC = () => {
     playTap();
     setErrorMessage(null);
 
-    // Step 1 Validation
-    if (currentStep === 1) {
-      if (!formData.name.trim()) {
-        setErrorMessage('Please enter your full name.');
-        return;
-      }
-      if (!formData.profession.trim()) {
-        setErrorMessage('Please enter your profession, company, or college.');
-        return;
-      }
-      if (!formData.locality.trim()) {
-        setErrorMessage('Please select your preferred Pune micro-corridor.');
-        return;
-      }
-      if (!formData.budget || Number(formData.budget) <= 0) {
-        setErrorMessage('Please specify your monthly rent budget.');
-        return;
-      }
-    }
-
-    // Step 2 Validation
-    if (currentStep === 2) {
-      if (formData.myVibe.length === 0) {
-        setErrorMessage('Please select at least 1 vibe highlight.');
-        return;
-      }
-      if (formData.whatIWant.length === 0) {
-        setErrorMessage('Please select at least 1 quality you want in a flatmate.');
-        return;
-      }
-    }
+    if (!checkStep(currentStep)) return;
 
     if (currentStep < 3) {
       setCurrentStep(prev => prev + 1);
-      window.scrollTo({ top: 0, behavior: 'smooth' });
+      scrollToTop();
     }
   };
 
@@ -312,7 +348,7 @@ export const OnboardingPage: React.FC = () => {
     setErrorMessage(null);
     if (currentStep > 1) {
       setCurrentStep(prev => prev - 1);
-      window.scrollTo({ top: 0, behavior: 'smooth' });
+      scrollToTop();
     }
   };
 
@@ -320,27 +356,19 @@ export const OnboardingPage: React.FC = () => {
   const handleCompleteOnboarding = async () => {
     if (!user) {
       setErrorMessage('You must be signed in to complete onboarding.');
+      raiseAlert();
       return;
     }
 
-    // Step 3 Validation: Exact 3 Words Guard
-    if (formData.threeWords.length !== 3) {
-      setErrorMessage(`Please select exactly 3 vibe words (${formData.threeWords.length}/3 selected).`);
-      return;
-    }
-
-    // Mandatory Six-Photo Guard
-    const uploadedPhotosCount = formData.photos.filter(Boolean).length;
-    if (uploadedPhotosCount < 6) {
-      setErrorMessage(
-        `All 6 photographs are mandatory (${uploadedPhotosCount}/6 uploaded). Please upload 3 portraits and 3 lifestyle shots.`
-      );
-      return;
-    }
-
-    if (!formData.about.trim()) {
-      setErrorMessage('Please write a short bio about yourself.');
-      return;
+    // Every step must be complete (a saved profile can carry an old move-in date, for example).
+    for (const step of [1, 2, 3]) {
+      if (validateOnboardingStep(step, formData).length) {
+        setErrorMessage(null);
+        if (step !== currentStep) setCurrentStep(step);
+        setAttempted(prev => ({ ...prev, [step]: true }));
+        raiseAlert();
+        return;
+      }
     }
 
     setSaving(true);
@@ -420,8 +448,9 @@ export const OnboardingPage: React.FC = () => {
       });
 
       if (!profileSuccess || !lifestyleSuccess) {
-        setErrorMessage('Failed to persist onboarding data. Please check your connection and try again.');
+        setErrorMessage('We couldn’t save your profile. Check your connection and try again.');
         setSaving(false);
+        raiseAlert();
         return;
       }
 
@@ -433,6 +462,7 @@ export const OnboardingPage: React.FC = () => {
       console.error('Error completing onboarding:', err);
       setSaving(false);
       setErrorMessage(err.message || 'An unexpected error occurred while saving profile.');
+      raiseAlert();
     }
   };
 
@@ -529,20 +559,58 @@ export const OnboardingPage: React.FC = () => {
           </div>
         </div>
 
-        {/* Error Banner */}
-        <AnimatePresence>
-          {errorMessage && (
-            <motion.div
-              initial={{ opacity: 0, y: -10 }}
-              animate={{ opacity: 1, y: 0 }}
-              exit={{ opacity: 0, y: -10 }}
-              className="mb-6 p-4 rounded-2xl bg-[#FFF5F5] border border-red-200 text-red-800 text-xs font-semibold flex items-center gap-2.5 shadow-minimal-xs"
-            >
-              <AlertCircle className="w-4 h-4 text-red-600 shrink-0" />
-              <span>{errorMessage}</span>
-            </motion.div>
-          )}
-        </AnimatePresence>
+        {/* Alerts: missing fields + save errors. Scrolled into view and focused on failure. */}
+        <div ref={alertAreaRef}>
+          <AnimatePresence>
+            {showIssues && (
+              <motion.div
+                key="issues"
+                data-alert
+                role="alert"
+                tabIndex={-1}
+                aria-labelledby="onb-issues-title"
+                initial={{ opacity: 0, y: -10 }}
+                animate={{ opacity: 1, y: 0 }}
+                exit={{ opacity: 0, y: -10 }}
+                className="mb-6 p-4 rounded-2xl bg-[#FFF5F5] border border-red-200 text-red-800 text-xs shadow-minimal-xs focus:outline-none focus-visible:ring-2 focus-visible:ring-red-300"
+              >
+                <p id="onb-issues-title" className="font-bold flex items-center gap-2.5">
+                  <AlertCircle className="w-4 h-4 text-red-600 shrink-0" />
+                  <span>Please complete the following to continue:</span>
+                </p>
+                <ul className="mt-2 pl-6 space-y-1">
+                  {stepIssues.map(issue => (
+                    <li key={issue.field}>
+                      <button
+                        type="button"
+                        onClick={() => goToField(issue.field)}
+                        className="text-left underline decoration-red-300 underline-offset-2 hover:decoration-red-600 font-semibold"
+                      >
+                        {issue.label}
+                      </button>
+                      <span className="font-normal">: {issue.message}</span>
+                    </li>
+                  ))}
+                </ul>
+              </motion.div>
+            )}
+            {errorMessage && !showIssues && (
+              <motion.div
+                key="error"
+                data-alert
+                role="alert"
+                tabIndex={-1}
+                initial={{ opacity: 0, y: -10 }}
+                animate={{ opacity: 1, y: 0 }}
+                exit={{ opacity: 0, y: -10 }}
+                className="mb-6 p-4 rounded-2xl bg-[#FFF5F5] border border-red-200 text-red-800 text-xs font-semibold flex items-center gap-2.5 shadow-minimal-xs focus:outline-none focus-visible:ring-2 focus-visible:ring-red-300"
+              >
+                <AlertCircle className="w-4 h-4 text-red-600 shrink-0" />
+                <span>{errorMessage}</span>
+              </motion.div>
+            )}
+          </AnimatePresence>
+        </div>
 
         {/* ========================================================= */}
         {/* STEP WORKSPACES                                           */}
@@ -573,26 +641,31 @@ export const OnboardingPage: React.FC = () => {
               {/* Full Name & Profession */}
               <div className="grid grid-cols-1 sm:grid-cols-2 gap-4">
                 <div>
-                  <label className="text-xs font-bold text-[#14221E] block mb-1.5">Full Name *</label>
+                  <label htmlFor={fieldId('name')} className="text-xs font-bold text-[#14221E] block mb-1.5">Full Name *</label>
                   <input
+                    {...a11y('name')}
                     type="text"
                     required
+                    autoComplete="name"
                     placeholder="e.g. Atharav Balotra"
                     value={formData.name}
                     onChange={e => setFormData({ ...formData, name: e.target.value })}
-                    className="w-full px-4 py-3 rounded-2xl bg-[#F8F7F3] border border-[#E9EBE6] text-sm text-[#14221E] focus:outline-none focus:border-[#345348] focus:bg-white transition shadow-minimal-xs"
+                    className={inputClass(!!issueFor('name'))}
                   />
+                  <FieldError issue={issueFor('name')} />
                 </div>
                 <div>
-                  <label className="text-xs font-bold text-[#14221E] block mb-1.5">Profession or College *</label>
+                  <label htmlFor={fieldId('profession')} className="text-xs font-bold text-[#14221E] block mb-1.5">Profession or College *</label>
                   <input
+                    {...a11y('profession')}
                     type="text"
                     required
                     placeholder="e.g. Software Engineer · Infosys"
                     value={formData.profession}
                     onChange={e => setFormData({ ...formData, profession: e.target.value })}
-                    className="w-full px-4 py-3 rounded-2xl bg-[#F8F7F3] border border-[#E9EBE6] text-sm text-[#14221E] focus:outline-none focus:border-[#345348] focus:bg-white transition shadow-minimal-xs"
+                    className={inputClass(!!issueFor('profession'))}
                   />
+                  <FieldError issue={issueFor('profession')} />
                 </div>
               </div>
 
@@ -600,16 +673,19 @@ export const OnboardingPage: React.FC = () => {
               <div className="grid grid-cols-1 sm:grid-cols-2 gap-5 pt-2 border-t border-[#14221E]/[0.06]">
                 {/* User's Gender */}
                 <div>
-                  <label className="text-xs font-bold text-[#14221E] block mb-2">My Gender</label>
-                  <div className="grid grid-cols-3 gap-2">
+                  <label id="onb-gender-label" className="text-xs font-bold text-[#14221E] block mb-2">My Gender</label>
+                  <div className="grid grid-cols-2 gap-2" role="radiogroup" aria-labelledby="onb-gender-label">
                     {[
                       { label: 'Male', val: 'male' },
                       { label: 'Female', val: 'female' },
                       { label: 'Non-binary', val: 'non-binary' },
+                      { label: 'Prefer not to say', val: 'prefer_not_to_say' },
                     ].map(g => (
                       <button
                         key={g.val}
                         type="button"
+                        role="radio"
+                        aria-checked={formData.gender === g.val}
                         onClick={() => {
                           playTap();
                           setFormData({ ...formData, gender: g.val as any });
@@ -628,8 +704,8 @@ export const OnboardingPage: React.FC = () => {
 
                 {/* Preferred Flatmate Gender */}
                 <div>
-                  <label className="text-xs font-bold text-[#14221E] block mb-2">Flatmate Gender Preference</label>
-                  <div className="grid grid-cols-3 gap-2">
+                  <label id="onb-pref-gender-label" className="text-xs font-bold text-[#14221E] block mb-2">Flatmate Gender Preference</label>
+                  <div className="grid grid-cols-3 gap-2" role="radiogroup" aria-labelledby="onb-pref-gender-label">
                     {[
                       { label: 'Male', val: 'male' },
                       { label: 'Female', val: 'female' },
@@ -638,6 +714,8 @@ export const OnboardingPage: React.FC = () => {
                       <button
                         key={pg.val}
                         type="button"
+                        role="radio"
+                        aria-checked={formData.preferredGender === pg.val}
                         onClick={() => {
                           playTap();
                           setFormData({ ...formData, preferredGender: pg.val as any });
@@ -657,16 +735,24 @@ export const OnboardingPage: React.FC = () => {
 
               {/* Target Pune Micro-Corridor */}
               <div className="pt-2 border-t border-[#14221E]/[0.06]">
-                <label className="text-xs font-bold text-[#14221E] block mb-2">
+                <label id={labelId('locality')} className="text-xs font-bold text-[#14221E] block mb-2">
                   Target Pune Micro-Corridor *
                 </label>
-                <div className="grid grid-cols-1 sm:grid-cols-2 gap-2.5">
+                <div
+                  {...a11y('locality')}
+                  role="radiogroup"
+                  aria-labelledby={labelId('locality')}
+                  aria-required="true"
+                  className={`grid grid-cols-1 sm:grid-cols-2 gap-2.5 rounded-2xl ${issueFor('locality') ? 'ring-2 ring-red-300 ring-offset-2' : ''}`}
+                >
                   {PUNE_MICRO_CORRIDORS.map(corridor => {
                     const isSelected = formData.locality === corridor.value;
                     return (
                       <button
                         key={corridor.value}
                         type="button"
+                        role="radio"
+                        aria-checked={isSelected}
                         onClick={() => {
                           playTap();
                           setFormData({ ...formData, locality: corridor.value });
@@ -690,19 +776,23 @@ export const OnboardingPage: React.FC = () => {
                     );
                   })}
                 </div>
+                <FieldError issue={issueFor('locality')} />
               </div>
 
               {/* Monthly Budget Range with tabular-nums */}
-              <div className="p-4 rounded-2xl bg-[#F8F7F3] border border-[#E9EBE6]">
+              <div className={`p-4 rounded-2xl bg-[#F8F7F3] border ${issueFor('budget') ? 'border-red-400' : 'border-[#E9EBE6]'}`}>
                 <div className="flex justify-between items-center mb-2">
-                  <label className="text-xs font-bold text-[#14221E]">Target Monthly Budget Share</label>
+                  <label htmlFor={fieldId('budget')} className="text-xs font-bold text-[#14221E]">Target Monthly Budget Share *</label>
                   <span className="text-lg font-black text-[#14221E] font-serif tabular-nums">
                     ₹{Number(formData.budget).toLocaleString('en-IN')}
                     <span className="text-xs font-normal text-[#5A6560]"> / month</span>
                   </span>
                 </div>
                 <input
+                  {...a11y('budget')}
                   type="range"
+                  aria-required="true"
+                  aria-valuetext={`₹${Number(formData.budget).toLocaleString('en-IN')} per month`}
                   min="6000"
                   max="60000"
                   step="1000"
@@ -715,13 +805,18 @@ export const OnboardingPage: React.FC = () => {
                   <span>₹25,000</span>
                   <span>₹60,000+</span>
                 </div>
+                <FieldError issue={issueFor('budget')} />
               </div>
 
               {/* Date of Birth & Move-In Date */}
               <div className="grid grid-cols-1 sm:grid-cols-2 gap-4">
                 <div>
-                  <label className="text-xs font-bold text-[#14221E] block mb-1.5">Date of Birth</label>
+                  <label id={labelId('dateOfBirth')} htmlFor={fieldId('dateOfBirth')} className="text-xs font-bold text-[#14221E] block mb-1.5">Date of Birth *</label>
                   <DatePicker
+                    id={fieldId('dateOfBirth')}
+                    labelledBy={labelId('dateOfBirth')}
+                    invalid={!!issueFor('dateOfBirth')}
+                    describedBy={issueFor('dateOfBirth') ? errorId('dateOfBirth') : undefined}
                     mode="birthday"
                     value={formData.dateOfBirth}
                     onChange={v => setFormData({ ...formData, dateOfBirth: v })}
@@ -729,15 +824,21 @@ export const OnboardingPage: React.FC = () => {
                     min={isoDate(100)}
                     max={isoDate(16)}
                   />
+                  <FieldError issue={issueFor('dateOfBirth')} />
                 </div>
                 <div>
-                  <label className="text-xs font-bold text-[#14221E] block mb-1.5">Target Move-in Date</label>
+                  <label id={labelId('moveInDate')} htmlFor={fieldId('moveInDate')} className="text-xs font-bold text-[#14221E] block mb-1.5">Target Move-in Date *</label>
                   <DatePicker
+                    id={fieldId('moveInDate')}
+                    labelledBy={labelId('moveInDate')}
+                    invalid={!!issueFor('moveInDate')}
+                    describedBy={issueFor('moveInDate') ? errorId('moveInDate') : undefined}
                     value={formData.moveInDate}
                     onChange={v => setFormData({ ...formData, moveInDate: v })}
                     placeholder="Pick a move-in date"
                     min={isoDate(0)}
                   />
+                  <FieldError issue={issueFor('moveInDate')} />
                 </div>
               </div>
             </motion.div>
@@ -766,11 +867,11 @@ export const OnboardingPage: React.FC = () => {
               </div>
 
               {/* Group 1: What I Like / My Vibe */}
-              <div className="p-5 rounded-2xl bg-[#F8F7F3] border border-[#E9EBE6] space-y-3">
+              <div className={`p-5 rounded-2xl bg-[#F8F7F3] border space-y-3 ${issueFor('myVibe') ? 'border-red-400' : 'border-[#E9EBE6]'}`}>
                 <div className="flex items-center justify-between">
-                  <span className="text-xs font-bold uppercase tracking-wider text-[#345348] flex items-center gap-1.5">
+                  <span id={labelId('myVibe')} className="text-xs font-bold uppercase tracking-wider text-[#345348] flex items-center gap-1.5">
                     <Heart className="w-3.5 h-3.5 text-[#345348]" />
-                    <span>1. What I Like · My Living Vibe</span>
+                    <span>1. What I Like · My Living Vibe *</span>
                   </span>
                   <span className="text-[11px] font-mono text-[#5A6560]">
                     {formData.myVibe.length} selected
@@ -778,7 +879,7 @@ export const OnboardingPage: React.FC = () => {
                 </div>
                 <p className="text-[11px] text-[#5A6560]">Select the everyday habits that characterize your lifestyle.</p>
 
-                <div className="flex flex-wrap gap-2 pt-1">
+                <div {...a11y('myVibe')} role="group" aria-labelledby={labelId('myVibe')} className="flex flex-wrap gap-2 pt-1">
                   {VIBE_LIKES.map(item => {
                     const isSelected = formData.myVibe.includes(item);
                     return (
@@ -786,6 +887,7 @@ export const OnboardingPage: React.FC = () => {
                         key={item}
                         type="button"
                         onClick={() => toggleVibe(item)}
+                        aria-pressed={isSelected}
                         className={`px-3.5 py-2 rounded-xl text-xs font-bold border transition-all active:scale-95 flex items-center gap-1.5 ${
                           isSelected
                             ? 'bg-[#345348] text-white border-[#345348] shadow-minimal-xs'
@@ -798,14 +900,15 @@ export const OnboardingPage: React.FC = () => {
                     );
                   })}
                 </div>
+                <FieldError issue={issueFor('myVibe')} />
               </div>
 
               {/* Group 2: What I Want in a Flatmate */}
-              <div className="p-5 rounded-2xl bg-[#F8F7F3] border border-[#E9EBE6] space-y-3">
+              <div className={`p-5 rounded-2xl bg-[#F8F7F3] border space-y-3 ${issueFor('whatIWant') ? 'border-red-400' : 'border-[#E9EBE6]'}`}>
                 <div className="flex items-center justify-between">
-                  <span className="text-xs font-bold uppercase tracking-wider text-[#345348] flex items-center gap-1.5">
+                  <span id={labelId('whatIWant')} className="text-xs font-bold uppercase tracking-wider text-[#345348] flex items-center gap-1.5">
                     <Users className="w-3.5 h-3.5 text-[#345348]" />
-                    <span>2. What I Want in a Flatmate</span>
+                    <span>2. What I Want in a Flatmate *</span>
                   </span>
                   <span className="text-[11px] font-mono text-[#5A6560]">
                     {formData.whatIWant.length} selected
@@ -813,7 +916,7 @@ export const OnboardingPage: React.FC = () => {
                 </div>
                 <p className="text-[11px] text-[#5A6560]">Qualities and household arrangements that make living together smooth.</p>
 
-                <div className="flex flex-wrap gap-2 pt-1">
+                <div {...a11y('whatIWant')} role="group" aria-labelledby={labelId('whatIWant')} className="flex flex-wrap gap-2 pt-1">
                   {WHAT_I_WANT.map(item => {
                     const isSelected = formData.whatIWant.includes(item);
                     return (
@@ -821,6 +924,7 @@ export const OnboardingPage: React.FC = () => {
                         key={item}
                         type="button"
                         onClick={() => toggleWant(item)}
+                        aria-pressed={isSelected}
                         className={`px-3.5 py-2 rounded-xl text-xs font-bold border transition-all active:scale-95 flex items-center gap-1.5 ${
                           isSelected
                             ? 'bg-[#14221E] text-white border-[#14221E] shadow-minimal-xs'
@@ -833,6 +937,7 @@ export const OnboardingPage: React.FC = () => {
                     );
                   })}
                 </div>
+                <FieldError issue={issueFor('whatIWant')} />
               </div>
 
               {/* Group 3: Hard Dealbreakers */}
@@ -856,6 +961,7 @@ export const OnboardingPage: React.FC = () => {
                         key={item}
                         type="button"
                         onClick={() => toggleDealbreaker(item)}
+                        aria-pressed={isSelected}
                         className={`px-3.5 py-2 rounded-xl text-xs font-bold border transition-all active:scale-95 flex items-center gap-1.5 ${
                           isSelected
                             ? 'bg-[#C47A55] text-white border-[#C47A55] shadow-minimal-xs'
@@ -895,10 +1001,10 @@ export const OnboardingPage: React.FC = () => {
               </div>
 
               {/* Exact 3-Word Cloud Selector */}
-              <div className="p-5 rounded-2xl bg-[#F8F7F3] border border-[#E9EBE6] space-y-3">
+              <div className={`p-5 rounded-2xl bg-[#F8F7F3] border space-y-3 ${issueFor('threeWords') ? 'border-red-400' : 'border-[#E9EBE6]'}`}>
                 <div className="flex items-center justify-between">
-                  <span className="text-xs font-bold uppercase tracking-wider text-[#345348]">
-                    Signature Vibe Cloud
+                  <span id={labelId('threeWords')} className="text-xs font-bold uppercase tracking-wider text-[#345348]">
+                    Signature Vibe Cloud *
                   </span>
                   <span
                     className={`text-xs font-mono font-bold px-2.5 py-0.5 rounded-full border transition-colors ${
@@ -938,7 +1044,7 @@ export const OnboardingPage: React.FC = () => {
                 </div>
 
                 {/* Curated Word Cloud */}
-                <div className="flex flex-wrap gap-2 pt-2">
+                <div {...a11y('threeWords')} role="group" aria-labelledby={labelId('threeWords')} className="flex flex-wrap gap-2 pt-2">
                   {CURATED_VIBE_WORDS.map(word => {
                     const isSelected = formData.threeWords.includes(word);
                     return (
@@ -946,6 +1052,7 @@ export const OnboardingPage: React.FC = () => {
                         key={word}
                         type="button"
                         onClick={() => handleToggleWord(word)}
+                        aria-pressed={isSelected}
                         className={`px-3 py-1.5 rounded-xl text-xs font-semibold border transition-all active:scale-95 ${
                           isSelected
                             ? 'bg-[#345348] text-white border-[#345348] shadow-minimal-xs'
@@ -976,6 +1083,10 @@ export const OnboardingPage: React.FC = () => {
                     <span>Add</span>
                   </button>
                 </form>
+                <p aria-live="polite" className="text-[11px] font-semibold text-amber-800 empty:hidden">
+                  {wordNotice}
+                </p>
+                <FieldError issue={issueFor('threeWords')} />
               </div>
 
               {/* LIVE DISCOVERY PREVIEW BADGE */}
@@ -1011,33 +1122,43 @@ export const OnboardingPage: React.FC = () => {
               {/* MANDATORY SIX-PHOTO SYSTEM */}
               <div className="pt-2 border-t border-[#14221E]/[0.06]">
                 <div className="flex items-center justify-between mb-2">
-                  <label className="text-xs font-bold text-[#14221E]">
+                  <label id={labelId('photos')} className="text-xs font-bold text-[#14221E]">
                     Mandatory 6 Photographs *
                   </label>
                   <span className="text-[11px] text-[#5A6560]">
                     {formData.photos.filter(Boolean).length} / 6 uploaded
                   </span>
                 </div>
-                <PhotoGalleryUploader
-                  photos={formData.photos}
-                  onChange={handlePhotosChange}
-                  userId={user?.id || 'demo-user'}
-                />
+                <div
+                  {...a11y('photos')}
+                  role="group"
+                  aria-labelledby={labelId('photos')}
+                  className={`rounded-2xl ${issueFor('photos') ? 'ring-2 ring-red-300 ring-offset-2' : ''}`}
+                >
+                  <PhotoGalleryUploader
+                    photos={formData.photos}
+                    onChange={handlePhotosChange}
+                    userId={user?.id || 'demo-user'}
+                  />
+                </div>
+                <FieldError issue={issueFor('photos')} />
               </div>
 
               {/* SHORT BIO / ABOUT */}
               <div>
-                <label className="text-xs font-bold text-[#14221E] block mb-1.5">
+                <label htmlFor={fieldId('about')} className="text-xs font-bold text-[#14221E] block mb-1.5">
                   About Yourself &amp; Flatmate Rhythm *
                 </label>
                 <textarea
+                  {...a11y('about')}
                   rows={3}
                   required
                   placeholder="Share a short introduction: what you do, your weekday routine, and what makes a great co-living dynamic..."
                   value={formData.about}
                   onChange={e => setFormData({ ...formData, about: e.target.value })}
-                  className="w-full px-4 py-3 rounded-2xl bg-[#F8F7F3] border border-[#E9EBE6] text-sm text-[#14221E] placeholder-[#858C87] focus:outline-none focus:border-[#345348] focus:bg-white transition shadow-minimal-xs resize-none"
+                  className={`${inputClass(!!issueFor('about'))} placeholder-[#858C87] resize-none`}
                 />
+                <FieldError issue={issueFor('about')} />
               </div>
             </motion.div>
           )}
@@ -1079,7 +1200,7 @@ export const OnboardingPage: React.FC = () => {
               <button
                 type="button"
                 onClick={handleCompleteOnboarding}
-                disabled={saving || formData.threeWords.length !== 3}
+                disabled={saving}
                 className="px-8 py-3.5 rounded-full bg-gradient-to-r from-[#345348] to-[#14221E] hover:from-[#243B35] hover:to-[#0A1210] text-white text-xs font-bold transition flex items-center gap-2 shadow-minimal-md disabled:opacity-50 active:scale-95"
               >
                 {saving ? (

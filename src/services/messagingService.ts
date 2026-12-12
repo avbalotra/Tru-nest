@@ -1,6 +1,6 @@
 import { requestUnreadRefresh } from '../utils/unreadEvents';
 import { supabase, isSupabaseConfigured } from '../lib/supabase';
-import { uniqueChannelName } from '../lib/realtime';
+import { onRejoin, onResume, uniqueChannelName } from '../lib/realtime';
 import type { Database } from '../types/database.types';
 import { getCachedOrFetch, invalidateCache } from '../utils/queryCache';
 import { isSampleId } from '../data/sampleData';
@@ -31,6 +31,8 @@ export interface ConversationSummary {
 export interface ChatListener {
   onMessage: (message: MessageRow) => void;
   onTyping?: (typing: boolean) => void;
+  /** The live connection came back (or the tab woke up): fetch anything missed. */
+  onReconnect?: () => void;
 }
 
 /** 'waiting': first message sent, no reply yet. 'failed': anything worth retrying. */
@@ -298,8 +300,10 @@ export const messagingService = {
         },
         payload => listener.onMessage(payload.new as MessageRow)
       )
-      .subscribe();
+      .subscribe(onRejoin(() => listener.onReconnect?.()));
+    const stopResume = onResume(() => listener.onReconnect?.());
     return () => {
+      stopResume();
       void supabase.removeChannel(channel);
     };
   },

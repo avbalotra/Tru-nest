@@ -1,5 +1,5 @@
 import { supabase } from '../lib/supabase';
-import { uniqueChannelName } from '../lib/realtime';
+import { onRejoin, onResume, uniqueChannelName } from '../lib/realtime';
 import type { Database } from '../types/database.types';
 import { getCachedOrFetch, invalidateCache } from '../utils/queryCache';
 
@@ -117,7 +117,9 @@ export const notificationService = {
    */
   subscribeToNotifications(
     userId: string,
-    onNewNotification: (notification: NotificationRow) => void
+    onNewNotification: (notification: NotificationRow) => void,
+    /** Called after a dropped connection or when the tab wakes up, to refetch. */
+    onReconnect?: () => void
   ): () => void {
     if (!userId) return () => {};
 
@@ -138,9 +140,11 @@ export const notificationService = {
           }
         }
       )
-      .subscribe();
+      .subscribe(onRejoin(() => onReconnect?.()));
+    const stopResume = onReconnect ? onResume(onReconnect) : () => {};
 
     return () => {
+      stopResume();
       supabase.removeChannel(channel);
     };
   },

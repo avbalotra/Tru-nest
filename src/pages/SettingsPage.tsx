@@ -10,6 +10,7 @@ import {
   VolumeX,
 } from 'lucide-react';
 import { isSoundEnabled, setSoundEnabled, playTap, playSuccess } from '../utils/soundEngine';
+import { useAuth } from '../context/AuthContext';
 
 const SettingsPage: React.FC = () => {
   const [profileVisible, setProfileVisible] = useState(true);
@@ -19,6 +20,20 @@ const SettingsPage: React.FC = () => {
   const [notifyEmail, setNotifyEmail] = useState(false);
   const [soundActive, setSoundActive] = useState(() => isSoundEnabled());
   const [savedSuccess, setSavedSuccess] = useState(false);
+  const { profile, updateProfile } = useAuth();
+  // Saved straight away; public_profiles hides last_active_at when this is off.
+  const [showActivity, setShowActivity] = useState<boolean | null>(null);
+  const activityOn = showActivity ?? profile?.show_activity_status ?? true;
+  const [activityError, setActivityError] = useState<string | null>(null);
+  const toggleActivity = async (next: boolean) => {
+    setActivityError(null);
+    setShowActivity(next);
+    const ok = await updateProfile({ show_activity_status: next });
+    if (!ok) {
+      setShowActivity(!next);
+      setActivityError('Couldn’t save this setting. Please try again.');
+    }
+  };
 
   const handleSave = () => {
     playSuccess();
@@ -89,6 +104,28 @@ const SettingsPage: React.FC = () => {
                     className="sr-only peer"
                   />
                   <div className="w-11 h-6 bg-[#E9EBE6] peer-focus:outline-none rounded-full peer peer-checked:after:translate-x-full peer-checked:after:border-white after:content-[''] after:absolute after:top-[2px] after:left-[2px] after:bg-white after:rounded-full after:h-5 after:w-5 after:transition-all peer-checked:bg-[#345348]"></div>
+                </label>
+              </div>
+
+              <div className="flex items-center justify-between pt-4 border-t border-[#E9EBE6]">
+                <div>
+                  <h3 id="activity-status-label" className="text-sm font-bold text-[#252B28]">Show when I’m active</h3>
+                  <p id="activity-status-help" className="text-xs text-[#858C87] mt-0.5">
+                    Others see “Active now” or “Active 2h ago” on your card, profile and chats. Turn off to hide it.
+                  </p>
+                  {activityError && <p role="alert" className="text-xs font-semibold text-red-700 mt-1">{activityError}</p>}
+                </div>
+                <label className="relative inline-flex items-center cursor-pointer shrink-0 ml-3">
+                  <input
+                    type="checkbox"
+                    role="switch"
+                    aria-labelledby="activity-status-label"
+                    aria-describedby="activity-status-help"
+                    checked={activityOn}
+                    onChange={e => void toggleActivity(e.target.checked)}
+                    className="sr-only peer"
+                  />
+                  <div className="w-11 h-6 bg-[#E9EBE6] peer-focus-visible:ring-2 peer-focus-visible:ring-[#345348]/40 rounded-full peer peer-checked:after:translate-x-full peer-checked:after:border-white after:content-[''] after:absolute after:top-[2px] after:left-[2px] after:bg-white after:rounded-full after:h-5 after:w-5 after:transition-all peer-checked:bg-[#345348]"></div>
                 </label>
               </div>
 

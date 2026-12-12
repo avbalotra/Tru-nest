@@ -9,6 +9,7 @@ import {
   Loader2,
   Lock,
   RefreshCw,
+  MonitorOff,
   ScanFace,
   ShieldCheck,
   Sparkles,
@@ -29,7 +30,9 @@ import {
   MAX_FACE_ATTEMPTS,
   type LivenessAction,
 } from '../../lib/face/config';
-import { HINT_TEXT, initialLivenessState, stepLiveness, type LivenessState } from '../../lib/face/liveness';
+import { HINT_TEXT, initialLivenessState, type LivenessState } from '../../lib/face/liveness';
+import { FaceDetectorError, hasWebGL2 } from '../../lib/face/support';
+import { runScanLoop } from '../../lib/face/scanLoop';
 import type { FaceOpenReason } from '../../context/FaceVerificationContext';
 import { playSuccess, playTap } from '../../utils/soundEngine';
 
@@ -39,12 +42,14 @@ type Step =
   | { kind: 'intro' }
   | { kind: 'camera' }
   | { kind: 'camera_error'; problem: CameraProblem }
+  | { kind: 'graphics' }
   | { kind: 'loading'; text: string }
   | { kind: 'scanning' }
   | { kind: 'checking' }
   | { kind: 'result'; verdict: FaceVerdict }
   | { kind: 'review' }
   | { kind: 'verified' }
+  | { kind: 'preview_done' }
   | { kind: 'error'; message: string; canSimulate?: boolean; needsPhoto?: boolean }
   | { kind: 'simulating'; index: number };
 
@@ -175,6 +180,12 @@ export const FaceVerificationModal: React.FC<FaceVerificationModalProps> = ({
     const alive = () => mountedRef.current && runId === runIdRef.current;
     stopCamera();
 
+    // 0. The detector needs WebGL2. Check before the camera or a session, so nothing is used up.
+    if (!hasWebGL2()) {
+      setStep({ kind: 'graphics' });
+      return;
+    }
+
     if (!navigator.mediaDevices?.getUserMedia) {
       setStep({ kind: 'camera_error', problem: window.isSecureContext ? 'missing' : 'insecure' });
       return;
@@ -241,48 +252,22 @@ export const FaceVerificationModal: React.FC<FaceVerificationModalProps> = ({
         else video.onloadeddata = () => resolve();
       });
 
-      const outcome = await new Promise<{ state: LivenessState; frame: HTMLCanvasElement | null; timedOut: boolean } | null>(resolve => {
-        let state = initialLivenessState();
-        let lastFaceFrame: HTMLCanvasElement | null = null;
-        let lastFaceGrab = 0;
-        let stageKey = '';
-        let stageStarted = performance.now();
-        let lastTs = 0;
-        let lastSecond = ACTION_TIMEOUT_SECONDS;
-
-        const tick = () => {
-          if (!alive()) return resolve(null);
-          const now = performance.now();
-          if (video.readyState >= 2 && now > lastTs) {
-            lastTs = now;
-            const metrics = engine.readFrame(landmarker, video, now);
-            state = stepLiveness(state, metrics, session.actions);
-            // Keep a recent single-face frame for the reviewer if liveness never finishes.
-            if (metrics.faces === 1 && now - lastFaceGrab > 500) {
-              lastFaceFrame = engine.grabFrame(video);
-              lastFaceGrab = now;
-            }
-            const key = `${state.phase}:${state.actionIndex}`;
-            if (key !== stageKey) {
-              stageKey = key;
-              stageStarted = now;
-            }
-            setLive(state);
-          }
-          if (state.phase === 'done') {
-            return resolve({ state, frame: engine.grabFrame(video), timedOut: false });
-          }
-          const remaining = Math.max(0, Math.ceil(ACTION_TIMEOUT_SECONDS - (now - stageStarted) / 1000));
-          if (remaining !== lastSecond) {
-            lastSecond = remaining;
-            setSecondsLeft(remaining);
-          }
-          if (remaining === 0) {
-            return resolve({ state, frame: lastFaceFrame, timedOut: true });
-          }
-          rafRef.current = requestAnimationFrame(tick);
-        };
-        rafRef.current = requestAnimationFrame(tick);
+      const outcome = await runScanLoop(session.actions, {
+        readFrame: now => (video.readyState >= 2 ? engine.readFrame(landmarker, video, now) : null),
+        grabFrame: () => engine.grabFrame(video),
+        now: () => performance.now(),
+        requestFrame: cb => {
+          const id = requestAnimationFrame(cb);
+          rafRef.current = id;
+          return id;
+        },
+        cancelFrame: id => cancelAnimationFrame(id),
+        setInterval: (cb, ms) => setInterval(cb, ms),
+        clearInterval: id => clearInterval(id),
+        isAlive: alive,
+        isHidden: () => document.visibilityState === 'hidden',
+        onState: setLive,
+        onSecondsLeft: setSecondsLeft,
       });
 
       if (!outcome || !alive()) return;
@@ -318,6 +303,20 @@ export const FaceVerificationModal: React.FC<FaceVerificationModalProps> = ({
     } catch (err) {
       stopCamera();
       if (!alive()) return;
+      if (err instanceof FaceDetectorError) {
+        // The detector can't run here. No verdict was asked for, so no attempt is used.
+        import('../../lib/face/engine').then(e => e.resetLandmarker()).catch(() => undefined);
+        if (err.kind === 'stalled') {
+          setStep({
+            kind: 'error',
+            message: 'The face check stopped responding. Close other tabs or apps that use the camera and try again. This didn’t use up an attempt.',
+            canSimulate: ENABLE_SAMPLE_DATA,
+          });
+        } else {
+          setStep({ kind: 'graphics' });
+        }
+        return;
+      }
       if (err instanceof FaceServiceError) {
         if (err.code === 'already_verified') {
           await onVerdict();
@@ -364,9 +363,11 @@ export const FaceVerificationModal: React.FC<FaceVerificationModalProps> = ({
       await new Promise(r => setTimeout(r, 1100));
       if (!mountedRef.current || runId !== runIdRef.current) return;
     }
+    // Browser-only: unlocks demo people. Never touches the database, so real
+    // people can't see this person and they can't see real people.
     writeDemoFace(userId);
     playSuccess();
-    setStep({ kind: 'result', verdict: { status: 'verified', matchDistance: null, attemptsRemaining: MAX_FACE_ATTEMPTS, reason: null } });
+    setStep({ kind: 'preview_done' });
     await onVerdict();
   }, [onVerdict, stopCamera, userId]);
 
@@ -475,6 +476,30 @@ export const FaceVerificationModal: React.FC<FaceVerificationModalProps> = ({
             </>
           )}
 
+          {step.kind === 'graphics' && (
+            <>
+              <div className="p-4 rounded-2xl bg-amber-50 border border-amber-200 space-y-2" role="alert">
+                <div className="flex items-center gap-2 text-sm font-bold text-amber-900">
+                  <MonitorOff className="w-4 h-4 text-amber-600" />
+                  Your browser’s graphics acceleration is off
+                </div>
+                <p className="text-xs text-amber-900 leading-relaxed">
+                  The face check needs it to see your face. This didn’t use up an attempt.
+                </p>
+                <ol className="text-xs text-amber-900 list-decimal pl-4 space-y-0.5">
+                  <li>Open Chrome <strong>Settings</strong> → <strong>System</strong>.</li>
+                  <li>Turn on <strong>“Use graphics acceleration when available”</strong>.</li>
+                  <li>Press <strong>Relaunch</strong>, then come back and press Try again.</li>
+                </ol>
+                <p className="text-xs text-amber-900 leading-relaxed">Or open Tru-Nest on your phone and do the check there.</p>
+              </div>
+              <PrimaryButton onClick={startScan} icon={<RefreshCw className="w-4 h-4 text-[#DCE7DC]" />}>
+                Try again
+              </PrimaryButton>
+              {ENABLE_SAMPLE_DATA && <DemoButton onClick={simulateScan} />}
+            </>
+          )}
+
           {step.kind === 'loading' && (
             <Centered icon={<Loader2 className="w-7 h-7 animate-spin text-[#345348]" />} title={step.text}>
               This can take a few seconds the first time.
@@ -551,7 +576,7 @@ export const FaceVerificationModal: React.FC<FaceVerificationModalProps> = ({
           )}
 
           {step.kind === 'simulating' && (
-            <Centered icon={<Sparkles className="w-7 h-7 text-[#345348] animate-pulse" />} title="Simulated scan (demo mode)">
+            <Centered icon={<Sparkles className="w-7 h-7 text-[#345348] animate-pulse" />} title="Demo preview (simulated scan)">
               {step.index < SIMULATED_ACTIONS.length
                 ? `${ACTION_PROMPTS[SIMULATED_ACTIONS[step.index]].title}… ✓`
                 : 'Comparing with your main photo… ✓'}
@@ -607,6 +632,19 @@ export const FaceVerificationModal: React.FC<FaceVerificationModalProps> = ({
           )}
 
           {step.kind === 'verified' && <SuccessView onDone={close} />}
+
+          {step.kind === 'preview_done' && (
+            <Centered icon={<Sparkles className="w-7 h-7 text-[#345348]" />} title="Demo preview is on">
+              You can browse <strong>demo people only</strong>. You’re not face verified, so real people can’t see you and
+              you can’t see them.
+              <div className="pt-3 space-y-2">
+                <PrimaryButton onClick={startScan} icon={<Camera className="w-4 h-4 text-[#DCE7DC]" />}>
+                  Do the real face scan
+                </PrimaryButton>
+                <SecondaryButton onClick={close}>Browse demo people</SecondaryButton>
+              </div>
+            </Centered>
+          )}
 
           {step.kind === 'error' && (
             <>
@@ -690,7 +728,7 @@ const DemoButton: React.FC<{ onClick: () => void }> = ({ onClick }) => (
     className="w-full min-h-[44px] px-5 rounded-2xl border border-dashed border-[#345348]/40 text-[#345348] text-xs font-bold hover:bg-[#DCE7DC]/40 flex items-center justify-center gap-2"
   >
     <Sparkles className="w-3.5 h-3.5" />
-    Run a simulated scan (demo mode)
+    Preview with demo people only
   </button>
 );
 

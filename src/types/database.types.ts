@@ -54,6 +54,10 @@ export interface Database {
           /** NULL = never tried. Only the face-verification RPCs can change it. */
           face_verification_status?: FaceVerificationStatus | null;
           face_verified_at?: string | null;
+          /** FALSE hides last_active_at from everyone else (enforced by public_profiles). */
+          show_activity_status?: boolean;
+          /** Only on public_profiles rows (from user_activity); NULL when hidden. */
+          last_active_at?: string | null;
           onboarding_completed: boolean;
           created_at: string;
           updated_at: string;
@@ -95,6 +99,7 @@ export interface Database {
           /** NULL = never tried. Only the face-verification RPCs can change it. */
           face_verification_status?: FaceVerificationStatus | null;
           face_verified_at?: string | null;
+          show_activity_status?: boolean;
           onboarding_completed?: boolean;
           created_at?: string;
           updated_at?: string;
@@ -136,6 +141,7 @@ export interface Database {
           /** NULL = never tried. Only the face-verification RPCs can change it. */
           face_verification_status?: FaceVerificationStatus | null;
           face_verified_at?: string | null;
+          show_activity_status?: boolean;
           onboarding_completed?: boolean;
           created_at?: string;
           updated_at?: string;
@@ -546,7 +552,7 @@ export interface Database {
           user_id: string;
           title: string;
           body: string;
-          type: 'match' | 'message' | 'viewing' | 'system';
+          type: 'match' | 'message' | 'viewing' | 'system' | 'like';
           link: string | null;
           is_read: boolean;
           created_at: string;
@@ -556,7 +562,7 @@ export interface Database {
           user_id: string;
           title: string;
           body: string;
-          type: 'match' | 'message' | 'viewing' | 'system';
+          type: 'match' | 'message' | 'viewing' | 'system' | 'like';
           link?: string | null;
           is_read?: boolean;
           created_at?: string;
@@ -566,7 +572,7 @@ export interface Database {
           user_id?: string;
           title?: string;
           body?: string;
-          type?: 'match' | 'message' | 'viewing' | 'system';
+          type?: 'match' | 'message' | 'viewing' | 'system' | 'like';
           link?: string | null;
           is_read?: boolean;
           created_at?: string;
@@ -1061,6 +1067,14 @@ export interface Database {
         Args: Record<string, never>;
         Returns: number;
       };
+      touch_last_active: {
+        Args: Record<string, never>;
+        Returns: undefined;
+      };
+      get_likes_you: {
+        Args: { p_limit?: number };
+        Returns: { profile: Json; liked_at: string }[];
+      };
       start_face_verification: {
         Args: Record<string, never>;
         Returns: { session_id: string; actions: string[]; attempts_remaining: number; status: string; expires_at: string }[];
@@ -1195,8 +1209,11 @@ export type PublicProfileRow = Pick<
   | 'match_preferences' | 'has_room' | 'role_mode' | 'preferred_gender' | 'onboarding_completed'
   | 'is_verified' | 'identity_verified' | 'verified_institution' | 'face_verification_status'
   | 'face_verified_at' | 'created_at' | 'updated_at'
-> & { is_demo?: boolean | null };
+> & { is_demo?: boolean | null; last_active_at?: string | null };
 
 /** Comma-separated select list matching PublicProfileRow, for embeds/selects. */
 export const PUBLIC_PROFILE_COLUMNS =
   'id, name, age, gender, profession, company, city, locality, budget, move_in_date, about, image_url, photos, photo_urls, interests, three_words, match_preferences, has_room, role_mode, preferred_gender, onboarding_completed, is_demo, is_verified, identity_verified, verified_institution, face_verification_status, face_verified_at, created_at, updated_at';
+
+/** PUBLIC_PROFILE_COLUMNS plus online status (20261212000000_real_users_activity.sql). */
+export const PUBLIC_PROFILE_COLUMNS_WITH_ACTIVITY = `${PUBLIC_PROFILE_COLUMNS}, last_active_at`;

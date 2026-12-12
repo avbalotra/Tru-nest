@@ -1,6 +1,7 @@
 import React, { useEffect, Suspense, lazy } from 'react';
 import { BrowserRouter as Router, Routes, Route, Navigate, useLocation } from 'react-router-dom';
-import { AuthProvider } from './context/AuthContext';
+import { AuthProvider, useAuth } from './context/AuthContext';
+import { usePresenceHeartbeat } from './hooks/usePresenceHeartbeat';
 import { UnreadProvider } from './context/UnreadContext';
 import { FaceVerificationProvider } from './context/FaceVerificationContext';
 import GlassAppShell from './components/layout/GlassAppShell';
@@ -48,6 +49,13 @@ const ScrollToTop: React.FC = () => {
   return null;
 };
 
+/** Keeps "Active now" fresh for the signed-in person. */
+const PresenceHeartbeat: React.FC = () => {
+  const { user, isOnboarded } = useAuth();
+  usePresenceHeartbeat(isOnboarded ? user?.id : null);
+  return null;
+};
+
 const App: React.FC = () => (
   <ErrorBoundary>
     <AuthProvider>
@@ -55,6 +63,7 @@ const App: React.FC = () => (
       <Router future={{ v7_startTransition: true, v7_relativeSplatPath: true }}>
         <FaceVerificationProvider>
         <ScrollToTop />
+        <PresenceHeartbeat />
         <RouteProgressBar />
         <NotificationPillToast />
         <GlassAppShell>

@@ -521,6 +521,23 @@ export const matchingService = {
   },
 
   /**
+   * Real people who liked me and that I haven't liked or passed yet
+   * (get_likes_you, 20261212000000_real_users_activity.sql). Never includes passes.
+   */
+  async getLikesYou(currentUserId: string): Promise<{ profile: ProfileRow; likedAt: string }[]> {
+    if (!isSupabaseConfigured || !currentUserId) return [];
+    return getCachedOrFetch(`matches:likes-you:${currentUserId}`, async () => {
+      const { data, error } = await supabase.rpc('get_likes_you', { p_limit: 50 });
+      if (error) {
+        // PGRST202: the migration isn't applied yet; show nothing rather than an error.
+        if (error.code !== 'PGRST202') console.warn('Error loading likes:', error.message);
+        return [];
+      }
+      return (data || []).map(r => ({ profile: r.profile as unknown as ProfileRow, likedAt: r.liked_at }));
+    }, 15000);
+  },
+
+  /**
    * Unmatches two connected residents by updating status in `public.connections`.
    */
   async unmatchUser(connectionId: string): Promise<boolean> {

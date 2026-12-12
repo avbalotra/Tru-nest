@@ -31,6 +31,7 @@ import { profileService, calculateCompletionPercentage } from '../services/profi
 import { propertyService, type PropertyRow } from '../services/propertyService';
 import PhotoGalleryUploader from '../components/PhotoGalleryUploader';
 import { TrustVerificationCard } from '../components/profile/TrustVerificationCard';
+import { WhoCanSeeYouCard } from '../components/profile/WhoCanSeeYouCard';
 import { InstitutionalVerificationCard } from '../components/profile/InstitutionalVerificationCard';
 import { AdminReviewQueueModal } from '../components/profile/AdminReviewQueueModal';
 import { squadService, type SquadWithPartner } from '../services/squadService';
@@ -376,7 +377,7 @@ const MyProfilePage: React.FC = () => {
         {/* EDIT MODE: SIX-PHOTO UPLOADER DISPLAY                                */}
         {/* ==================================================================== */}
         {isEditing && (
-          <div className="mb-8 p-6 sm:p-8 rounded-3xl bg-white border border-[#E9EBE6] shadow-minimal-md">
+          <div id="edit-photos" className="mb-8 p-6 sm:p-8 rounded-3xl bg-white border border-[#E9EBE6] shadow-minimal-md scroll-mt-24">
             <div className="flex items-center justify-between mb-4">
               <div>
                 <h2 className="text-lg font-serif text-[#243B35] flex items-center gap-2">
@@ -728,6 +729,18 @@ const MyProfilePage: React.FC = () => {
                   : `Uploaded ${formData.photos.filter(Boolean).length} of 6 photographs. Complete all 6 slots to unlock 100% visibility.`}
               </p>
             </div>
+
+            {/* What real people need to see this profile */}
+            <WhoCanSeeYouCard
+              onEditPhotos={() => {
+                setIsEditing(true);
+                requestAnimationFrame(() => document.getElementById('edit-photos')?.scrollIntoView({ behavior: 'smooth', block: 'start' }));
+              }}
+              onEditDetails={() => {
+                setIsEditing(true);
+                window.scrollTo({ top: 0, behavior: 'smooth' });
+              }}
+            />
 
             {/* Face verification */}
             <TrustVerificationCard />

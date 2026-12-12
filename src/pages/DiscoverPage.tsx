@@ -1,8 +1,8 @@
 import React, { useCallback, useEffect, useMemo, useRef, useState } from 'react';
 import { useNavigate, useSearchParams } from 'react-router-dom';
-import { Grid3X3, Layers, RotateCcw, SlidersHorizontal, Users } from 'lucide-react';
+import { AlertCircle, Grid3X3, Layers, RefreshCw, RotateCcw, ScanFace, SlidersHorizontal, Users } from 'lucide-react';
 import { useAuth } from '../context/AuthContext';
-import { profileService, type LifestyleRow, type ProfileRow } from '../services/profileService';
+import { DiscoverFeedError, profileService, type LifestyleRow, type ProfileRow } from '../services/profileService';
 import { matchingService } from '../services/matchingService';
 import { monetizationService } from '../services/monetizationService';
 import { getDemoDecisions, resetDemoDecisions } from '../services/demoStore';
@@ -15,12 +15,19 @@ import type { DeckItem, SwipeDirection } from '../components/discovery/deckTypes
 import { FloatingPillSearch } from '../components/navigation/FloatingPillSearch';
 import { UrgencyPassBanner } from '../components/monetization/UrgencyPassBanner';
 import { isFaceVerifiedProfile } from '../services/faceVerificationService';
+import { useFaceVerification } from '../context/FaceVerificationContext';
+import { invalidateCache } from '../utils/queryCache';
+import { mergeFeed } from '../utils/feedMerge';
+import { onResume } from '../lib/realtime';
 import { playMatchChime, playTap } from '../utils/soundEngine';
 import type { UserPassRow } from '../types/database.types';
 
 const ALL_PUNE = 'All Pune Areas';
 const DEFAULT_MAX_BUDGET = 35000;
 const FEED_SIZE = 100; // the most get_discover_feed returns in one call
+const REFRESH_MIN_GAP_MS = 10000;
+
+type FeedItem = { profile: ProfileRow; lifestyle: LifestyleRow | null };
 
 interface Filters {
   locality: string;
@@ -82,7 +89,9 @@ export const DiscoverPage: React.FC = () => {
   const navigate = useNavigate();
   const [searchParams] = useSearchParams();
   const { user, profile: myProfile, lifestyle: myLifestyle } = useAuth();
+  const { isDemoPreview, isVerified: faceVerified, openVerification } = useFaceVerification();
   const userId = user?.id;
+  const city = myProfile?.city || 'Pune';
 
   const [viewMode, setViewMode] = useState<'deck' | 'grid'>('deck');
   const [filtersOpen, setFiltersOpen] = useState(false);
@@ -90,7 +99,10 @@ export const DiscoverPage: React.FC = () => {
   const patchFilters = (patch: Partial<Filters>) => setFilters(prev => ({ ...prev, ...patch }));
 
   const [loading, setLoading] = useState(true);
-  const [feed, setFeed] = useState<{ profile: ProfileRow; lifestyle: LifestyleRow | null }[]>([]);
+  const [feed, setFeed] = useState<FeedItem[]>([]);
+  /** Why real people are missing: not really face verified, or the request failed. */
+  const [feedError, setFeedError] = useState<'face_gate' | 'network' | null>(null);
+  const [retrying, setRetrying] = useState(false);
   const [decided, setDecided] = useState<Set<string>>(new Set());
   const [lastPass, setLastPass] = useState<{ item: DeckItem; saved: Promise<boolean> } | null>(null);
   const [match, setMatch] = useState<ProfileRow | null>(null);
@@ -117,26 +129,81 @@ export const DiscoverPage: React.FC = () => {
     };
   }, [userId]);
 
+  // Real people first, then demo people. Feed errors are shown, not swallowed.
+  const loadFeed = useCallback(
+    async (fresh: boolean): Promise<{ items: FeedItem[]; error: 'face_gate' | 'network' | null }> => {
+      if (fresh) invalidateCache('discover:real:');
+      let real: FeedItem[] = [];
+      let error: 'face_gate' | 'network' | null = null;
+      try {
+        real = await profileService.getRealDiscoverFeed(city, FEED_SIZE);
+      } catch (err) {
+        error = err instanceof DiscoverFeedError ? err.kind : 'network';
+        if (error === 'network') console.error('Error loading discover profiles:', err);
+      }
+      const items = [...real, ...profileService.getDemoFeed(city)].filter(r => r.profile.id !== userId);
+      return { items, error };
+    },
+    [city, userId]
+  );
+
   useEffect(() => {
     if (!userId) return;
     let mounted = true;
     setLoading(true);
-    profileService
-      .getDiscoverFeed('Pune', 0, FEED_SIZE)
-      .catch(err => {
-        console.error('Error loading discover profiles:', err);
-        return [];
-      })
-      .then(rows => {
-        if (!mounted) return;
-        setFeed(rows.filter(r => r.profile.id !== userId));
-        setDecided(new Set(Object.keys(getDemoDecisions(userId))));
-        setLoading(false);
-      });
+    void loadFeed(false).then(({ items, error }) => {
+      if (!mounted) return;
+      setFeed(items);
+      setFeedError(error);
+      setDecided(new Set(Object.keys(getDemoDecisions(userId))));
+      setLoading(false);
+    });
     return () => {
       mounted = false;
     };
-  }, [userId]);
+  }, [userId, loadFeed]);
+
+  // Background refresh (tab regains focus, retry): new people join without moving the current card.
+  const currentIdRef = useRef<string | null>(null);
+  const lastRefresh = useRef(0);
+  const refreshFeed = useCallback(
+    async (force = false) => {
+      if (!userId) return;
+      const now = Date.now();
+      if (!force && now - lastRefresh.current < REFRESH_MIN_GAP_MS) return;
+      lastRefresh.current = now;
+      const { items, error } = await loadFeed(true);
+      setFeedError(error);
+      // On a failure keep what's on screen (demo people are still listed in `items`).
+      if (error === 'network') return;
+      setFeed(prev => mergeFeed(prev, items, currentIdRef.current, isSampleId));
+    },
+    [loadFeed, userId]
+  );
+
+  useEffect(() => {
+    if (!userId) return;
+    const onFocus = () => void refreshFeed();
+    window.addEventListener('focus', onFocus);
+    const stopResume = onResume(onFocus);
+    return () => {
+      window.removeEventListener('focus', onFocus);
+      stopResume();
+    };
+  }, [refreshFeed, userId]);
+
+  // Real scan just passed: real people are available now.
+  const wasVerified = useRef(faceVerified);
+  useEffect(() => {
+    if (faceVerified && !wasVerified.current) void refreshFeed(true);
+    wasVerified.current = faceVerified;
+  }, [faceVerified, refreshFeed]);
+
+  const retryFeed = async () => {
+    setRetrying(true);
+    await refreshFeed(true);
+    setRetrying(false);
+  };
 
   const remaining = useMemo<DeckItem[]>(
     () =>
@@ -152,6 +219,10 @@ export const DiscoverPage: React.FC = () => {
     () => remaining.filter(({ profile, lifestyle }) => passesFilters(profile, lifestyle, filters)),
     [remaining, filters]
   );
+  useEffect(() => {
+    currentIdRef.current = visible[0]?.profile.id ?? null;
+  }, [visible]);
+  const showRealScanBanner = isDemoPreview || feedError === 'face_gate';
 
   // Demo mode: the deck never runs out. Once every person has been swiped, the
   // demo people come round again (blocked ones stay hidden). Likes and matches
@@ -299,6 +370,45 @@ export const DiscoverPage: React.FC = () => {
             </div>
           </div>
         </div>
+
+        {showRealScanBanner && (
+          <div
+            role="status"
+            className="mb-4 flex flex-col gap-3 rounded-[20px] border border-[#345348]/20 bg-[#DCE7DC]/60 p-4 sm:flex-row sm:items-center"
+          >
+            <ScanFace className="h-6 w-6 shrink-0 text-[#345348]" aria-hidden="true" />
+            <div className="min-w-0 flex-1">
+              <p className="text-sm font-bold text-[#1C221F]">Do the real face scan to see real people and be seen by them</p>
+              <p className="mt-0.5 text-xs text-[#4A5550]">
+                {ENABLE_SAMPLE_DATA ? 'Right now you’re only seeing demo people. ' : ''}It takes about 30 seconds.
+              </p>
+            </div>
+            <button
+              type="button"
+              onClick={() => openVerification('gate')}
+              className={`${pill} shrink-0 justify-center bg-[#345348] text-white hover:bg-[#253D35]`}
+            >
+              <ScanFace className="h-4 w-4" /> Do the real scan
+            </button>
+          </div>
+        )}
+
+        {feedError === 'network' && (
+          <div role="alert" className="mb-4 flex flex-col gap-3 rounded-[20px] border border-amber-200 bg-amber-50 p-4 sm:flex-row sm:items-center">
+            <AlertCircle className="h-5 w-5 shrink-0 text-amber-600" aria-hidden="true" />
+            <p className="min-w-0 flex-1 text-sm font-semibold text-amber-900">
+              We couldn’t load real people. Check your connection and try again.
+            </p>
+            <button
+              type="button"
+              onClick={retryFeed}
+              disabled={retrying}
+              className={`${pill} shrink-0 justify-center border border-amber-300 bg-white text-amber-900 disabled:opacity-60`}
+            >
+              <RefreshCw className={`h-4 w-4 ${retrying ? 'animate-spin' : ''}`} /> Retry
+            </button>
+          </div>
+        )}
 
         <div className={viewMode === 'deck' ? 'lg:grid lg:grid-cols-[320px_minmax(0,1fr)_320px] lg:items-start lg:gap-8' : ''}>
           <div id="discover-filters" className={`${filtersOpen ? 'block' : 'hidden'} mb-4 min-w-0 lg:block`}>
