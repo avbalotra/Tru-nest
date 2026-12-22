@@ -3,9 +3,9 @@
  * scripted replies: no Supabase, no AI. A demo chat's ID is the demo person's profile ID.
  */
 import type { Database } from '../types/database.types';
-import { DEMO_PROMPTS, SAMPLE_LIFESTYLES, SAMPLE_PROFILES, type LifestyleRow, type ProfileRow } from '../data/sampleData';
+import { getDemoPrompts, getDemoRecord, type LifestyleRow, type ProfileRow } from '../data/sampleData';
 import { requestUnreadRefresh } from '../utils/unreadEvents';
-import { getDemoDecisions, isDemoMatch, readJson, writeJson } from './demoStore';
+import { demoLikesBack, getDemoDecisions, readJson, writeJson } from './demoStore';
 import type { ChatListener, ConversationSummary } from './messagingService';
 
 type MessageRow = Database['public']['Tables']['messages']['Row'];
@@ -119,7 +119,7 @@ export function scriptedReply(p: ProfileRow, l: LifestyleRow, text: string, earl
   const hello = earlierReplies === 0 && GREETING.test(text) ? 'Hi! Good to hear from you. ' : '';
   if (answers.length) return hello + answers.join(' ');
 
-  const prompt = DEMO_PROMPTS[p.id]?.[earlierReplies % 3];
+  const prompt = getDemoPrompts(p.id)[earlierReplies % 3];
   const followUps = [
     "What's your usual weekday like?",
     'What matters most to you in a flatmate?',
@@ -139,11 +139,10 @@ function scheduleReply(userId: string, demoId: string): void {
   const reply = setTimeout(() => {
     timers.delete(key);
     emit(key, l => l.onTyping?.(false));
-    const person = SAMPLE_PROFILES.find(p => p.id === demoId);
-    const lifestyle = SAMPLE_LIFESTYLES.find(l => l.profile_id === demoId);
+    const record = getDemoRecord(demoId);
     const threads = loadThreads(userId);
     const thread = threads[demoId];
-    if (!person || !lifestyle || !thread || getDemoDecisions(userId)[demoId] === 'blocked') return;
+    if (!record || !thread || getDemoDecisions(userId)[demoId] === 'blocked') return;
 
     const lastReply = thread.messages.map(m => m.sender_id).lastIndexOf(demoId);
     const unanswered = thread.messages.slice(lastReply + 1);
@@ -152,8 +151,8 @@ function scheduleReply(userId: string, demoId: string): void {
       conversation_id: demoId,
       sender_id: demoId,
       content: scriptedReply(
-        person,
-        lifestyle,
+        record.profile,
+        record.lifestyle,
         unanswered.map(m => m.content).join('\n'),
         thread.messages.filter(m => m.sender_id === demoId).length
       ),
@@ -188,41 +187,46 @@ export const demoChatService = {
   getConversations(userId: string): ConversationSummary[] {
     const threads = loadThreads(userId);
     const decisions = getDemoDecisions(userId);
-    return SAMPLE_PROFILES.filter(
-      p => decisions[p.id] !== 'blocked' && (threads[p.id] || isDemoMatch(userId, p.id))
-    ).map(p => {
-      const thread = threads[p.id];
-      const last = thread?.messages[thread.messages.length - 1];
-      return {
-        id: p.id,
-        partnerProfile: {
+    const matched = (id: string) => decisions[id] === 'liked' && demoLikesBack(id);
+    // Only people with a saved chat or a match: never walk the endless list of demo people.
+    const ids = new Set([...Object.keys(threads), ...Object.keys(decisions).filter(matched)]);
+    return [...ids]
+      .filter(id => decisions[id] !== 'blocked')
+      .map(id => getDemoRecord(id)?.profile)
+      .filter((p): p is ProfileRow => Boolean(p))
+      .map(p => {
+        const thread = threads[p.id];
+        const last = thread?.messages[thread.messages.length - 1];
+        return {
           id: p.id,
-          name: p.name,
-          imageUrl: p.image_url,
-          photos: p.photos,
-          city: p.city,
-          locality: p.locality,
-          profession: p.profession,
-        },
-        lastMessageText: last?.content ?? null,
-        lastMessageAt: last?.created_at ?? null,
-        unreadCount: thread ? unreadIn(thread, userId) : 0,
-        isMatch: isDemoMatch(userId, p.id),
-      };
-    });
+          partnerProfile: {
+            id: p.id,
+            name: p.name,
+            imageUrl: p.image_url,
+            photos: p.photos,
+            city: p.city,
+            locality: p.locality,
+            profession: p.profession,
+          },
+          lastMessageText: last?.content ?? null,
+          lastMessageAt: last?.created_at ?? null,
+          unreadCount: thread ? unreadIn(thread, userId) : 0,
+          isMatch: matched(p.id),
+        };
+      });
   },
 
   getUnreadTotal(userId: string): number {
     const decisions = getDemoDecisions(userId);
-    return SAMPLE_PROFILES.reduce((sum, p) => {
-      const thread = decisions[p.id] === 'blocked' ? undefined : loadThreads(userId)[p.id];
-      return sum + (thread ? unreadIn(thread, userId) : 0);
-    }, 0);
+    return Object.entries(loadThreads(userId)).reduce(
+      (sum, [id, thread]) => sum + (decisions[id] === 'blocked' || !getDemoRecord(id) ? 0 : unreadIn(thread, userId)),
+      0
+    );
   },
 
   /** Returns the conversation ID, or null if this person can't be messaged. */
   start(userId: string, demoId: string): string | null {
-    if (!SAMPLE_PROFILES.some(p => p.id === demoId) || getDemoDecisions(userId)[demoId] === 'blocked') return null;
+    if (!getDemoRecord(demoId) || getDemoDecisions(userId)[demoId] === 'blocked') return null;
     const threads = loadThreads(userId);
     if (!threads[demoId]) {
       threads[demoId] = { messages: [], lastReadAt: new Date().toISOString() };

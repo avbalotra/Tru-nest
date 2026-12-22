@@ -6,7 +6,7 @@ import DemoTag from '../common/DemoTag';
 import ActiveStatus from '../common/ActiveStatus';
 import TrustBadgeStrip from '../TrustBadgeStrip';
 import { isFaceVerifiedProfile } from '../../services/faceVerificationService';
-import { DEMO_PROMPTS } from '../../data/sampleData';
+import { getDemoPrompts } from '../../data/sampleData';
 import { mainPhoto, type DeckItem, type SwipeDirection } from './deckTypes';
 
 // React 18 only writes `inert` to the DOM as a string; the installed types expect React 19's boolean.
@@ -84,12 +84,12 @@ export const SwipeCard: React.FC<SwipeCardProps> = ({
   };
 
   const hasRoom = p.has_room ?? p.role_mode === 'host';
-  const prompts = DEMO_PROMPTS[p.id] || [];
+  const prompts = getDemoPrompts(p.id);
   const extraPhotos = [...new Set([...(p.photo_urls || []), ...(p.photos || [])].filter(Boolean))].filter(u => u !== mainPhoto(p)).slice(0, 5);
   const chips = l
     ? [
         l.sleep_schedule,
-        `${l.cleanliness} about cleaning`,
+        l.cleanliness ? `${l.cleanliness} about cleaning` : '',
         l.food_preference === 'Any' ? 'Eats anything' : l.food_preference,
         l.smoking ? 'Smokes' : "Doesn't smoke",
         l.pets ? 'Pets welcome' : 'No pets',
@@ -98,8 +98,8 @@ export const SwipeCard: React.FC<SwipeCardProps> = ({
     : [];
   const facts = [
     { icon: Briefcase, text: [p.profession, p.company].filter(Boolean).join(' · ') || 'Work not added' },
-    { icon: MapPin, text: `${p.locality}, ${p.city}` },
-    { icon: Wallet, text: `₹${Number(p.budget).toLocaleString('en-IN')}/month` },
+    { icon: MapPin, text: [p.locality, p.city].filter(Boolean).join(', ') || 'Area not added' },
+    { icon: Wallet, text: Number(p.budget) > 0 ? `₹${Number(p.budget).toLocaleString('en-IN')}/month` : 'Budget not added' },
     { icon: CalendarDays, text: formatMoveIn(p.move_in_date) },
   ];
 

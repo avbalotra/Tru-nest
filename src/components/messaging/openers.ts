@@ -1,4 +1,4 @@
-import { DEMO_PROMPTS } from '../../data/sampleData';
+import { getDemoPrompts } from '../../data/sampleData';
 import type { LifestyleRow, ProfileRow } from '../../services/profileService';
 
 const PROMPT_OPENERS: Record<string, string> = {
@@ -14,7 +14,7 @@ const PROMPT_OPENERS: Record<string, string> = {
 
 /** Three first messages based on the person's prompts, or on their profile when they have none. */
 export function getOpeners(profile: ProfileRow, lifestyle: LifestyleRow | null): string[] {
-  const fromPrompts = (DEMO_PROMPTS[profile.id] || []).map(p => PROMPT_OPENERS[p.question]).filter(Boolean);
+  const fromPrompts = getDemoPrompts(profile.id).map(p => PROMPT_OPENERS[p.question]).filter(Boolean);
   const interest = profile.interests?.[0];
   const fromProfile = [
     interest ? `I saw you're into ${interest.toLowerCase()}. How did you get into it?` : '',

@@ -1,12 +1,12 @@
 import React, { useCallback, useEffect, useMemo, useRef, useState } from 'react';
 import { useNavigate, useSearchParams } from 'react-router-dom';
-import { AlertCircle, Grid3X3, Layers, RefreshCw, RotateCcw, ScanFace, SlidersHorizontal, Users } from 'lucide-react';
+import { AlertCircle, Grid3X3, Layers, RefreshCw, ScanFace, SlidersHorizontal, Users } from 'lucide-react';
 import { useAuth } from '../context/AuthContext';
 import { DiscoverFeedError, profileService, type LifestyleRow, type ProfileRow } from '../services/profileService';
 import { matchingService } from '../services/matchingService';
 import { monetizationService } from '../services/monetizationService';
-import { getDemoDecisions, resetDemoDecisions } from '../services/demoStore';
-import { ENABLE_SAMPLE_DATA, isDemoProfile, isSampleId } from '../data/sampleData';
+import { getDemoDecisions } from '../services/demoStore';
+import { ENABLE_SAMPLE_DATA, demoId, getDemoPerson, isDemoProfile, isSampleId } from '../data/sampleData';
 import { MICRO_CORRIDORS } from '../data/corridors';
 import FlatmateCard from '../components/FlatmateCard';
 import SwipeDeck from '../components/discovery/SwipeDeck';
@@ -23,9 +23,18 @@ import { playMatchChime, playTap } from '../utils/soundEngine';
 import type { UserPassRow } from '../types/database.types';
 
 const ALL_PUNE = 'All Pune Areas';
-const DEFAULT_MAX_BUDGET = 35000;
-const FEED_SIZE = 100; // the most get_discover_feed returns in one call
+/** FloatingPillSearch shows 65000 and up as "Any Budget": no limit until the person picks one. */
+const BUDGET_ANY = 65000;
 const REFRESH_MIN_GAP_MS = 10000;
+const REFRESH_EVERY_MS = 60000;
+/** Add demo people when fewer than this many cards are left. */
+const TOP_UP_BELOW = 10;
+const DEMO_BATCH = 20;
+/** The most demo people one top-up looks at, for filters that match nobody. */
+const DEMO_SCAN_LIMIT = 2000;
+/** Swiped demo people kept for undo; older ones are dropped so a long session doesn't keep growing. */
+const KEEP_SWIPED_DEMOS = 20;
+const GRID_STEP = 24;
 
 type FeedItem = { profile: ProfileRow; lifestyle: LifestyleRow | null };
 
@@ -54,7 +63,7 @@ function isListable(p: ProfileRow): boolean {
 function passesFilters(p: ProfileRow, l: LifestyleRow | null, f: Filters): boolean {
   if (!inCorridor(p.locality, f.corridor)) return false;
   if (f.locality !== ALL_PUNE && !normalise(p.locality).includes(normalise(f.locality))) return false;
-  if (p.budget > f.maxBudget) return false;
+  if (f.maxBudget < BUDGET_ANY && p.budget > f.maxBudget) return false;
   switch (f.lifestyle) {
     case 'verified':
       return isFaceVerifiedProfile(p);
@@ -80,7 +89,7 @@ function filtersFromUrl(params: URLSearchParams): Filters {
   return {
     corridor: corridor?.id || 'all',
     locality: !corridor && names[0] ? names[0] : ALL_PUNE,
-    maxBudget: DEFAULT_MAX_BUDGET,
+    maxBudget: BUDGET_ANY,
     lifestyle: 'all',
   };
 }
@@ -96,7 +105,18 @@ export const DiscoverPage: React.FC = () => {
   const [viewMode, setViewMode] = useState<'deck' | 'grid'>('deck');
   const [filtersOpen, setFiltersOpen] = useState(false);
   const [filters, setFilters] = useState<Filters>(() => filtersFromUrl(searchParams));
-  const patchFilters = (patch: Partial<Filters>) => setFilters(prev => ({ ...prev, ...patch }));
+  const filtersKey = JSON.stringify(filters);
+  /** The filters for which a full scan of demo people found nobody. */
+  const [noDemosFor, setNoDemosFor] = useState<string | null>(null);
+  const [gridLimit, setGridLimit] = useState(GRID_STEP);
+  const nextDemo = useRef(0);
+  // A new filter gets a fresh scan, and the grid starts from the top again.
+  const changeFilters = (next: (prev: Filters) => Filters) => {
+    setFilters(next);
+    setNoDemosFor(null);
+    setGridLimit(GRID_STEP);
+  };
+  const patchFilters = (patch: Partial<Filters>) => changeFilters(prev => ({ ...prev, ...patch }));
 
   const [loading, setLoading] = useState(true);
   const [feed, setFeed] = useState<FeedItem[]>([]);
@@ -129,19 +149,19 @@ export const DiscoverPage: React.FC = () => {
     };
   }, [userId]);
 
-  // Real people first, then demo people. Feed errors are shown, not swallowed.
+  // Real people only; demo people are generated below. Feed errors are shown, not swallowed.
   const loadFeed = useCallback(
     async (fresh: boolean): Promise<{ items: FeedItem[]; error: 'face_gate' | 'network' | null }> => {
       if (fresh) invalidateCache('discover:real:');
       let real: FeedItem[] = [];
       let error: 'face_gate' | 'network' | null = null;
       try {
-        real = await profileService.getRealDiscoverFeed(city, FEED_SIZE);
+        real = await profileService.getRealDiscoverFeed(city);
       } catch (err) {
         error = err instanceof DiscoverFeedError ? err.kind : 'network';
         if (error === 'network') console.error('Error loading discover profiles:', err);
       }
-      const items = [...real, ...profileService.getDemoFeed(city)].filter(r => r.profile.id !== userId);
+      const items = real.filter(r => r.profile.id !== userId);
       return { items, error };
     },
     [city, userId]
@@ -153,6 +173,8 @@ export const DiscoverPage: React.FC = () => {
     setLoading(true);
     void loadFeed(false).then(({ items, error }) => {
       if (!mounted) return;
+      nextDemo.current = 0;
+      setNoDemosFor(null);
       setFeed(items);
       setFeedError(error);
       setDecided(new Set(Object.keys(getDemoDecisions(userId))));
@@ -174,9 +196,11 @@ export const DiscoverPage: React.FC = () => {
       lastRefresh.current = now;
       const { items, error } = await loadFeed(true);
       setFeedError(error);
-      // On a failure keep what's on screen (demo people are still listed in `items`).
+      // On a failure keep what's on screen.
       if (error === 'network') return;
-      setFeed(prev => mergeFeed(prev, items, currentIdRef.current, isSampleId));
+      setFeed(prev =>
+        mergeFeed(prev, [...items, ...prev.filter(r => isSampleId(r.profile.id))], currentIdRef.current, isSampleId)
+      );
     },
     [loadFeed, userId]
   );
@@ -186,7 +210,11 @@ export const DiscoverPage: React.FC = () => {
     const onFocus = () => void refreshFeed();
     window.addEventListener('focus', onFocus);
     const stopResume = onResume(onFocus);
+    const timer = setInterval(() => {
+      if (document.visibilityState === 'visible') onFocus();
+    }, REFRESH_EVERY_MS);
     return () => {
+      clearInterval(timer);
       window.removeEventListener('focus', onFocus);
       stopResume();
     };
@@ -224,20 +252,54 @@ export const DiscoverPage: React.FC = () => {
   }, [visible]);
   const showRealScanBanner = isDemoPreview || feedError === 'face_gate';
 
-  // Demo mode: the deck never runs out. Once every person has been swiped, the
-  // demo people come round again (blocked ones stay hidden). Likes and matches
-  // are kept; only the cards reappear.
+  // Demo mode: the deck never ends. When few cards are left, add more demo people who
+  // fit the filters. Anyone already liked, passed or blocked is skipped.
+  const wanted = viewMode === 'deck' ? TOP_UP_BELOW : gridLimit + TOP_UP_BELOW;
   useEffect(() => {
-    if (!ENABLE_SAMPLE_DATA || !userId || loading || remaining.length > 0) return;
+    if (!ENABLE_SAMPLE_DATA || !userId || loading) return;
+    if (visible.length >= wanted || noDemosFor === filtersKey) return;
+
     const decisions = getDemoDecisions(userId);
-    const again = feed
+    const batch: FeedItem[] = [];
+    let i = nextDemo.current;
+    for (const stop = i + DEMO_SCAN_LIMIT; i < stop && batch.length < DEMO_BATCH; i++) {
+      if (decisions[demoId(i)]) continue;
+      const person = getDemoPerson(i);
+      if (person && passesFilters(person.profile, person.lifestyle, filters)) {
+        batch.push({ profile: person.profile, lifestyle: person.lifestyle });
+      }
+    }
+    nextDemo.current = i;
+    if (batch.length === 0) {
+      setNoDemosFor(filtersKey);
+      return;
+    }
+
+    const swiped = feed
       .map(r => r.profile.id)
-      .filter(id => isSampleId(id) && decisions[id] !== 'blocked' && !(id in pendingSaves.current));
-    if (again.length === 0) return;
-    const recycle = new Set(again);
-    setDecided(prev => new Set([...prev].filter(id => !recycle.has(id))));
-    setLastPass(null);
-  }, [feed, remaining.length, loading, userId]);
+      .filter(id => isSampleId(id) && decided.has(id) && !(id in pendingSaves.current) && id !== lastPass?.item.profile.id);
+    const drop = new Set(swiped.slice(0, Math.max(0, swiped.length - KEEP_SWIPED_DEMOS)));
+    setFeed(prev => {
+      const known = new Set(prev.map(r => r.profile.id));
+      return [...prev.filter(r => !drop.has(r.profile.id)), ...batch.filter(r => !known.has(r.profile.id))];
+    });
+  }, [decided, feed, filters, filtersKey, lastPass, loading, noDemosFor, userId, visible.length, wanted]);
+
+  // Grid view: show (and generate) more people as the user scrolls.
+  const gridEnd = useRef<HTMLDivElement>(null);
+  const moreInGrid = visible.length > gridLimit || (ENABLE_SAMPLE_DATA && noDemosFor !== filtersKey);
+  useEffect(() => {
+    const el = gridEnd.current;
+    if (viewMode !== 'grid' || !el || !moreInGrid) return;
+    const observer = new IntersectionObserver(
+      entries => {
+        if (entries.some(e => e.isIntersecting)) setGridLimit(n => n + GRID_STEP);
+      },
+      { rootMargin: '600px 0px' }
+    );
+    observer.observe(el);
+    return () => observer.disconnect();
+  }, [gridLimit, moreInGrid, viewMode, visible.length]);
 
   const hide = useCallback((id: string) => setDecided(prev => new Set(prev).add(id)), []);
   const restore = useCallback((id: string) => {
@@ -305,24 +367,27 @@ export const DiscoverPage: React.FC = () => {
 
   const openChat = useCallback((id: string) => navigate(`/messages/${id}`), [navigate]);
 
-  const startOver = () => {
-    if (!userId) return;
-    resetDemoDecisions(userId);
-    const kept = new Set(Object.keys(getDemoDecisions(userId)));
-    setDecided(prev => new Set([...prev].filter(id => !isSampleId(id) || kept.has(id))));
-    setLastPass(null);
-  };
-
   const resetFilters = () =>
-    setFilters({ locality: ALL_PUNE, corridor: 'all', maxBudget: DEFAULT_MAX_BUDGET, lifestyle: 'all' });
+    changeFilters(() => ({ locality: ALL_PUNE, corridor: 'all', maxBudget: BUDGET_ANY, lifestyle: 'all' }));
 
   const filterCount =
     Number(filters.locality !== ALL_PUNE) +
     Number(filters.corridor !== 'all') +
-    Number(filters.maxBudget !== DEFAULT_MAX_BUDGET) +
+    Number(filters.maxBudget < BUDGET_ANY) +
     Number(filters.lifestyle !== 'all');
 
+  // In demo mode the deck is only empty for a moment, unless the filters match nobody at all.
+  const noMatches =
+    visible.length === 0 && filterCount > 0 && (ENABLE_SAMPLE_DATA ? noDemosFor === filtersKey : remaining.length > 0);
+  const generating = ENABLE_SAMPLE_DATA && visible.length === 0 && !noMatches;
+
   const pill = 'flex min-h-[40px] items-center gap-1.5 rounded-full px-3.5 text-[13px] font-semibold transition-colors';
+
+  const undoButton = lastPass && (
+    <button type="button" onClick={undoLastPass} className={`${pill} border border-[#DDE1DA] bg-white`}>
+      Undo last pass
+    </button>
+  );
 
   return (
     <div className="relative min-h-[calc(100dvh-68px)] overflow-x-hidden bg-[#F8F7F3] px-4 py-3 text-[#252B28] sm:px-6 md:py-5">
@@ -419,7 +484,6 @@ export const DiscoverPage: React.FC = () => {
               onBudgetChange={maxBudget => patchFilters({ maxBudget })}
               lifestyleCategory={filters.lifestyle}
               onLifestyleCategoryChange={lifestyle => patchFilters({ lifestyle })}
-              totalResults={visible.length}
               mode="flatmates"
             />
             <div className={`mt-3 flex gap-1.5 overflow-x-auto pb-1 ${viewMode === 'deck' ? 'lg:flex-wrap' : 'lg:justify-center'}`}>
@@ -434,49 +498,33 @@ export const DiscoverPage: React.FC = () => {
                   }`}
                 >
                   {c.label}
-                  <span className="tabular-nums opacity-70">
-                    {remaining.filter(r => inCorridor(r.profile.locality, c.id)).length}
-                  </span>
                 </button>
               ))}
             </div>
           </div>
 
           <div className="min-w-0">
-            {loading ? (
+            {loading || generating ? (
               <div className="shimmer-mask mx-auto h-[calc(100dvh-290px)] max-h-[700px] min-h-[400px] w-full max-w-[440px] rounded-[28px] border border-[#E9EBE6]" />
-            ) : visible.length === 0 ? (
-              <div className="mx-auto max-w-md rounded-[28px] border border-[#E9EBE6] bg-white px-6 py-12 text-center">
-                <Users className="mx-auto h-10 w-10 text-[#345348]" />
-                <h2 className="mt-4 font-serif text-2xl text-[#243B35]">
-                  {remaining.length > 0 ? 'No one fits these filters' : "You've seen everyone for now"}
-                </h2>
-                <p className="mx-auto mt-2 max-w-sm text-sm leading-relaxed text-[#5A6560]">
-                  {remaining.length > 0
-                    ? `${remaining.length} more ${remaining.length === 1 ? 'person is' : 'people are'} looking in Pune. Widen your filters to see them.`
-                    : 'New people join as they finish verification. Check back soon.'}
-                </p>
-                <div className="mt-6 flex flex-wrap justify-center gap-2">
-                  {remaining.length > 0 && (
-                    <button type="button" onClick={resetFilters} className={`${pill} bg-[#345348] text-white`}>
-                      Clear filters
-                    </button>
-                  )}
-                  {ENABLE_SAMPLE_DATA && remaining.length === 0 && (
-                    <button type="button" onClick={startOver} className={`${pill} bg-[#345348] text-white`}>
-                      <RotateCcw className="h-4 w-4" /> Start over
-                    </button>
-                  )}
-                  {lastPass && (
-                    <button type="button" onClick={undoLastPass} className={`${pill} border border-[#DDE1DA] bg-white`}>
-                      Undo last pass
-                    </button>
-                  )}
+            ) : noMatches ? (
+              <div className="mx-auto max-w-md rounded-[28px] border border-[#E9EBE6] bg-white px-6 py-10 text-center">
+                <Users className="mx-auto h-9 w-9 text-[#345348]" />
+                <h2 className="mt-3 font-serif text-2xl text-[#243B35]">No one fits these filters</h2>
+                <div className="mt-5 flex flex-wrap justify-center gap-2">
+                  <button type="button" onClick={resetFilters} className={`${pill} bg-[#345348] text-white`}>
+                    Clear filters
+                  </button>
+                  {undoButton}
                 </div>
+              </div>
+            ) : visible.length === 0 ? (
+              <div className="mx-auto flex max-w-md flex-wrap items-center justify-center gap-3 py-6 text-sm text-[#5A6560]">
+                <p role="status">Looking for new flatmates</p>
+                {undoButton}
               </div>
             ) : viewMode === 'deck' ? (
               <SwipeDeck
-                items={visible}
+                items={visible.slice(0, 5)}
                 me={myProfile}
                 myLifestyle={myLifestyle}
                 onDecide={saveDecision}
@@ -487,18 +535,21 @@ export const DiscoverPage: React.FC = () => {
                 disabled={Boolean(match)}
               />
             ) : (
-              <div className="grid grid-cols-1 gap-6 sm:grid-cols-2 lg:grid-cols-3 xl:grid-cols-4">
-                {visible.map((item, i) => (
-                  <FlatmateCard
-                    key={item.profile.id}
-                    profile={{ ...item.profile, lifestyle: item.lifestyle || undefined }}
-                    index={i}
-                    onLike={() => decideFromGrid(item, 'right')}
-                    onPass={() => decideFromGrid(item, 'left')}
-                    onReplyPrompt={() => openChat(item.profile.id)}
-                  />
-                ))}
-              </div>
+              <>
+                <div className="grid grid-cols-1 gap-6 sm:grid-cols-2 lg:grid-cols-3 xl:grid-cols-4">
+                  {visible.slice(0, gridLimit).map((item, i) => (
+                    <FlatmateCard
+                      key={item.profile.id}
+                      profile={{ ...item.profile, lifestyle: item.lifestyle || undefined }}
+                      index={i}
+                      onLike={() => decideFromGrid(item, 'right')}
+                      onPass={() => decideFromGrid(item, 'left')}
+                      onReplyPrompt={() => openChat(item.profile.id)}
+                    />
+                  ))}
+                </div>
+                {moreInGrid && <div ref={gridEnd} className="h-10" aria-hidden />}
+              </>
             )}
 
           </div>
