@@ -20,6 +20,7 @@ import {
 import TrustBadgeStrip from './TrustBadgeStrip';
 import { isFaceVerifiedProfile } from '../services/faceVerificationService';
 import DemoTag from './common/DemoTag';
+import ProfilePhoto from './common/ProfilePhoto';
 import { useAuth } from '../context/AuthContext';
 import { calculateCompatibility } from '../utils/compatibility';
 import { matchingService } from '../services/matchingService';
@@ -95,18 +96,14 @@ export const FlatmateCard: React.FC<FlatmateCardProps> = ({
     }
   );
 
-  // Resolve 6 photos from photo_urls, photos, or fallback
-  const rawPhotos: string[] =
+  // Photos from photo_urls, photos or image_url. None at all shows the initials fallback, never a stock face.
+  const rawPhotos: (string | null | undefined)[] =
     (profile as any).photo_urls && (profile as any).photo_urls.filter(Boolean).length > 0
-      ? (profile as any).photo_urls.filter(Boolean)
+      ? (profile as any).photo_urls
       : profile.photos && profile.photos.filter(Boolean).length > 0
-      ? profile.photos.filter(Boolean)
-      : [
-          (profile as ResidentCardData).imageUrl ||
-            (profile as ProfileRow).image_url ||
-            'https://images.unsplash.com/photo-1534528741775-53994a69daeb?auto=format&fit=crop&w=800&q=80',
-        ];
-  const photos = rawPhotos.filter(Boolean);
+      ? profile.photos
+      : [(profile as ResidentCardData).imageUrl || (profile as ProfileRow).image_url];
+  const photos = rawPhotos.filter((u): u is string => Boolean(u));
 
   const totalPhotos = photos.length;
   const activePhoto = photos[currentPhotoIdx] || photos[0];
@@ -118,24 +115,23 @@ export const FlatmateCard: React.FC<FlatmateCardProps> = ({
     (profile as ProfileRow).interests ||
     [];
 
+  // Empty when the person hasn't filled in their lifestyle: show nothing rather than guess.
   const sleepSchedule =
     ((profile as ResidentCardData).lifestyle as Partial<LifestyleRow>)?.sleep_schedule ||
     ((profile as ResidentCardData).lifestyle as { sleepSchedule?: string })?.sleepSchedule ||
-    'Regular';
+    '';
 
   const cleanliness =
     ((profile as ResidentCardData).lifestyle as Partial<LifestyleRow>)?.cleanliness ||
     ((profile as ResidentCardData).lifestyle as { cleanliness?: string })?.cleanliness ||
-    'Moderate';
+    '';
 
   const foodPreference =
-    ((profile as ResidentCardData).lifestyle as Partial<LifestyleRow>)?.food_preference ||
-    'Any';
+    ((profile as ResidentCardData).lifestyle as Partial<LifestyleRow>)?.food_preference || '';
 
-  const aboutBio =
-    (profile as ProfileRow).about ||
-    (profile as ResidentCardData).about ||
-    'Working professional looking for a clean, respectful living arrangement in Pune.';
+  const aboutBio = ((profile as ProfileRow).about || (profile as ResidentCardData).about || '').trim();
+  const place = [profile.locality, profile.city].filter(Boolean).join(', ');
+  const budget = Number(profile.budget) || 0;
 
   const handleNextPhoto = (e: React.MouseEvent) => {
     e.preventDefault();
@@ -253,13 +249,11 @@ export const FlatmateCard: React.FC<FlatmateCardProps> = ({
 
             {/* Front Primary Card */}
             <div className="relative z-10 w-full h-full rounded-2xl overflow-hidden bg-[#F4F5F1] shadow-minimal-sm border border-[#E9EBE6]">
-              <img
+              <ProfilePhoto
                 src={activePhoto}
-                alt={profile.name}
-                loading={index < 4 ? 'eager' : 'lazy'}
-                decoding="async"
-                {...{ fetchpriority: index === 0 ? 'high' : 'auto' }}
-                className="w-full h-full object-cover transition-transform duration-500 ease-[cubic-bezier(0.22,1,0.36,1)] group-hover:scale-[1.03]"
+                name={profile.name}
+                eager={index < 4}
+                className="w-full h-full text-6xl transition-transform duration-500 ease-[cubic-bezier(0.22,1,0.36,1)] group-hover:scale-[1.03]"
               />
 
               {/* Tap Zones: Left 35% for Prev, Right 65% for Next (Instagram/Hinge Style) */}
@@ -373,7 +367,7 @@ export const FlatmateCard: React.FC<FlatmateCardProps> = ({
                   </div>
                   <p className="text-xs text-white/90 font-medium drop-shadow-sm mt-0.5 flex items-center gap-1">
                     <MapPin className="w-3 h-3 text-[#DCE7DC]" />
-                    <span>{profile.locality}, {profile.city}</span>
+                    <span>{place}</span>
                   </p>
                   <div className="flex flex-wrap items-center gap-1.5 mt-1.5">
                     {((profile as any).has_urgency_pass || (profile as any).is_priority) && (
@@ -391,12 +385,14 @@ export const FlatmateCard: React.FC<FlatmateCardProps> = ({
                   </div>
                 </div>
 
-                <div className="text-right">
-                  <span className="text-base font-black text-white tabular-nums font-sans">
-                    ₹{profile.budget.toLocaleString('en-IN')}
-                  </span>
-                  <span className="text-[10px] text-white/80 uppercase font-medium block">/mo</span>
-                </div>
+                {budget > 0 && (
+                  <div className="text-right">
+                    <span className="text-base font-black text-white tabular-nums font-sans">
+                      ₹{budget.toLocaleString('en-IN')}
+                    </span>
+                    <span className="text-[10px] text-white/80 uppercase font-medium block">/mo</span>
+                  </div>
+                )}
               </div>
             </div>
           </div>
@@ -425,15 +421,21 @@ export const FlatmateCard: React.FC<FlatmateCardProps> = ({
                   <span className="px-2 py-0.5 rounded-full text-[10px] font-bold bg-[#DCE7DC] text-[#345348]">
                     Budget: {compat.budget}% fit
                   </span>
-                  <span className="px-2 py-0.5 rounded-full text-[10px] font-bold bg-[#DCE7DC] text-[#345348]">
-                    Routine: {sleepSchedule}
-                  </span>
-                  <span className="px-2 py-0.5 rounded-full text-[10px] font-bold bg-[#DCE7DC] text-[#345348]">
-                    Cleanliness: {cleanliness}
-                  </span>
-                  <span className="px-2 py-0.5 rounded-full text-[10px] font-bold bg-[#DCE7DC] text-[#345348]">
-                    Diet: {foodPreference}
-                  </span>
+                  {sleepSchedule && (
+                    <span className="px-2 py-0.5 rounded-full text-[10px] font-bold bg-[#DCE7DC] text-[#345348]">
+                      Routine: {sleepSchedule}
+                    </span>
+                  )}
+                  {cleanliness && (
+                    <span className="px-2 py-0.5 rounded-full text-[10px] font-bold bg-[#DCE7DC] text-[#345348]">
+                      Cleanliness: {cleanliness}
+                    </span>
+                  )}
+                  {foodPreference && (
+                    <span className="px-2 py-0.5 rounded-full text-[10px] font-bold bg-[#DCE7DC] text-[#345348]">
+                      Diet: {foodPreference}
+                    </span>
+                  )}
                 </div>
               </div>
             </motion.div>
@@ -459,7 +461,7 @@ export const FlatmateCard: React.FC<FlatmateCardProps> = ({
                 type="button"
                 onClick={() => {
                   if (onReplyPrompt) {
-                    onReplyPrompt(`Hi ${profile.name}! I loved your everyday rhythm: "${aboutBio}"`);
+                    onReplyPrompt(aboutBio ? `Hi ${profile.name}! I loved your everyday rhythm: "${aboutBio}"` : `Hi ${profile.name}!`);
                   } else {
                     setToastMessage(`Replying to ${profile.name}...`);
                     setTimeout(() => setToastMessage(null), 2000);
@@ -472,7 +474,7 @@ export const FlatmateCard: React.FC<FlatmateCardProps> = ({
               </button>
             </div>
             <p className="font-serif italic text-sm text-[#243B35] leading-relaxed">
-              &ldquo;{aboutBio}&rdquo;
+              {aboutBio ? <>&ldquo;{aboutBio}&rdquo;</> : <span className="not-italic text-[#5A6560]">No bio yet.</span>}
             </p>
           </div>
 
@@ -499,15 +501,21 @@ export const FlatmateCard: React.FC<FlatmateCardProps> = ({
                 <span>Verified · {(profile as any).verified_institution}</span>
               </span>
             )}
-            <span className="px-2.5 py-0.5 rounded-full text-[10px] font-bold bg-[#DCE7DC] text-[#345348]">
-              {sleepSchedule}
-            </span>
-            <span className="px-2.5 py-0.5 rounded-full text-[10px] font-bold bg-[#DCE7DC] text-[#345348]">
-              {cleanliness} clean
-            </span>
-            <span className="px-2.5 py-0.5 rounded-full text-[10px] font-bold bg-[#DCE7DC] text-[#345348]">
-              {foodPreference}
-            </span>
+            {sleepSchedule && (
+              <span className="px-2.5 py-0.5 rounded-full text-[10px] font-bold bg-[#DCE7DC] text-[#345348]">
+                {sleepSchedule}
+              </span>
+            )}
+            {cleanliness && (
+              <span className="px-2.5 py-0.5 rounded-full text-[10px] font-bold bg-[#DCE7DC] text-[#345348]">
+                {cleanliness} clean
+              </span>
+            )}
+            {foodPreference && (
+              <span className="px-2.5 py-0.5 rounded-full text-[10px] font-bold bg-[#DCE7DC] text-[#345348]">
+                {foodPreference}
+              </span>
+            )}
             {displayTags.slice(0, 2).map(tag => (
               <span
                 key={tag}

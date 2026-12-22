@@ -112,7 +112,8 @@ export const FloatingPillSearch: React.FC<FloatingPillSearchProps> = ({
 
   const handleReset = () => {
     setDraftLocality('All Pune Areas');
-    setDraftBudget(45000);
+    // Flatmates have no budget limit by default (65000 = "Any Budget").
+    setDraftBudget(mode === 'flatmates' ? 65000 : 45000);
     setDraftTimeline('Anytime');
     setDraftRoomType('All Types');
   };

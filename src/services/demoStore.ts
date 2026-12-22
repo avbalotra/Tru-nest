@@ -36,12 +36,6 @@ export function setDemoDecision(userId: string, demoId: string, decision: DemoDe
   return writeJson(decisionsKey(userId), all);
 }
 
-/** "Start over": forget likes and passes, keep blocks. */
-export function resetDemoDecisions(userId: string): void {
-  const blocked = Object.entries(getDemoDecisions(userId)).filter(([, d]) => d === 'blocked');
-  writeJson(decisionsKey(userId), Object.fromEntries(blocked));
-}
-
 /** Fixed per ID: every third demo person likes you back. */
 export function demoLikesBack(demoId: string): boolean {
   return Number(demoId.slice(-4)) % 3 === 1;

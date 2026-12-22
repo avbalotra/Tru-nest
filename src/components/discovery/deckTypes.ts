@@ -30,16 +30,16 @@ export function getMatchReasons(
   }
   if (myLifestyle && l) {
     const m = myLifestyle;
-    add(m.sleep_schedule === l.sleep_schedule, l.sleep_schedule === 'Regular' ? 'You both keep regular hours' : `You're both ${l.sleep_schedule.toLowerCase()}s`);
-    add(m.cleanliness === l.cleanliness, `Same cleaning style: ${l.cleanliness.toLowerCase()}`);
-    add(m.food_preference === l.food_preference && l.food_preference !== 'Any', `Same food at home: ${l.food_preference?.toLowerCase()}`);
+    add(l.sleep_schedule && m.sleep_schedule === l.sleep_schedule, l.sleep_schedule === 'Regular' ? 'You both keep regular hours' : `You're both ${l.sleep_schedule?.toLowerCase()}s`);
+    add(l.cleanliness && m.cleanliness === l.cleanliness, `Same cleaning style: ${l.cleanliness?.toLowerCase()}`);
+    add(l.food_preference && m.food_preference === l.food_preference && l.food_preference !== 'Any', `Same food at home: ${l.food_preference?.toLowerCase()}`);
     add(!m.smoking && !l.smoking, 'Neither of you smokes');
     add(m.pets && l.pets, 'You both like pets');
-    add(m.noise_tolerance === l.noise_tolerance, `You both like a ${l.noise_tolerance?.toLowerCase()} home`);
+    add(l.noise_tolerance && m.noise_tolerance === l.noise_tolerance, `You both like a ${l.noise_tolerance?.toLowerCase()} home`);
     add(m.guests === l.guests, l.guests ? "You're both fine with guests" : 'You both prefer few guests');
   }
   if (me) {
-    const shared = (p.interests || []).filter(i => (me.interests || []).some(mine => mine.toLowerCase() === i.toLowerCase()));
+    const shared = (p.interests || []).filter(i => i && (me.interests || []).some(mine => mine?.toLowerCase() === i.toLowerCase()));
     add(shared.length, `You're both into ${shared.slice(0, 2).join(' and ').toLowerCase()}`);
     if (me.move_in_date && p.move_in_date) {
       const days = Math.abs(Date.parse(me.move_in_date) - Date.parse(p.move_in_date)) / 86_400_000;

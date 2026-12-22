@@ -1,0 +1,3602 @@
+[
+ {
+  "profile": {
+   "id": "00000000-0000-4000-8000-000000000001",
+   "email": null,
+   "name": "Aarav Mehta",
+   "age": 25,
+   "gender": "male",
+   "profession": "Frontend Engineer",
+   "company": "Fintech startup",
+   "city": "Pune",
+   "locality": "Baner",
+   "budget": 22000,
+   "move_in_date": "2026-12-15",
+   "about": "I run up Baner hill before work and am useless after 10:30 pm. One room is free in my 2BHK: east-facing, gets loud parrots at sunrise.",
+   "image_url": "/demo-avatars/01.svg",
+   "photos": [
+    "/demo-avatars/01.svg"
+   ],
+   "interests": [
+    "Coffee",
+    "Trail running",
+    "Design"
+   ],
+   "has_room": true,
+   "role_mode": "host",
+   "phone": null,
+   "date_of_birth": null,
+   "is_verified": false,
+   "identity_verified": false,
+   "verification_submitted": false,
+   "onboarding_completed": true,
+   "created_at": "2026-11-01T08:00:00Z",
+   "updated_at": "2026-11-01T08:00:00Z",
+   "face_verification_status": "verified",
+   "face_verified_at": "2026-11-01T08:00:00Z"
+  },
+  "lifestyle": {
+   "id": "00000000-0000-4000-8100-000000000001",
+   "profile_id": "00000000-0000-4000-8000-000000000001",
+   "sleep_schedule": "Early bird",
+   "cleanliness": "Neat",
+   "cooking": "Regular",
+   "food_preference": "Vegetarian",
+   "noise_tolerance": "Quiet",
+   "smoking": false,
+   "drinking": false,
+   "pets": false,
+   "guests": true,
+   "parties": false,
+   "tags": [
+    "Coffee",
+    "Trail running",
+    "Design"
+   ],
+   "created_at": "2026-11-01T08:00:00Z",
+   "updated_at": "2026-11-01T08:00:00Z"
+  },
+  "prompts": [
+   {
+    "question": "My Sunday morning looks like",
+    "answer": "Pour-over coffee, hill run, then poha from the corner stall."
+   },
+   {
+    "question": "The chore I'll always do",
+    "answer": "Kitchen counters. I find it oddly calming."
+   },
+   {
+    "question": "A flat dealbreaker for me",
+    "answer": "Dishes that sit in the sink for two days."
+   }
+  ]
+ },
+ {
+  "profile": {
+   "id": "00000000-0000-4000-8000-000000000002",
+   "email": null,
+   "name": "Riya Sen",
+   "age": 24,
+   "gender": "female",
+   "profession": "Product Designer",
+   "company": "SaaS company",
+   "city": "Pune",
+   "locality": "Wakad",
+   "budget": 24000,
+   "move_in_date": "2027-01-01",
+   "about": "Kolkata girl, two years into Pune. I own fourteen plants and a lopsided set of mugs I made myself. You can use all of them except the blue one.",
+   "image_url": "/demo-avatars/02.svg",
+   "photos": [
+    "/demo-avatars/02.svg"
+   ],
+   "interests": [
+    "Pottery",
+    "Plants",
+    "Jazz"
+   ],
+   "has_room": false,
+   "role_mode": "seeker",
+   "phone": null,
+   "date_of_birth": null,
+   "is_verified": false,
+   "identity_verified": false,
+   "verification_submitted": false,
+   "onboarding_completed": true,
+   "created_at": "2026-11-01T08:00:00Z",
+   "updated_at": "2026-11-01T08:00:00Z",
+   "face_verification_status": "verified",
+   "face_verified_at": "2026-11-01T08:00:00Z"
+  },
+  "lifestyle": {
+   "id": "00000000-0000-4000-8100-000000000002",
+   "profile_id": "00000000-0000-4000-8000-000000000002",
+   "sleep_schedule": "Regular",
+   "cleanliness": "Neat",
+   "cooking": "Regular",
+   "food_preference": "Any",
+   "noise_tolerance": "Moderate",
+   "smoking": false,
+   "drinking": false,
+   "pets": true,
+   "guests": true,
+   "parties": false,
+   "tags": [
+    "Pottery",
+    "Plants",
+    "Jazz"
+   ],
+   "created_at": "2026-11-01T08:00:00Z",
+   "updated_at": "2026-11-01T08:00:00Z"
+  },
+  "prompts": [
+   {
+    "question": "You'll always find in my fridge",
+    "answer": "Mustard fish, kasundi and a suspicious number of limes."
+   },
+   {
+    "question": "The chore I'll always do",
+    "answer": "Watering every plant, including yours."
+   },
+   {
+    "question": "We'll get along if",
+    "answer": "you like music on while cooking."
+   }
+  ]
+ },
+ {
+  "profile": {
+   "id": "00000000-0000-4000-8000-000000000003",
+   "email": null,
+   "name": "Kabir Deshmukh",
+   "age": 26,
+   "gender": "male",
+   "profession": "Data Analyst",
+   "company": "Logistics firm",
+   "city": "Pune",
+   "locality": "Kharadi",
+   "budget": 25000,
+   "move_in_date": "2026-12-20",
+   "about": "Born in Pune, so I come with opinions about misal. I host a board game night every other Friday and you are automatically invited.",
+   "image_url": "/demo-avatars/03.svg",
+   "photos": [
+    "/demo-avatars/03.svg"
+   ],
+   "interests": [
+    "Badminton",
+    "Board games",
+    "Misal"
+   ],
+   "has_room": false,
+   "role_mode": "seeker",
+   "phone": null,
+   "date_of_birth": null,
+   "is_verified": false,
+   "identity_verified": false,
+   "verification_submitted": false,
+   "onboarding_completed": true,
+   "created_at": "2026-11-01T08:00:00Z",
+   "updated_at": "2026-11-01T08:00:00Z",
+   "face_verification_status": "verified",
+   "face_verified_at": "2026-11-01T08:00:00Z"
+  },
+  "lifestyle": {
+   "id": "00000000-0000-4000-8100-000000000003",
+   "profile_id": "00000000-0000-4000-8000-000000000003",
+   "sleep_schedule": "Night owl",
+   "cleanliness": "Moderate",
+   "cooking": "Occasional",
+   "food_preference": "Non-veg",
+   "noise_tolerance": "Lively",
+   "smoking": false,
+   "drinking": true,
+   "pets": false,
+   "guests": true,
+   "parties": true,
+   "tags": [
+    "Badminton",
+    "Board games",
+    "Misal"
+   ],
+   "created_at": "2026-11-01T08:00:00Z",
+   "updated_at": "2026-11-01T08:00:00Z"
+  },
+  "prompts": [
+   {
+    "question": "A normal weeknight for me",
+    "answer": "Badminton at 8, dinner at 10, Catan arguments till midnight."
+   },
+   {
+    "question": "A flat dealbreaker for me",
+    "answer": "Anyone who moves my game pieces \"just to clean\"."
+   },
+   {
+    "question": "The chore I'll always do",
+    "answer": "Taking the bins down."
+   }
+  ]
+ },
+ {
+  "profile": {
+   "id": "00000000-0000-4000-8000-000000000004",
+   "email": null,
+   "name": "Ananya Sharma",
+   "age": 23,
+   "gender": "female",
+   "profession": "LL.M. Student",
+   "company": "Law college",
+   "city": "Pune",
+   "locality": "Viman Nagar",
+   "budget": 16000,
+   "move_in_date": "2027-01-05",
+   "about": "Studying law, which means case files at the dining table and a lot of chai. Exams in April, so a quiet flat matters more to me than a fancy one.",
+   "image_url": "/demo-avatars/04.svg",
+   "photos": [
+    "/demo-avatars/04.svg"
+   ],
+   "interests": [
+    "Reading",
+    "Yoga",
+    "Old bookshops"
+   ],
+   "has_room": false,
+   "role_mode": "seeker",
+   "phone": null,
+   "date_of_birth": null,
+   "is_verified": false,
+   "identity_verified": false,
+   "verification_submitted": false,
+   "onboarding_completed": true,
+   "created_at": "2026-11-01T08:00:00Z",
+   "updated_at": "2026-11-01T08:00:00Z",
+   "face_verification_status": "verified",
+   "face_verified_at": "2026-11-01T08:00:00Z"
+  },
+  "lifestyle": {
+   "id": "00000000-0000-4000-8100-000000000004",
+   "profile_id": "00000000-0000-4000-8000-000000000004",
+   "sleep_schedule": "Early bird",
+   "cleanliness": "Neat",
+   "cooking": "Occasional",
+   "food_preference": "Vegetarian",
+   "noise_tolerance": "Quiet",
+   "smoking": false,
+   "drinking": false,
+   "pets": false,
+   "guests": false,
+   "parties": false,
+   "tags": [
+    "Reading",
+    "Yoga",
+    "Old bookshops"
+   ],
+   "created_at": "2026-11-01T08:00:00Z",
+   "updated_at": "2026-11-01T08:00:00Z"
+  },
+  "prompts": [
+   {
+    "question": "My one house rule",
+    "answer": "Headphones after ten, please."
+   },
+   {
+    "question": "My Sunday morning looks like",
+    "answer": "Yoga, then two hours lost in a second-hand bookshop."
+   },
+   {
+    "question": "You should know that I",
+    "answer": "will read your rental agreement. All of it."
+   }
+  ]
+ },
+ {
+  "profile": {
+   "id": "00000000-0000-4000-8000-000000000005",
+   "email": null,
+   "name": "Vikram Iyer",
+   "age": 28,
+   "gender": "male",
+   "profession": "DevOps Engineer",
+   "company": "Cloud company",
+   "city": "Pune",
+   "locality": "Hinjawadi",
+   "budget": 21000,
+   "move_in_date": "2026-12-10",
+   "about": "On call one week a month, so you may hear me muttering at 3 am. I make up for it with proper filter coffee and dosa batter that never runs out.",
+   "image_url": "/demo-avatars/05.svg",
+   "photos": [
+    "/demo-avatars/05.svg"
+   ],
+   "interests": [
+    "Filter coffee",
+    "Keyboards",
+    "Cricket"
+   ],
+   "has_room": true,
+   "role_mode": "host",
+   "phone": null,
+   "date_of_birth": null,
+   "is_verified": false,
+   "identity_verified": false,
+   "verification_submitted": false,
+   "onboarding_completed": true,
+   "created_at": "2026-11-01T08:00:00Z",
+   "updated_at": "2026-11-01T08:00:00Z",
+   "face_verification_status": "verified",
+   "face_verified_at": "2026-11-01T08:00:00Z"
+  },
+  "lifestyle": {
+   "id": "00000000-0000-4000-8100-000000000005",
+   "profile_id": "00000000-0000-4000-8000-000000000005",
+   "sleep_schedule": "Night owl",
+   "cleanliness": "Moderate",
+   "cooking": "Regular",
+   "food_preference": "Vegetarian",
+   "noise_tolerance": "Moderate",
+   "smoking": false,
+   "drinking": false,
+   "pets": false,
+   "guests": true,
+   "parties": false,
+   "tags": [
+    "Filter coffee",
+    "Keyboards",
+    "Cricket"
+   ],
+   "created_at": "2026-11-01T08:00:00Z",
+   "updated_at": "2026-11-01T08:00:00Z"
+  },
+  "prompts": [
+   {
+    "question": "You'll always find in my fridge",
+    "answer": "Dosa batter. Always dosa batter."
+   },
+   {
+    "question": "The chore I'll always do",
+    "answer": "Fixing the Wi-Fi before anyone notices."
+   },
+   {
+    "question": "A flat dealbreaker for me",
+    "answer": "Microwaving filter coffee."
+   }
+  ]
+ },
+ {
+  "profile": {
+   "id": "00000000-0000-4000-8000-000000000006",
+   "email": null,
+   "name": "Tanvi Kulkarni",
+   "age": 27,
+   "gender": "female",
+   "profession": "Physiotherapist",
+   "company": "Sports clinic",
+   "city": "Pune",
+   "locality": "Kothrud",
+   "budget": 14000,
+   "move_in_date": "2027-01-10",
+   "about": "I share an old Kothrud flat with Chakli, a rescue cat who thinks she pays the rent. Her approval is the final round of the interview.",
+   "image_url": "/demo-avatars/06.svg",
+   "photos": [
+    "/demo-avatars/06.svg"
+   ],
+   "interests": [
+    "Swimming",
+    "Marathi theatre",
+    "Cats"
+   ],
+   "has_room": true,
+   "role_mode": "host",
+   "phone": null,
+   "date_of_birth": null,
+   "is_verified": false,
+   "identity_verified": false,
+   "verification_submitted": false,
+   "onboarding_completed": true,
+   "created_at": "2026-11-01T08:00:00Z",
+   "updated_at": "2026-11-01T08:00:00Z",
+   "face_verification_status": "verified",
+   "face_verified_at": "2026-11-01T08:00:00Z"
+  },
+  "lifestyle": {
+   "id": "00000000-0000-4000-8100-000000000006",
+   "profile_id": "00000000-0000-4000-8000-000000000006",
+   "sleep_schedule": "Early bird",
+   "cleanliness": "Neat",
+   "cooking": "Regular",
+   "food_preference": "Vegetarian",
+   "noise_tolerance": "Quiet",
+   "smoking": false,
+   "drinking": false,
+   "pets": true,
+   "guests": false,
+   "parties": false,
+   "tags": [
+    "Swimming",
+    "Marathi theatre",
+    "Cats"
+   ],
+   "created_at": "2026-11-01T08:00:00Z",
+   "updated_at": "2026-11-01T08:00:00Z"
+  },
+  "prompts": [
+   {
+    "question": "A flat dealbreaker for me",
+    "answer": "Not liking cats. Chakli will know."
+   },
+   {
+    "question": "My Sunday morning looks like",
+    "answer": "Pool at seven, upma at nine, a play in the evening."
+   },
+   {
+    "question": "You should know that I",
+    "answer": "will correct your posture at dinner."
+   }
+  ]
+ },
+ {
+  "profile": {
+   "id": "00000000-0000-4000-8000-000000000007",
+   "email": null,
+   "name": "Rohan Joshi",
+   "age": 22,
+   "gender": "male",
+   "profession": "Engineering Student",
+   "company": "Engineering college",
+   "city": "Pune",
+   "locality": "Shivajinagar",
+   "budget": 9000,
+   "move_in_date": "2027-01-02",
+   "about": "Final year, living on canteen vada pav and deadlines. Looking for a cheap room near FC Road where a half-built robot on the desk is acceptable.",
+   "image_url": "/demo-avatars/07.svg",
+   "photos": [
+    "/demo-avatars/07.svg"
+   ],
+   "interests": [
+    "Robotics",
+    "Football",
+    "Anime"
+   ],
+   "has_room": false,
+   "role_mode": "seeker",
+   "phone": null,
+   "date_of_birth": null,
+   "is_verified": false,
+   "identity_verified": false,
+   "verification_submitted": false,
+   "onboarding_completed": true,
+   "created_at": "2026-11-01T08:00:00Z",
+   "updated_at": "2026-11-01T08:00:00Z",
+   "face_verification_status": "verified",
+   "face_verified_at": "2026-11-01T08:00:00Z"
+  },
+  "lifestyle": {
+   "id": "00000000-0000-4000-8100-000000000007",
+   "profile_id": "00000000-0000-4000-8000-000000000007",
+   "sleep_schedule": "Night owl",
+   "cleanliness": "Relaxed",
+   "cooking": "Rarely",
+   "food_preference": "Any",
+   "noise_tolerance": "Lively",
+   "smoking": false,
+   "drinking": false,
+   "pets": false,
+   "guests": true,
+   "parties": true,
+   "tags": [
+    "Robotics",
+    "Football",
+    "Anime"
+   ],
+   "created_at": "2026-11-01T08:00:00Z",
+   "updated_at": "2026-11-01T08:00:00Z"
+  },
+  "prompts": [
+   {
+    "question": "A normal weeknight for me",
+    "answer": "Lab, football, instant noodles, regret."
+   },
+   {
+    "question": "We'll get along if",
+    "answer": "you also start assignments the night before."
+   },
+   {
+    "question": "The chore I'll always do",
+    "answer": "Grocery runs, because I never say no to an outing."
+   }
+  ]
+ },
+ {
+  "profile": {
+   "id": "00000000-0000-4000-8000-000000000008",
+   "email": null,
+   "name": "Pooja Nair",
+   "age": 29,
+   "gender": "female",
+   "profession": "HR Manager",
+   "company": "Auto components maker",
+   "city": "Pune",
+   "locality": "Pimple Saudagar",
+   "budget": 19000,
+   "move_in_date": "2027-02-01",
+   "about": "I mediate arguments for a living, so I would rather come home to none. Expect appam on weekends and a shared expense sheet with colour coding.",
+   "image_url": "/demo-avatars/08.svg",
+   "photos": [
+    "/demo-avatars/08.svg"
+   ],
+   "interests": [
+    "Classical dance",
+    "Baking",
+    "Crime shows"
+   ],
+   "has_room": false,
+   "role_mode": "seeker",
+   "phone": null,
+   "date_of_birth": null,
+   "is_verified": false,
+   "identity_verified": false,
+   "verification_submitted": false,
+   "onboarding_completed": true,
+   "created_at": "2026-11-01T08:00:00Z",
+   "updated_at": "2026-11-01T08:00:00Z",
+   "face_verification_status": "verified",
+   "face_verified_at": "2026-11-01T08:00:00Z"
+  },
+  "lifestyle": {
+   "id": "00000000-0000-4000-8100-000000000008",
+   "profile_id": "00000000-0000-4000-8000-000000000008",
+   "sleep_schedule": "Regular",
+   "cleanliness": "Neat",
+   "cooking": "Regular",
+   "food_preference": "Non-veg",
+   "noise_tolerance": "Moderate",
+   "smoking": false,
+   "drinking": false,
+   "pets": false,
+   "guests": true,
+   "parties": false,
+   "tags": [
+    "Classical dance",
+    "Baking",
+    "Crime shows"
+   ],
+   "created_at": "2026-11-01T08:00:00Z",
+   "updated_at": "2026-11-01T08:00:00Z"
+  },
+  "prompts": [
+   {
+    "question": "My one house rule",
+    "answer": "Say it out loud. No notes on the fridge."
+   },
+   {
+    "question": "You'll always find in my fridge",
+    "answer": "Coconut milk and half a birthday cake."
+   },
+   {
+    "question": "The chore I'll always do",
+    "answer": "Splitting the bills on the first of the month."
+   }
+  ]
+ },
+ {
+  "profile": {
+   "id": "00000000-0000-4000-8000-000000000009",
+   "email": null,
+   "name": "Aditya Singhania",
+   "age": 30,
+   "gender": "male",
+   "profession": "Investment Associate",
+   "company": "Family office",
+   "city": "Pune",
+   "locality": "Koregaon Park",
+   "budget": 35000,
+   "move_in_date": "2026-12-18",
+   "about": "Large balcony, good speakers, zero cooking skills. The cook comes at seven; the second bedroom opens up when my flatmate moves to Singapore.",
+   "image_url": "/demo-avatars/09.svg",
+   "photos": [
+    "/demo-avatars/09.svg"
+   ],
+   "interests": [
+    "Tennis",
+    "Wine",
+    "Podcasts"
+   ],
+   "has_room": true,
+   "role_mode": "host",
+   "phone": null,
+   "date_of_birth": null,
+   "is_verified": false,
+   "identity_verified": false,
+   "verification_submitted": false,
+   "onboarding_completed": true,
+   "created_at": "2026-11-01T08:00:00Z",
+   "updated_at": "2026-11-01T08:00:00Z",
+   "face_verification_status": "verified",
+   "face_verified_at": "2026-11-01T08:00:00Z"
+  },
+  "lifestyle": {
+   "id": "00000000-0000-4000-8100-000000000009",
+   "profile_id": "00000000-0000-4000-8000-000000000009",
+   "sleep_schedule": "Regular",
+   "cleanliness": "Neat",
+   "cooking": "Rarely",
+   "food_preference": "Any",
+   "noise_tolerance": "Moderate",
+   "smoking": false,
+   "drinking": true,
+   "pets": false,
+   "guests": true,
+   "parties": true,
+   "tags": [
+    "Tennis",
+    "Wine",
+    "Podcasts"
+   ],
+   "created_at": "2026-11-01T08:00:00Z",
+   "updated_at": "2026-11-01T08:00:00Z"
+  },
+  "prompts": [
+   {
+    "question": "My Sunday morning looks like",
+    "answer": "Tennis, a long brunch, calling my grandmother."
+   },
+   {
+    "question": "You should know that I",
+    "answer": "have burnt water. Literally."
+   },
+   {
+    "question": "A flat dealbreaker for me",
+    "answer": "Cancelling the cook without telling me."
+   }
+  ]
+ },
+ {
+  "profile": {
+   "id": "00000000-0000-4000-8000-000000000010",
+   "email": null,
+   "name": "Meera Varma",
+   "age": 26,
+   "gender": "female",
+   "profession": "Documentary Editor",
+   "company": "Freelance",
+   "city": "Pune",
+   "locality": "Aundh",
+   "budget": 18000,
+   "move_in_date": "2027-01-15",
+   "about": "I work from home with headphones on and forget daylight exists. A flatmate who knocks and says \"have you eaten?\" would be ideal.",
+   "image_url": "/demo-avatars/10.svg",
+   "photos": [
+    "/demo-avatars/10.svg"
+   ],
+   "interests": [
+    "Film",
+    "Birding",
+    "Cycling"
+   ],
+   "has_room": false,
+   "role_mode": "seeker",
+   "phone": null,
+   "date_of_birth": null,
+   "is_verified": false,
+   "identity_verified": false,
+   "verification_submitted": false,
+   "onboarding_completed": true,
+   "created_at": "2026-11-01T08:00:00Z",
+   "updated_at": "2026-11-01T08:00:00Z",
+   "face_verification_status": "verified",
+   "face_verified_at": "2026-11-01T08:00:00Z"
+  },
+  "lifestyle": {
+   "id": "00000000-0000-4000-8100-000000000010",
+   "profile_id": "00000000-0000-4000-8000-000000000010",
+   "sleep_schedule": "Night owl",
+   "cleanliness": "Moderate",
+   "cooking": "Occasional",
+   "food_preference": "Vegan",
+   "noise_tolerance": "Quiet",
+   "smoking": false,
+   "drinking": true,
+   "pets": false,
+   "guests": false,
+   "parties": false,
+   "tags": [
+    "Film",
+    "Birding",
+    "Cycling"
+   ],
+   "created_at": "2026-11-01T08:00:00Z",
+   "updated_at": "2026-11-01T08:00:00Z"
+  },
+  "prompts": [
+   {
+    "question": "You'll always find in my fridge",
+    "answer": "Oat milk, tofu, leftover rajma."
+   },
+   {
+    "question": "A normal weeknight for me",
+    "answer": "Cutting footage until the street dogs start singing."
+   },
+   {
+    "question": "The chore I'll always do",
+    "answer": "Composting. I have a whole system."
+   }
+  ]
+ },
+ {
+  "profile": {
+   "id": "00000000-0000-4000-8000-000000000011",
+   "email": null,
+   "name": "Siddharth Roy",
+   "age": 31,
+   "gender": "male",
+   "profession": "Architect",
+   "company": "Design studio",
+   "city": "Pune",
+   "locality": "Kalyani Nagar",
+   "budget": 30000,
+   "move_in_date": "2027-02-10",
+   "about": "I notice door hinges. Looking for a flat with decent light and someone who will not mind me rearranging the living room once, maybe twice.",
+   "image_url": "/demo-avatars/11.svg",
+   "photos": [
+    "/demo-avatars/11.svg"
+   ],
+   "interests": [
+    "Sketching",
+    "Vinyl",
+    "Cooking"
+   ],
+   "has_room": false,
+   "role_mode": "seeker",
+   "phone": null,
+   "date_of_birth": null,
+   "is_verified": false,
+   "identity_verified": false,
+   "verification_submitted": false,
+   "onboarding_completed": true,
+   "created_at": "2026-11-01T08:00:00Z",
+   "updated_at": "2026-11-01T08:00:00Z",
+   "face_verification_status": "verified",
+   "face_verified_at": "2026-11-01T08:00:00Z"
+  },
+  "lifestyle": {
+   "id": "00000000-0000-4000-8100-000000000011",
+   "profile_id": "00000000-0000-4000-8000-000000000011",
+   "sleep_schedule": "Regular",
+   "cleanliness": "Neat",
+   "cooking": "Regular",
+   "food_preference": "Non-veg",
+   "noise_tolerance": "Quiet",
+   "smoking": false,
+   "drinking": true,
+   "pets": false,
+   "guests": true,
+   "parties": false,
+   "tags": [
+    "Sketching",
+    "Vinyl",
+    "Cooking"
+   ],
+   "created_at": "2026-11-01T08:00:00Z",
+   "updated_at": "2026-11-01T08:00:00Z"
+  },
+  "prompts": [
+   {
+    "question": "My Sunday morning looks like",
+    "answer": "Records on, slow-cooked kosha mangsho for whoever is home."
+   },
+   {
+    "question": "A flat dealbreaker for me",
+    "answer": "White tube lights."
+   },
+   {
+    "question": "You should know that I",
+    "answer": "carry a measuring tape everywhere."
+   }
+  ]
+ },
+ {
+  "profile": {
+   "id": "00000000-0000-4000-8000-000000000012",
+   "email": null,
+   "name": "Divya Hegde",
+   "age": 25,
+   "gender": "female",
+   "profession": "Pharma Researcher",
+   "company": "Biotech lab",
+   "city": "Pune",
+   "locality": "Hadapsar",
+   "budget": 15000,
+   "move_in_date": "2026-12-28",
+   "about": "Lab coat on weekdays, Sahyadri forts on Saturdays. My spare room has a wide window and a shelf I built following a video, badly.",
+   "image_url": "/demo-avatars/12.svg",
+   "photos": [
+    "/demo-avatars/12.svg"
+   ],
+   "interests": [
+    "Trekking",
+    "Sudoku",
+    "Yakshagana"
+   ],
+   "has_room": true,
+   "role_mode": "host",
+   "phone": null,
+   "date_of_birth": null,
+   "is_verified": false,
+   "identity_verified": false,
+   "verification_submitted": false,
+   "onboarding_completed": true,
+   "created_at": "2026-11-01T08:00:00Z",
+   "updated_at": "2026-11-01T08:00:00Z",
+   "face_verification_status": "verified",
+   "face_verified_at": "2026-11-01T08:00:00Z"
+  },
+  "lifestyle": {
+   "id": "00000000-0000-4000-8100-000000000012",
+   "profile_id": "00000000-0000-4000-8000-000000000012",
+   "sleep_schedule": "Early bird",
+   "cleanliness": "Neat",
+   "cooking": "Regular",
+   "food_preference": "Vegetarian",
+   "noise_tolerance": "Moderate",
+   "smoking": false,
+   "drinking": false,
+   "pets": false,
+   "guests": true,
+   "parties": false,
+   "tags": [
+    "Trekking",
+    "Sudoku",
+    "Yakshagana"
+   ],
+   "created_at": "2026-11-01T08:00:00Z",
+   "updated_at": "2026-11-01T08:00:00Z"
+  },
+  "prompts": [
+   {
+    "question": "The chore I'll always do",
+    "answer": "Labelling jars. Everything has a date on it."
+   },
+   {
+    "question": "We'll get along if",
+    "answer": "a 5 am trek start sounds fun, not cruel."
+   },
+   {
+    "question": "You'll always find in my fridge",
+    "answer": "Kokum, curd and three kinds of chutney."
+   }
+  ]
+ },
+ {
+  "profile": {
+   "id": "00000000-0000-4000-8000-000000000013",
+   "email": null,
+   "name": "Harpreet Singh",
+   "age": 27,
+   "gender": "male",
+   "profession": "Operations Manager",
+   "company": "Food delivery firm",
+   "city": "Pune",
+   "locality": "Kharadi",
+   "budget": 20000,
+   "move_in_date": "2027-01-08",
+   "about": "From Ludhiana with a pressure cooker and loud laughter. There is one room going in my 3BHK, and Sunday rajma-chawal is included in the rent.",
+   "image_url": "/demo-avatars/13.svg",
+   "photos": [
+    "/demo-avatars/13.svg"
+   ],
+   "interests": [
+    "Dhol",
+    "Gym",
+    "Road trips"
+   ],
+   "has_room": true,
+   "role_mode": "host",
+   "phone": null,
+   "date_of_birth": null,
+   "is_verified": false,
+   "identity_verified": false,
+   "verification_submitted": false,
+   "onboarding_completed": true,
+   "created_at": "2026-11-01T08:00:00Z",
+   "updated_at": "2026-11-01T08:00:00Z",
+   "face_verification_status": "verified",
+   "face_verified_at": "2026-11-01T08:00:00Z"
+  },
+  "lifestyle": {
+   "id": "00000000-0000-4000-8100-000000000013",
+   "profile_id": "00000000-0000-4000-8000-000000000013",
+   "sleep_schedule": "Regular",
+   "cleanliness": "Moderate",
+   "cooking": "Regular",
+   "food_preference": "Vegetarian",
+   "noise_tolerance": "Lively",
+   "smoking": false,
+   "drinking": false,
+   "pets": true,
+   "guests": true,
+   "parties": false,
+   "tags": [
+    "Dhol",
+    "Gym",
+    "Road trips"
+   ],
+   "created_at": "2026-11-01T08:00:00Z",
+   "updated_at": "2026-11-01T08:00:00Z"
+  },
+  "prompts": [
+   {
+    "question": "My Sunday morning looks like",
+    "answer": "Gurdwara, then feeding whoever is still in pyjamas."
+   },
+   {
+    "question": "The chore I'll always do",
+    "answer": "Cooking for a crowd. Small portions confuse me."
+   },
+   {
+    "question": "A flat dealbreaker for me",
+    "answer": "Eating alone in your room every night."
+   }
+  ]
+ },
+ {
+  "profile": {
+   "id": "00000000-0000-4000-8000-000000000014",
+   "email": null,
+   "name": "Zoya Khan",
+   "age": 24,
+   "gender": "female",
+   "profession": "UX Writer",
+   "company": "Travel app",
+   "city": "Pune",
+   "locality": "Viman Nagar",
+   "budget": 23000,
+   "move_in_date": "2026-12-22",
+   "about": "Lucknow manners, Pune rent. I write tiny bits of text for apps and long letters to friends. Moving out because my landlord is selling the flat.",
+   "image_url": "/demo-avatars/14.svg",
+   "photos": [
+    "/demo-avatars/14.svg"
+   ],
+   "interests": [
+    "Poetry",
+    "Biryani",
+    "Film cameras"
+   ],
+   "has_room": false,
+   "role_mode": "seeker",
+   "phone": null,
+   "date_of_birth": null,
+   "is_verified": false,
+   "identity_verified": false,
+   "verification_submitted": false,
+   "onboarding_completed": true,
+   "created_at": "2026-11-01T08:00:00Z",
+   "updated_at": "2026-11-01T08:00:00Z",
+   "face_verification_status": "verified",
+   "face_verified_at": "2026-11-01T08:00:00Z"
+  },
+  "lifestyle": {
+   "id": "00000000-0000-4000-8100-000000000014",
+   "profile_id": "00000000-0000-4000-8000-000000000014",
+   "sleep_schedule": "Regular",
+   "cleanliness": "Moderate",
+   "cooking": "Occasional",
+   "food_preference": "Non-veg",
+   "noise_tolerance": "Moderate",
+   "smoking": false,
+   "drinking": false,
+   "pets": true,
+   "guests": true,
+   "parties": false,
+   "tags": [
+    "Poetry",
+    "Biryani",
+    "Film cameras"
+   ],
+   "created_at": "2026-11-01T08:00:00Z",
+   "updated_at": "2026-11-01T08:00:00Z"
+  },
+  "prompts": [
+   {
+    "question": "We'll get along if",
+    "answer": "you think chai is a meeting, not a drink."
+   },
+   {
+    "question": "You should know that I",
+    "answer": "label leftovers with short poems."
+   },
+   {
+    "question": "My one house rule",
+    "answer": "Guests get the good cups."
+   }
+  ]
+ },
+ {
+  "profile": {
+   "id": "00000000-0000-4000-8000-000000000015",
+   "email": null,
+   "name": "Arjun Reddy",
+   "age": 29,
+   "gender": "male",
+   "profession": "Mechanical Engineer",
+   "company": "EV manufacturer",
+   "city": "Pune",
+   "locality": "Chinchwad",
+   "budget": 13000,
+   "move_in_date": "2027-01-20",
+   "about": "Plant shift starts at seven, so my evenings end early. I smoke on the balcony only, and I will fix anything in the flat that has a screw in it.",
+   "image_url": "/demo-avatars/15.svg",
+   "photos": [
+    "/demo-avatars/15.svg"
+   ],
+   "interests": [
+    "Motorcycles",
+    "Gardening",
+    "Carnatic music"
+   ],
+   "has_room": false,
+   "role_mode": "seeker",
+   "phone": null,
+   "date_of_birth": null,
+   "is_verified": false,
+   "identity_verified": false,
+   "verification_submitted": false,
+   "onboarding_completed": true,
+   "created_at": "2026-11-01T08:00:00Z",
+   "updated_at": "2026-11-01T08:00:00Z",
+   "face_verification_status": "verified",
+   "face_verified_at": "2026-11-01T08:00:00Z"
+  },
+  "lifestyle": {
+   "id": "00000000-0000-4000-8100-000000000015",
+   "profile_id": "00000000-0000-4000-8000-000000000015",
+   "sleep_schedule": "Early bird",
+   "cleanliness": "Moderate",
+   "cooking": "Regular",
+   "food_preference": "Non-veg",
+   "noise_tolerance": "Moderate",
+   "smoking": true,
+   "drinking": true,
+   "pets": false,
+   "guests": false,
+   "parties": false,
+   "tags": [
+    "Motorcycles",
+    "Gardening",
+    "Carnatic music"
+   ],
+   "created_at": "2026-11-01T08:00:00Z",
+   "updated_at": "2026-11-01T08:00:00Z"
+  },
+  "prompts": [
+   {
+    "question": "The chore I'll always do",
+    "answer": "Repairs. The toolbox is the first thing I unpack."
+   },
+   {
+    "question": "You'll always find in my fridge",
+    "answer": "Gongura pickle that can make you cry."
+   },
+   {
+    "question": "A flat dealbreaker for me",
+    "answer": "No parking for my bike."
+   }
+  ]
+ },
+ {
+  "profile": {
+   "id": "00000000-0000-4000-8000-000000000016",
+   "email": null,
+   "name": "Ishita Bose",
+   "age": 21,
+   "gender": "female",
+   "profession": "Design Student",
+   "company": "Design institute",
+   "city": "Pune",
+   "locality": "Vishrantwadi",
+   "budget": 10000,
+   "move_in_date": "2027-01-04",
+   "about": "Third-year student with paint on most of my clothes. I will happily do a mural on one wall if the owner never finds out. Kidding. Mostly.",
+   "image_url": "/demo-avatars/16.svg",
+   "photos": [
+    "/demo-avatars/16.svg"
+   ],
+   "interests": [
+    "Illustration",
+    "Thrifting",
+    "Indie music"
+   ],
+   "has_room": false,
+   "role_mode": "seeker",
+   "phone": null,
+   "date_of_birth": null,
+   "is_verified": false,
+   "identity_verified": false,
+   "verification_submitted": false,
+   "onboarding_completed": true,
+   "created_at": "2026-11-01T08:00:00Z",
+   "updated_at": "2026-11-01T08:00:00Z",
+   "face_verification_status": "verified",
+   "face_verified_at": "2026-11-01T08:00:00Z"
+  },
+  "lifestyle": {
+   "id": "00000000-0000-4000-8100-000000000016",
+   "profile_id": "00000000-0000-4000-8000-000000000016",
+   "sleep_schedule": "Night owl",
+   "cleanliness": "Relaxed",
+   "cooking": "Rarely",
+   "food_preference": "Any",
+   "noise_tolerance": "Lively",
+   "smoking": false,
+   "drinking": false,
+   "pets": true,
+   "guests": true,
+   "parties": false,
+   "tags": [
+    "Illustration",
+    "Thrifting",
+    "Indie music"
+   ],
+   "created_at": "2026-11-01T08:00:00Z",
+   "updated_at": "2026-11-01T08:00:00Z"
+  },
+  "prompts": [
+   {
+    "question": "My Sunday morning looks like",
+    "answer": "Asleep. Please describe it to me."
+   },
+   {
+    "question": "You should know that I",
+    "answer": "collect ticket stubs, buttons and other people's chairs."
+   },
+   {
+    "question": "The chore I'll always do",
+    "answer": "Sweeping, since most of the mess is glitter and mine."
+   }
+  ]
+ },
+ {
+  "profile": {
+   "id": "00000000-0000-4000-8000-000000000017",
+   "email": null,
+   "name": "Nikhil Patil",
+   "age": 32,
+   "gender": "male",
+   "profession": "Secondary School Teacher",
+   "company": "CBSE school",
+   "city": "Pune",
+   "locality": "Sinhagad Road",
+   "budget": 12000,
+   "move_in_date": "2027-03-01",
+   "about": "I teach physics to fourteen-year-olds, so I value silence deeply. The terrace has a telescope; the free room has its own bathroom.",
+   "image_url": "/demo-avatars/17.svg",
+   "photos": [
+    "/demo-avatars/17.svg"
+   ],
+   "interests": [
+    "Astronomy",
+    "Chess",
+    "Gardening"
+   ],
+   "has_room": true,
+   "role_mode": "host",
+   "phone": null,
+   "date_of_birth": null,
+   "is_verified": false,
+   "identity_verified": false,
+   "verification_submitted": false,
+   "onboarding_completed": true,
+   "created_at": "2026-11-01T08:00:00Z",
+   "updated_at": "2026-11-01T08:00:00Z",
+   "face_verification_status": "verified",
+   "face_verified_at": "2026-11-01T08:00:00Z"
+  },
+  "lifestyle": {
+   "id": "00000000-0000-4000-8100-000000000017",
+   "profile_id": "00000000-0000-4000-8000-000000000017",
+   "sleep_schedule": "Early bird",
+   "cleanliness": "Neat",
+   "cooking": "Regular",
+   "food_preference": "Vegetarian",
+   "noise_tolerance": "Quiet",
+   "smoking": false,
+   "drinking": false,
+   "pets": false,
+   "guests": false,
+   "parties": false,
+   "tags": [
+    "Astronomy",
+    "Chess",
+    "Gardening"
+   ],
+   "created_at": "2026-11-01T08:00:00Z",
+   "updated_at": "2026-11-01T08:00:00Z"
+  },
+  "prompts": [
+   {
+    "question": "A normal weeknight for me",
+    "answer": "Marking papers, one chess game, lights out by ten."
+   },
+   {
+    "question": "My one house rule",
+    "answer": "Switch off what you are not using."
+   },
+   {
+    "question": "We'll get along if",
+    "answer": "you would get up at 4 am for a meteor shower."
+   }
+  ]
+ },
+ {
+  "profile": {
+   "id": "00000000-0000-4000-8000-000000000018",
+   "email": null,
+   "name": "Sneha Pillai",
+   "age": 28,
+   "gender": "female",
+   "profession": "Paediatric Nurse",
+   "company": "Multi-speciality hospital",
+   "city": "Pune",
+   "locality": "Wanowrie",
+   "budget": 14500,
+   "move_in_date": "2026-12-27",
+   "about": "My shifts rotate, so some days I sleep at noon. All I need is blackout curtains and a flatmate who closes doors softly.",
+   "image_url": "/demo-avatars/18.svg",
+   "photos": [
+    "/demo-avatars/18.svg"
+   ],
+   "interests": [
+    "Knitting",
+    "Malayalam cinema",
+    "Walking"
+   ],
+   "has_room": false,
+   "role_mode": "seeker",
+   "phone": null,
+   "date_of_birth": null,
+   "is_verified": false,
+   "identity_verified": false,
+   "verification_submitted": false,
+   "onboarding_completed": true,
+   "created_at": "2026-11-01T08:00:00Z",
+   "updated_at": "2026-11-01T08:00:00Z",
+   "face_verification_status": "verified",
+   "face_verified_at": "2026-11-01T08:00:00Z"
+  },
+  "lifestyle": {
+   "id": "00000000-0000-4000-8100-000000000018",
+   "profile_id": "00000000-0000-4000-8000-000000000018",
+   "sleep_schedule": "Regular",
+   "cleanliness": "Neat",
+   "cooking": "Occasional",
+   "food_preference": "Non-veg",
+   "noise_tolerance": "Quiet",
+   "smoking": false,
+   "drinking": false,
+   "pets": false,
+   "guests": true,
+   "parties": false,
+   "tags": [
+    "Knitting",
+    "Malayalam cinema",
+    "Walking"
+   ],
+   "created_at": "2026-11-01T08:00:00Z",
+   "updated_at": "2026-11-01T08:00:00Z"
+  },
+  "prompts": [
+   {
+    "question": "A flat dealbreaker for me",
+    "answer": "Slammed doors at 2 pm after my night shift."
+   },
+   {
+    "question": "The chore I'll always do",
+    "answer": "Restocking the first-aid box."
+   },
+   {
+    "question": "My Sunday morning looks like",
+    "answer": "Either a hospital corridor or a two-hour breakfast."
+   }
+  ]
+ },
+ {
+  "profile": {
+   "id": "00000000-0000-4000-8000-000000000019",
+   "email": null,
+   "name": "Dev Chatterjee",
+   "age": 26,
+   "gender": "male",
+   "profession": "Sound Engineer",
+   "company": "Recording studio",
+   "city": "Pune",
+   "locality": "Koregaon Park",
+   "budget": 27000,
+   "move_in_date": "2027-01-12",
+   "about": "I come home from gigs when the milkman is arriving. I use headphones, I tidy in bursts, and I know every egg roll stall within five kilometres.",
+   "image_url": "/demo-avatars/19.svg",
+   "photos": [
+    "/demo-avatars/19.svg"
+   ],
+   "interests": [
+    "Synths",
+    "Football",
+    "Street food"
+   ],
+   "has_room": false,
+   "role_mode": "seeker",
+   "phone": null,
+   "date_of_birth": null,
+   "is_verified": false,
+   "identity_verified": false,
+   "verification_submitted": false,
+   "onboarding_completed": true,
+   "created_at": "2026-11-01T08:00:00Z",
+   "updated_at": "2026-11-01T08:00:00Z",
+   "face_verification_status": "verified",
+   "face_verified_at": "2026-11-01T08:00:00Z"
+  },
+  "lifestyle": {
+   "id": "00000000-0000-4000-8100-000000000019",
+   "profile_id": "00000000-0000-4000-8000-000000000019",
+   "sleep_schedule": "Night owl",
+   "cleanliness": "Relaxed",
+   "cooking": "Occasional",
+   "food_preference": "Non-veg",
+   "noise_tolerance": "Lively",
+   "smoking": true,
+   "drinking": true,
+   "pets": false,
+   "guests": true,
+   "parties": true,
+   "tags": [
+    "Synths",
+    "Football",
+    "Street food"
+   ],
+   "created_at": "2026-11-01T08:00:00Z",
+   "updated_at": "2026-11-01T08:00:00Z"
+  },
+  "prompts": [
+   {
+    "question": "A normal weeknight for me",
+    "answer": "Soundcheck, gig, egg roll, repeat."
+   },
+   {
+    "question": "We'll get along if",
+    "answer": "silence makes you a bit nervous too."
+   },
+   {
+    "question": "You should know that I",
+    "answer": "can tell which of your speakers is dying."
+   }
+  ]
+ },
+ {
+  "profile": {
+   "id": "00000000-0000-4000-8000-000000000020",
+   "email": null,
+   "name": "Lakshmi Raghavan",
+   "age": 30,
+   "gender": "female",
+   "profession": "Backend Lead",
+   "company": "Payments company",
+   "city": "Pune",
+   "locality": "Balewadi",
+   "budget": 29000,
+   "move_in_date": "2027-01-18",
+   "about": "The lights in this flat obey voice commands and occasionally me. Room available for someone tidy; my old beagle Murugan sleeps eighteen hours a day.",
+   "image_url": "/demo-avatars/20.svg",
+   "photos": [
+    "/demo-avatars/20.svg"
+   ],
+   "interests": [
+    "Veena",
+    "Running",
+    "Home automation"
+   ],
+   "has_room": true,
+   "role_mode": "host",
+   "phone": null,
+   "date_of_birth": null,
+   "is_verified": false,
+   "identity_verified": false,
+   "verification_submitted": false,
+   "onboarding_completed": true,
+   "created_at": "2026-11-01T08:00:00Z",
+   "updated_at": "2026-11-01T08:00:00Z",
+   "face_verification_status": "verified",
+   "face_verified_at": "2026-11-01T08:00:00Z"
+  },
+  "lifestyle": {
+   "id": "00000000-0000-4000-8100-000000000020",
+   "profile_id": "00000000-0000-4000-8000-000000000020",
+   "sleep_schedule": "Early bird",
+   "cleanliness": "Neat",
+   "cooking": "Regular",
+   "food_preference": "Vegetarian",
+   "noise_tolerance": "Quiet",
+   "smoking": false,
+   "drinking": false,
+   "pets": true,
+   "guests": true,
+   "parties": false,
+   "tags": [
+    "Veena",
+    "Running",
+    "Home automation"
+   ],
+   "created_at": "2026-11-01T08:00:00Z",
+   "updated_at": "2026-11-01T08:00:00Z"
+  },
+  "prompts": [
+   {
+    "question": "The chore I'll always do",
+    "answer": "Morning dog walk, rain or not."
+   },
+   {
+    "question": "You'll always find in my fridge",
+    "answer": "Curd rice, emergency curd, backup curd."
+   },
+   {
+    "question": "My one house rule",
+    "answer": "Shoes stay at the door."
+   }
+  ]
+ },
+ {
+  "profile": {
+   "id": "00000000-0000-4000-8000-000000000021",
+   "email": null,
+   "name": "Imran Shaikh",
+   "age": 25,
+   "gender": "male",
+   "profession": "Chartered Accountant",
+   "company": "Audit firm",
+   "city": "Pune",
+   "locality": "Camp",
+   "budget": 17000,
+   "move_in_date": "2026-12-16",
+   "about": "March is audit season and I become a ghost. The other eleven months I know which Camp bakery has fresh mawa cake, and at what time.",
+   "image_url": "/demo-avatars/21.svg",
+   "photos": [
+    "/demo-avatars/21.svg"
+   ],
+   "interests": [
+    "Cricket",
+    "Old Hindi songs",
+    "Kebabs"
+   ],
+   "has_room": true,
+   "role_mode": "host",
+   "phone": null,
+   "date_of_birth": null,
+   "is_verified": false,
+   "identity_verified": false,
+   "verification_submitted": false,
+   "onboarding_completed": true,
+   "created_at": "2026-11-01T08:00:00Z",
+   "updated_at": "2026-11-01T08:00:00Z",
+   "face_verification_status": "verified",
+   "face_verified_at": "2026-11-01T08:00:00Z"
+  },
+  "lifestyle": {
+   "id": "00000000-0000-4000-8100-000000000021",
+   "profile_id": "00000000-0000-4000-8000-000000000021",
+   "sleep_schedule": "Regular",
+   "cleanliness": "Neat",
+   "cooking": "Occasional",
+   "food_preference": "Non-veg",
+   "noise_tolerance": "Moderate",
+   "smoking": false,
+   "drinking": false,
+   "pets": false,
+   "guests": true,
+   "parties": false,
+   "tags": [
+    "Cricket",
+    "Old Hindi songs",
+    "Kebabs"
+   ],
+   "created_at": "2026-11-01T08:00:00Z",
+   "updated_at": "2026-11-01T08:00:00Z"
+  },
+  "prompts": [
+   {
+    "question": "The chore I'll always do",
+    "answer": "Anything involving a spreadsheet."
+   },
+   {
+    "question": "My Sunday morning looks like",
+    "answer": "Gully cricket, then bun maska with three teas."
+   },
+   {
+    "question": "A flat dealbreaker for me",
+    "answer": "\"I will pay you back later\" without a date."
+   }
+  ]
+ },
+ {
+  "profile": {
+   "id": "00000000-0000-4000-8000-000000000022",
+   "email": null,
+   "name": "Kritika Thakur",
+   "age": 23,
+   "gender": "female",
+   "profession": "Management Trainee",
+   "company": "FMCG company",
+   "city": "Pune",
+   "locality": "Baner",
+   "budget": 18500,
+   "move_in_date": "2027-01-03",
+   "about": "Shimla to Pune with one suitcase and a heater I have never needed here. First job, first flat, and I would like to meet people beyond my office lift.",
+   "image_url": "/demo-avatars/22.svg",
+   "photos": [
+    "/demo-avatars/22.svg"
+   ],
+   "interests": [
+    "Salsa",
+    "Stand-up",
+    "Hiking"
+   ],
+   "has_room": false,
+   "role_mode": "seeker",
+   "phone": null,
+   "date_of_birth": null,
+   "is_verified": false,
+   "identity_verified": false,
+   "verification_submitted": false,
+   "onboarding_completed": true,
+   "created_at": "2026-11-01T08:00:00Z",
+   "updated_at": "2026-11-01T08:00:00Z",
+   "face_verification_status": "verified",
+   "face_verified_at": "2026-11-01T08:00:00Z"
+  },
+  "lifestyle": {
+   "id": "00000000-0000-4000-8100-000000000022",
+   "profile_id": "00000000-0000-4000-8000-000000000022",
+   "sleep_schedule": "Regular",
+   "cleanliness": "Moderate",
+   "cooking": "Rarely",
+   "food_preference": "Vegetarian",
+   "noise_tolerance": "Lively",
+   "smoking": false,
+   "drinking": true,
+   "pets": false,
+   "guests": true,
+   "parties": true,
+   "tags": [
+    "Salsa",
+    "Stand-up",
+    "Hiking"
+   ],
+   "created_at": "2026-11-01T08:00:00Z",
+   "updated_at": "2026-11-01T08:00:00Z"
+  },
+  "prompts": [
+   {
+    "question": "We'll get along if",
+    "answer": "you say yes first and ask for details later."
+   },
+   {
+    "question": "A normal weeknight for me",
+    "answer": "Salsa class, street momos, video call home."
+   },
+   {
+    "question": "You should know that I",
+    "answer": "still find 18 degrees warm."
+   }
+  ]
+ },
+ {
+  "profile": {
+   "id": "00000000-0000-4000-8000-000000000023",
+   "email": null,
+   "name": "Manav Shah",
+   "age": 27,
+   "gender": "male",
+   "profession": "Startup Founder",
+   "company": "Agri-tech startup",
+   "city": "Pune",
+   "locality": "Aundh",
+   "budget": 21500,
+   "move_in_date": "2027-01-25",
+   "about": "I spend half the week visiting farms and return with vegetables nobody ordered. I pay rent on time, and the flat will never run out of tomatoes.",
+   "image_url": "/demo-avatars/23.svg",
+   "photos": [
+    "/demo-avatars/23.svg"
+   ],
+   "interests": [
+    "Farming",
+    "Biographies",
+    "Garba"
+   ],
+   "has_room": false,
+   "role_mode": "seeker",
+   "phone": null,
+   "date_of_birth": null,
+   "is_verified": false,
+   "identity_verified": false,
+   "verification_submitted": false,
+   "onboarding_completed": true,
+   "created_at": "2026-11-01T08:00:00Z",
+   "updated_at": "2026-11-01T08:00:00Z",
+   "face_verification_status": "verified",
+   "face_verified_at": "2026-11-01T08:00:00Z"
+  },
+  "lifestyle": {
+   "id": "00000000-0000-4000-8100-000000000023",
+   "profile_id": "00000000-0000-4000-8000-000000000023",
+   "sleep_schedule": "Early bird",
+   "cleanliness": "Moderate",
+   "cooking": "Rarely",
+   "food_preference": "Vegetarian",
+   "noise_tolerance": "Moderate",
+   "smoking": false,
+   "drinking": false,
+   "pets": false,
+   "guests": true,
+   "parties": false,
+   "tags": [
+    "Farming",
+    "Biographies",
+    "Garba"
+   ],
+   "created_at": "2026-11-01T08:00:00Z",
+   "updated_at": "2026-11-01T08:00:00Z"
+  },
+  "prompts": [
+   {
+    "question": "You'll always find in my fridge",
+    "answer": "Nine kilos of seasonal something."
+   },
+   {
+    "question": "The chore I'll always do",
+    "answer": "Dropping off the recycling on my way out."
+   },
+   {
+    "question": "A flat dealbreaker for me",
+    "answer": "Throwing food away."
+   }
+  ]
+ },
+ {
+  "profile": {
+   "id": "00000000-0000-4000-8000-000000000024",
+   "email": null,
+   "name": "Ritu Yadav",
+   "age": 29,
+   "gender": "female",
+   "profession": "Police Sub-Inspector",
+   "company": "State services",
+   "city": "Pune",
+   "locality": "Shivajinagar",
+   "budget": 15500,
+   "move_in_date": "2027-02-05",
+   "about": "Long hours, strict about locks, soft about stray puppies. The second room suits someone who wants a safe flat and does not need entertaining.",
+   "image_url": "/demo-avatars/24.svg",
+   "photos": [
+    "/demo-avatars/24.svg"
+   ],
+   "interests": [
+    "Boxing",
+    "Wrestling",
+    "Old films"
+   ],
+   "has_room": true,
+   "role_mode": "host",
+   "phone": null,
+   "date_of_birth": null,
+   "is_verified": false,
+   "identity_verified": false,
+   "verification_submitted": false,
+   "onboarding_completed": true,
+   "created_at": "2026-11-01T08:00:00Z",
+   "updated_at": "2026-11-01T08:00:00Z",
+   "face_verification_status": "verified",
+   "face_verified_at": "2026-11-01T08:00:00Z"
+  },
+  "lifestyle": {
+   "id": "00000000-0000-4000-8100-000000000024",
+   "profile_id": "00000000-0000-4000-8000-000000000024",
+   "sleep_schedule": "Early bird",
+   "cleanliness": "Neat",
+   "cooking": "Regular",
+   "food_preference": "Non-veg",
+   "noise_tolerance": "Moderate",
+   "smoking": false,
+   "drinking": false,
+   "pets": false,
+   "guests": false,
+   "parties": false,
+   "tags": [
+    "Boxing",
+    "Wrestling",
+    "Old films"
+   ],
+   "created_at": "2026-11-01T08:00:00Z",
+   "updated_at": "2026-11-01T08:00:00Z"
+  },
+  "prompts": [
+   {
+    "question": "My one house rule",
+    "answer": "Lock both bolts. Both."
+   },
+   {
+    "question": "My Sunday morning looks like",
+    "answer": "Boxing practice, then parathas with white butter."
+   },
+   {
+    "question": "You should know that I",
+    "answer": "look stern and cry at every film."
+   }
+  ]
+ },
+ {
+  "profile": {
+   "id": "00000000-0000-4000-8000-000000000025",
+   "email": null,
+   "name": "Joel Fernandes",
+   "age": 28,
+   "gender": "male",
+   "profession": "Pastry Chef",
+   "company": "Boutique bakery",
+   "city": "Pune",
+   "locality": "Kalyani Nagar",
+   "budget": 19500,
+   "move_in_date": "2026-12-30",
+   "about": "Up at 4 am to make croissants, home by two with the ugly ones. A good oven would make me choose your flat over a better one.",
+   "image_url": "/demo-avatars/25.svg",
+   "photos": [
+    "/demo-avatars/25.svg"
+   ],
+   "interests": [
+    "Sourdough",
+    "Guitar",
+    "Football"
+   ],
+   "has_room": false,
+   "role_mode": "seeker",
+   "phone": null,
+   "date_of_birth": null,
+   "is_verified": false,
+   "identity_verified": false,
+   "verification_submitted": false,
+   "onboarding_completed": true,
+   "created_at": "2026-11-01T08:00:00Z",
+   "updated_at": "2026-11-01T08:00:00Z",
+   "face_verification_status": "verified",
+   "face_verified_at": "2026-11-01T08:00:00Z"
+  },
+  "lifestyle": {
+   "id": "00000000-0000-4000-8100-000000000025",
+   "profile_id": "00000000-0000-4000-8000-000000000025",
+   "sleep_schedule": "Early bird",
+   "cleanliness": "Neat",
+   "cooking": "Regular",
+   "food_preference": "Any",
+   "noise_tolerance": "Moderate",
+   "smoking": false,
+   "drinking": true,
+   "pets": true,
+   "guests": true,
+   "parties": false,
+   "tags": [
+    "Sourdough",
+    "Guitar",
+    "Football"
+   ],
+   "created_at": "2026-11-01T08:00:00Z",
+   "updated_at": "2026-11-01T08:00:00Z"
+  },
+  "prompts": [
+   {
+    "question": "You'll always find in my fridge",
+    "answer": "Butter. An unreasonable amount of butter."
+   },
+   {
+    "question": "We'll get along if",
+    "answer": "you are willing to be a dessert tester."
+   },
+   {
+    "question": "A flat dealbreaker for me",
+    "answer": "Touching the sourdough starter. His name is Pedro."
+   }
+  ]
+ },
+ {
+  "profile": {
+   "id": "00000000-0000-4000-8000-000000000026",
+   "email": null,
+   "name": "Nandini Gowda",
+   "age": 22,
+   "gender": "female",
+   "profession": "MBA Student",
+   "company": "Business school",
+   "city": "Pune",
+   "locality": "Lavale",
+   "budget": 11000,
+   "move_in_date": "2027-01-06",
+   "about": "Group projects till midnight, filter kaapi till the end of time. I want to live off campus with someone who can talk about anything except placements.",
+   "image_url": "/demo-avatars/26.svg",
+   "photos": [
+    "/demo-avatars/26.svg"
+   ],
+   "interests": [
+    "Debating",
+    "Throwball",
+    "Thrillers"
+   ],
+   "has_room": false,
+   "role_mode": "seeker",
+   "phone": null,
+   "date_of_birth": null,
+   "is_verified": false,
+   "identity_verified": false,
+   "verification_submitted": false,
+   "onboarding_completed": true,
+   "created_at": "2026-11-01T08:00:00Z",
+   "updated_at": "2026-11-01T08:00:00Z",
+   "face_verification_status": "verified",
+   "face_verified_at": "2026-11-01T08:00:00Z"
+  },
+  "lifestyle": {
+   "id": "00000000-0000-4000-8100-000000000026",
+   "profile_id": "00000000-0000-4000-8000-000000000026",
+   "sleep_schedule": "Night owl",
+   "cleanliness": "Moderate",
+   "cooking": "Occasional",
+   "food_preference": "Any",
+   "noise_tolerance": "Moderate",
+   "smoking": false,
+   "drinking": true,
+   "pets": false,
+   "guests": true,
+   "parties": false,
+   "tags": [
+    "Debating",
+    "Throwball",
+    "Thrillers"
+   ],
+   "created_at": "2026-11-01T08:00:00Z",
+   "updated_at": "2026-11-01T08:00:00Z"
+  },
+  "prompts": [
+   {
+    "question": "A normal weeknight for me",
+    "answer": "A case study, a call from Amma, a second dinner."
+   },
+   {
+    "question": "A flat dealbreaker for me",
+    "answer": "Finishing the coffee powder in silence."
+   },
+   {
+    "question": "The chore I'll always do",
+    "answer": "Dusting, while losing an argument on the phone."
+   }
+  ]
+ },
+ {
+  "profile": {
+   "id": "00000000-0000-4000-8000-000000000027",
+   "email": null,
+   "name": "Farhan Qureshi",
+   "age": 24,
+   "gender": "male",
+   "profession": "Game Developer",
+   "company": "Indie studio",
+   "city": "Pune",
+   "locality": "Wakad",
+   "budget": 16500,
+   "move_in_date": "2027-01-11",
+   "about": "Two monitors, one very round hamster, and a spare room since my cousin got married. I am building a game where you are the landlord. You lose.",
+   "image_url": "/demo-avatars/27.svg",
+   "photos": [
+    "/demo-avatars/27.svg"
+   ],
+   "interests": [
+    "Pixel art",
+    "Table tennis",
+    "Ramen"
+   ],
+   "has_room": true,
+   "role_mode": "host",
+   "phone": null,
+   "date_of_birth": null,
+   "is_verified": false,
+   "identity_verified": false,
+   "verification_submitted": false,
+   "onboarding_completed": true,
+   "created_at": "2026-11-01T08:00:00Z",
+   "updated_at": "2026-11-01T08:00:00Z",
+   "face_verification_status": "verified",
+   "face_verified_at": "2026-11-01T08:00:00Z"
+  },
+  "lifestyle": {
+   "id": "00000000-0000-4000-8100-000000000027",
+   "profile_id": "00000000-0000-4000-8000-000000000027",
+   "sleep_schedule": "Night owl",
+   "cleanliness": "Moderate",
+   "cooking": "Rarely",
+   "food_preference": "Non-veg",
+   "noise_tolerance": "Moderate",
+   "smoking": false,
+   "drinking": false,
+   "pets": true,
+   "guests": true,
+   "parties": false,
+   "tags": [
+    "Pixel art",
+    "Table tennis",
+    "Ramen"
+   ],
+   "created_at": "2026-11-01T08:00:00Z",
+   "updated_at": "2026-11-01T08:00:00Z"
+  },
+  "prompts": [
+   {
+    "question": "You should know that I",
+    "answer": "will ask you to playtest at odd hours."
+   },
+   {
+    "question": "The chore I'll always do",
+    "answer": "Assembling furniture without the manual."
+   },
+   {
+    "question": "We'll get along if",
+    "answer": "you are fine with a hamster called Boss Level."
+   }
+  ]
+ },
+ {
+  "profile": {
+   "id": "00000000-0000-4000-8000-000000000028",
+   "email": null,
+   "name": "Shruti Agarwal",
+   "age": 26,
+   "gender": "female",
+   "profession": "Consultant",
+   "company": "Strategy firm",
+   "city": "Pune",
+   "locality": "Kharadi",
+   "budget": 28000,
+   "move_in_date": "2027-02-15",
+   "about": "Away at client sites Monday to Thursday, so you basically get a flat to yourself at half price. On Fridays I return with airport chocolate.",
+   "image_url": "/demo-avatars/28.svg",
+   "photos": [
+    "/demo-avatars/28.svg"
+   ],
+   "interests": [
+    "Travel",
+    "Pilates",
+    "Crosswords"
+   ],
+   "has_room": false,
+   "role_mode": "seeker",
+   "phone": null,
+   "date_of_birth": null,
+   "is_verified": false,
+   "identity_verified": false,
+   "verification_submitted": false,
+   "onboarding_completed": true,
+   "created_at": "2026-11-01T08:00:00Z",
+   "updated_at": "2026-11-01T08:00:00Z",
+   "face_verification_status": "verified",
+   "face_verified_at": "2026-11-01T08:00:00Z"
+  },
+  "lifestyle": {
+   "id": "00000000-0000-4000-8100-000000000028",
+   "profile_id": "00000000-0000-4000-8000-000000000028",
+   "sleep_schedule": "Regular",
+   "cleanliness": "Neat",
+   "cooking": "Rarely",
+   "food_preference": "Vegetarian",
+   "noise_tolerance": "Quiet",
+   "smoking": false,
+   "drinking": true,
+   "pets": false,
+   "guests": false,
+   "parties": false,
+   "tags": [
+    "Travel",
+    "Pilates",
+    "Crosswords"
+   ],
+   "created_at": "2026-11-01T08:00:00Z",
+   "updated_at": "2026-11-01T08:00:00Z"
+  },
+  "prompts": [
+   {
+    "question": "My Sunday morning looks like",
+    "answer": "Crossword, Pilates, aggressively unpacking a suitcase."
+   },
+   {
+    "question": "The chore I'll always do",
+    "answer": "Booking the deep clean every month."
+   },
+   {
+    "question": "A flat dealbreaker for me",
+    "answer": "Someone else's hair in the drain."
+   }
+  ]
+ },
+ {
+  "profile": {
+   "id": "00000000-0000-4000-8000-000000000029",
+   "email": null,
+   "name": "Tenzin Dorjee",
+   "age": 27,
+   "gender": "male",
+   "profession": "Outdoor Instructor",
+   "company": "Adventure company",
+   "city": "Pune",
+   "locality": "Pashan",
+   "budget": 13500,
+   "move_in_date": "2027-01-09",
+   "about": "From Dharamshala, now teaching people to trust ropes. I keep very few things, and most of them are drying on the balcony after a trek.",
+   "image_url": "/demo-avatars/29.svg",
+   "photos": [
+    "/demo-avatars/29.svg"
+   ],
+   "interests": [
+    "Climbing",
+    "Momos",
+    "Photography"
+   ],
+   "has_room": false,
+   "role_mode": "seeker",
+   "phone": null,
+   "date_of_birth": null,
+   "is_verified": false,
+   "identity_verified": false,
+   "verification_submitted": false,
+   "onboarding_completed": true,
+   "created_at": "2026-11-01T08:00:00Z",
+   "updated_at": "2026-11-01T08:00:00Z",
+   "face_verification_status": "verified",
+   "face_verified_at": "2026-11-01T08:00:00Z"
+  },
+  "lifestyle": {
+   "id": "00000000-0000-4000-8100-000000000029",
+   "profile_id": "00000000-0000-4000-8000-000000000029",
+   "sleep_schedule": "Early bird",
+   "cleanliness": "Neat",
+   "cooking": "Regular",
+   "food_preference": "Non-veg",
+   "noise_tolerance": "Quiet",
+   "smoking": false,
+   "drinking": false,
+   "pets": false,
+   "guests": true,
+   "parties": false,
+   "tags": [
+    "Climbing",
+    "Momos",
+    "Photography"
+   ],
+   "created_at": "2026-11-01T08:00:00Z",
+   "updated_at": "2026-11-01T08:00:00Z"
+  },
+  "prompts": [
+   {
+    "question": "A normal weeknight for me",
+    "answer": "Climbing wall, thukpa, asleep by half past nine."
+   },
+   {
+    "question": "The chore I'll always do",
+    "answer": "Mopping. It counts as a warm-up."
+   },
+   {
+    "question": "You should know that I",
+    "answer": "fold momos faster than you can eat them."
+   }
+  ]
+ },
+ {
+  "profile": {
+   "id": "00000000-0000-4000-8000-000000000030",
+   "email": null,
+   "name": "Aditi Bhosale",
+   "age": 31,
+   "gender": "female",
+   "profession": "Dentist",
+   "company": "Own clinic",
+   "city": "Pune",
+   "locality": "Kothrud",
+   "budget": 20500,
+   "move_in_date": "2027-02-20",
+   "about": "My sister moved to Canada and left behind a sunny room and an exercise bike. Free toothbrushes for life, plus unsolicited advice about cola.",
+   "image_url": "/demo-avatars/30.svg",
+   "photos": [
+    "/demo-avatars/30.svg"
+   ],
+   "interests": [
+    "Classic scooters",
+    "Cooking shows",
+    "Badminton"
+   ],
+   "has_room": true,
+   "role_mode": "host",
+   "phone": null,
+   "date_of_birth": null,
+   "is_verified": false,
+   "identity_verified": false,
+   "verification_submitted": false,
+   "onboarding_completed": true,
+   "created_at": "2026-11-01T08:00:00Z",
+   "updated_at": "2026-11-01T08:00:00Z",
+   "face_verification_status": "verified",
+   "face_verified_at": "2026-11-01T08:00:00Z"
+  },
+  "lifestyle": {
+   "id": "00000000-0000-4000-8100-000000000030",
+   "profile_id": "00000000-0000-4000-8000-000000000030",
+   "sleep_schedule": "Regular",
+   "cleanliness": "Neat",
+   "cooking": "Occasional",
+   "food_preference": "Non-veg",
+   "noise_tolerance": "Moderate",
+   "smoking": false,
+   "drinking": true,
+   "pets": false,
+   "guests": true,
+   "parties": false,
+   "tags": [
+    "Classic scooters",
+    "Cooking shows",
+    "Badminton"
+   ],
+   "created_at": "2026-11-01T08:00:00Z",
+   "updated_at": "2026-11-01T08:00:00Z"
+  },
+  "prompts": [
+   {
+    "question": "My one house rule",
+    "answer": "Rinse the mug when you are done. Just rinse it."
+   },
+   {
+    "question": "You'll always find in my fridge",
+    "answer": "Solkadhi and cold coffee."
+   },
+   {
+    "question": "We'll get along if",
+    "answer": "you can laugh at terrible tooth jokes."
+   }
+  ]
+ },
+ {
+  "profile": {
+   "id": "00000000-0000-4000-8000-000000000031",
+   "email": null,
+   "name": "Kiran Das",
+   "age": 25,
+   "gender": "non-binary",
+   "profession": "Social Worker",
+   "company": "Education NGO",
+   "city": "Pune",
+   "locality": "Sadashiv Peth",
+   "budget": 9500,
+   "move_in_date": "2026-12-26",
+   "about": "They/them. I run after-school classes and cycle everywhere. Hoping for a warm, queer-friendly home where people share food and tell the truth.",
+   "image_url": "/demo-avatars/31.svg",
+   "photos": [
+    "/demo-avatars/31.svg"
+   ],
+   "interests": [
+    "Community theatre",
+    "Zines",
+    "Cycling"
+   ],
+   "has_room": false,
+   "role_mode": "seeker",
+   "phone": null,
+   "date_of_birth": null,
+   "is_verified": false,
+   "identity_verified": false,
+   "verification_submitted": false,
+   "onboarding_completed": true,
+   "created_at": "2026-11-01T08:00:00Z",
+   "updated_at": "2026-11-01T08:00:00Z",
+   "face_verification_status": "verified",
+   "face_verified_at": "2026-11-01T08:00:00Z"
+  },
+  "lifestyle": {
+   "id": "00000000-0000-4000-8100-000000000031",
+   "profile_id": "00000000-0000-4000-8000-000000000031",
+   "sleep_schedule": "Regular",
+   "cleanliness": "Moderate",
+   "cooking": "Regular",
+   "food_preference": "Vegan",
+   "noise_tolerance": "Moderate",
+   "smoking": false,
+   "drinking": false,
+   "pets": true,
+   "guests": true,
+   "parties": false,
+   "tags": [
+    "Community theatre",
+    "Zines",
+    "Cycling"
+   ],
+   "created_at": "2026-11-01T08:00:00Z",
+   "updated_at": "2026-11-01T08:00:00Z"
+  },
+  "prompts": [
+   {
+    "question": "We'll get along if",
+    "answer": "you treat home as something we build together."
+   },
+   {
+    "question": "The chore I'll always do",
+    "answer": "Cooking dal for everyone on Mondays."
+   },
+   {
+    "question": "A flat dealbreaker for me",
+    "answer": "Unkind jokes, even \"harmless\" ones."
+   }
+  ]
+ },
+ {
+  "profile": {
+   "id": "00000000-0000-4000-8000-000000000032",
+   "email": null,
+   "name": "Varun Malhotra",
+   "age": 30,
+   "gender": "male",
+   "profession": "Sales Manager",
+   "company": "Medical devices firm",
+   "city": "Pune",
+   "locality": "Magarpatta",
+   "budget": 26000,
+   "move_in_date": "2027-01-30",
+   "about": "Delhi volume, Pune weather. The living room has a projector for race weekends. Looking for someone who wants a social flat and owns earplugs.",
+   "image_url": "/demo-avatars/32.svg",
+   "photos": [
+    "/demo-avatars/32.svg"
+   ],
+   "interests": [
+    "Golf",
+    "F1",
+    "Barbecue"
+   ],
+   "has_room": true,
+   "role_mode": "host",
+   "phone": null,
+   "date_of_birth": null,
+   "is_verified": false,
+   "identity_verified": false,
+   "verification_submitted": false,
+   "onboarding_completed": true,
+   "created_at": "2026-11-01T08:00:00Z",
+   "updated_at": "2026-11-01T08:00:00Z",
+   "face_verification_status": "verified",
+   "face_verified_at": "2026-11-01T08:00:00Z"
+  },
+  "lifestyle": {
+   "id": "00000000-0000-4000-8100-000000000032",
+   "profile_id": "00000000-0000-4000-8000-000000000032",
+   "sleep_schedule": "Regular",
+   "cleanliness": "Relaxed",
+   "cooking": "Rarely",
+   "food_preference": "Non-veg",
+   "noise_tolerance": "Lively",
+   "smoking": true,
+   "drinking": true,
+   "pets": false,
+   "guests": true,
+   "parties": true,
+   "tags": [
+    "Golf",
+    "F1",
+    "Barbecue"
+   ],
+   "created_at": "2026-11-01T08:00:00Z",
+   "updated_at": "2026-11-01T08:00:00Z"
+  },
+  "prompts": [
+   {
+    "question": "My Sunday morning looks like",
+    "answer": "Recovering, then marinating things."
+   },
+   {
+    "question": "You should know that I",
+    "answer": "talk to delivery agents for ten minutes."
+   },
+   {
+    "question": "The chore I'll always do",
+    "answer": "Hosting. I do all the clearing up after."
+   }
+  ]
+ },
+ {
+  "profile": {
+   "id": "00000000-0000-4000-8000-000000000033",
+   "email": null,
+   "name": "Mridula Saikia",
+   "age": 24,
+   "gender": "female",
+   "profession": "Journalist",
+   "company": "Digital newsroom",
+   "city": "Pune",
+   "locality": "Deccan",
+   "budget": 14000,
+   "move_in_date": "2027-01-14",
+   "about": "From Jorhat, so I take tea personally. I cover city news, quit smoking every Monday, and would love a Deccan flat within walking distance of everything.",
+   "image_url": "/demo-avatars/33.svg",
+   "photos": [
+    "/demo-avatars/33.svg"
+   ],
+   "interests": [
+    "Tea",
+    "Long reads",
+    "Folk music"
+   ],
+   "has_room": false,
+   "role_mode": "seeker",
+   "phone": null,
+   "date_of_birth": null,
+   "is_verified": false,
+   "identity_verified": false,
+   "verification_submitted": false,
+   "onboarding_completed": true,
+   "created_at": "2026-11-01T08:00:00Z",
+   "updated_at": "2026-11-01T08:00:00Z",
+   "face_verification_status": "verified",
+   "face_verified_at": "2026-11-01T08:00:00Z"
+  },
+  "lifestyle": {
+   "id": "00000000-0000-4000-8100-000000000033",
+   "profile_id": "00000000-0000-4000-8000-000000000033",
+   "sleep_schedule": "Night owl",
+   "cleanliness": "Moderate",
+   "cooking": "Regular",
+   "food_preference": "Non-veg",
+   "noise_tolerance": "Moderate",
+   "smoking": true,
+   "drinking": false,
+   "pets": false,
+   "guests": true,
+   "parties": false,
+   "tags": [
+    "Tea",
+    "Long reads",
+    "Folk music"
+   ],
+   "created_at": "2026-11-01T08:00:00Z",
+   "updated_at": "2026-11-01T08:00:00Z"
+  },
+  "prompts": [
+   {
+    "question": "You'll always find in my fridge",
+    "answer": "Bamboo shoot pickle. You have been warned."
+   },
+   {
+    "question": "A normal weeknight for me",
+    "answer": "Chasing one quote until eleven."
+   },
+   {
+    "question": "A flat dealbreaker for me",
+    "answer": "Tea bags."
+   }
+  ]
+ },
+ {
+  "profile": {
+   "id": "00000000-0000-4000-8000-000000000034",
+   "email": null,
+   "name": "Yash Gaikwad",
+   "age": 23,
+   "gender": "male",
+   "profession": "Fitness Coach",
+   "company": "Neighbourhood gym",
+   "city": "Pune",
+   "locality": "Pimpri",
+   "budget": 10500,
+   "move_in_date": "2026-12-19",
+   "about": "My first client is at 5:30 am, so I tiptoe like a professional. The free room is small but the rent is too, and eggs are bought by the crate.",
+   "image_url": "/demo-avatars/34.svg",
+   "photos": [
+    "/demo-avatars/34.svg"
+   ],
+   "interests": [
+    "Kabaddi",
+    "Meal prep",
+    "Dance reels"
+   ],
+   "has_room": true,
+   "role_mode": "host",
+   "phone": null,
+   "date_of_birth": null,
+   "is_verified": false,
+   "identity_verified": false,
+   "verification_submitted": false,
+   "onboarding_completed": true,
+   "created_at": "2026-11-01T08:00:00Z",
+   "updated_at": "2026-11-01T08:00:00Z",
+   "face_verification_status": "verified",
+   "face_verified_at": "2026-11-01T08:00:00Z"
+  },
+  "lifestyle": {
+   "id": "00000000-0000-4000-8100-000000000034",
+   "profile_id": "00000000-0000-4000-8000-000000000034",
+   "sleep_schedule": "Early bird",
+   "cleanliness": "Moderate",
+   "cooking": "Regular",
+   "food_preference": "Non-veg",
+   "noise_tolerance": "Moderate",
+   "smoking": false,
+   "drinking": false,
+   "pets": false,
+   "guests": true,
+   "parties": false,
+   "tags": [
+    "Kabaddi",
+    "Meal prep",
+    "Dance reels"
+   ],
+   "created_at": "2026-11-01T08:00:00Z",
+   "updated_at": "2026-11-01T08:00:00Z"
+  },
+  "prompts": [
+   {
+    "question": "You'll always find in my fridge",
+    "answer": "Forty eggs and one lonely cucumber."
+   },
+   {
+    "question": "The chore I'll always do",
+    "answer": "Carrying the water cans up."
+   },
+   {
+    "question": "We'll get along if",
+    "answer": "you can handle a motivational speech before breakfast."
+   }
+  ]
+ },
+ {
+  "profile": {
+   "id": "00000000-0000-4000-8000-000000000035",
+   "email": null,
+   "name": "Prerna Jain",
+   "age": 28,
+   "gender": "female",
+   "profession": "Jewellery Designer",
+   "company": "Own label",
+   "city": "Pune",
+   "locality": "Bibwewadi",
+   "budget": 16000,
+   "move_in_date": "2027-02-12",
+   "about": "Jain kitchen, so no onion, garlic or root vegetables at home. If that sounds easy to you, I promise the food is better than you imagine.",
+   "image_url": "/demo-avatars/35.svg",
+   "photos": [
+    "/demo-avatars/35.svg"
+   ],
+   "interests": [
+    "Gemstones",
+    "Meditation",
+    "Rangoli"
+   ],
+   "has_room": false,
+   "role_mode": "seeker",
+   "phone": null,
+   "date_of_birth": null,
+   "is_verified": false,
+   "identity_verified": false,
+   "verification_submitted": false,
+   "onboarding_completed": true,
+   "created_at": "2026-11-01T08:00:00Z",
+   "updated_at": "2026-11-01T08:00:00Z",
+   "face_verification_status": "verified",
+   "face_verified_at": "2026-11-01T08:00:00Z"
+  },
+  "lifestyle": {
+   "id": "00000000-0000-4000-8100-000000000035",
+   "profile_id": "00000000-0000-4000-8000-000000000035",
+   "sleep_schedule": "Early bird",
+   "cleanliness": "Neat",
+   "cooking": "Regular",
+   "food_preference": "Vegetarian",
+   "noise_tolerance": "Quiet",
+   "smoking": false,
+   "drinking": false,
+   "pets": false,
+   "guests": false,
+   "parties": false,
+   "tags": [
+    "Gemstones",
+    "Meditation",
+    "Rangoli"
+   ],
+   "created_at": "2026-11-01T08:00:00Z",
+   "updated_at": "2026-11-01T08:00:00Z"
+  },
+  "prompts": [
+   {
+    "question": "My one house rule",
+    "answer": "Only vegetarian food in the kitchen."
+   },
+   {
+    "question": "My Sunday morning looks like",
+    "answer": "Temple, sketchbook, a very long lunch."
+   },
+   {
+    "question": "You should know that I",
+    "answer": "can spot a fake emerald across a room."
+   }
+  ]
+ },
+ {
+  "profile": {
+   "id": "00000000-0000-4000-8000-000000000036",
+   "email": null,
+   "name": "Abhishek Kumar",
+   "age": 26,
+   "gender": "male",
+   "profession": "UPSC Aspirant and Tutor",
+   "company": "Coaching centre",
+   "city": "Pune",
+   "locality": "Sadashiv Peth",
+   "budget": 8000,
+   "move_in_date": "2026-12-12",
+   "about": "Patna to the Peths, second attempt in progress. My day runs on a timetable stuck to the wall. I need a table, a fan and very little drama.",
+   "image_url": "/demo-avatars/36.svg",
+   "photos": [
+    "/demo-avatars/36.svg"
+   ],
+   "interests": [
+    "History",
+    "Newspapers",
+    "Litti chokha"
+   ],
+   "has_room": false,
+   "role_mode": "seeker",
+   "phone": null,
+   "date_of_birth": null,
+   "is_verified": false,
+   "identity_verified": false,
+   "verification_submitted": false,
+   "onboarding_completed": true,
+   "created_at": "2026-11-01T08:00:00Z",
+   "updated_at": "2026-11-01T08:00:00Z",
+   "face_verification_status": "verified",
+   "face_verified_at": "2026-11-01T08:00:00Z"
+  },
+  "lifestyle": {
+   "id": "00000000-0000-4000-8100-000000000036",
+   "profile_id": "00000000-0000-4000-8000-000000000036",
+   "sleep_schedule": "Early bird",
+   "cleanliness": "Moderate",
+   "cooking": "Regular",
+   "food_preference": "Any",
+   "noise_tolerance": "Quiet",
+   "smoking": false,
+   "drinking": false,
+   "pets": false,
+   "guests": false,
+   "parties": false,
+   "tags": [
+    "History",
+    "Newspapers",
+    "Litti chokha"
+   ],
+   "created_at": "2026-11-01T08:00:00Z",
+   "updated_at": "2026-11-01T08:00:00Z"
+  },
+  "prompts": [
+   {
+    "question": "A normal weeknight for me",
+    "answer": "Polity notes, dinner, more polity notes."
+   },
+   {
+    "question": "The chore I'll always do",
+    "answer": "Cooking khichdi on days nobody can think."
+   },
+   {
+    "question": "A flat dealbreaker for me",
+    "answer": "TV on full volume during revision."
+   }
+  ]
+ },
+ {
+  "profile": {
+   "id": "00000000-0000-4000-8000-000000000037",
+   "email": null,
+   "name": "Simran Kaur",
+   "age": 27,
+   "gender": "female",
+   "profession": "Air Traffic Trainee",
+   "company": "Aviation authority",
+   "city": "Pune",
+   "locality": "Lohegaon",
+   "budget": 17500,
+   "move_in_date": "2027-01-16",
+   "about": "I can name aircraft by engine noise, handy since the flat is near the airport. One room free, rooftop views of every landing, one indie dog.",
+   "image_url": "/demo-avatars/37.svg",
+   "photos": [
+    "/demo-avatars/37.svg"
+   ],
+   "interests": [
+    "Planes",
+    "Bhangra",
+    "Dogs"
+   ],
+   "has_room": true,
+   "role_mode": "host",
+   "phone": null,
+   "date_of_birth": null,
+   "is_verified": false,
+   "identity_verified": false,
+   "verification_submitted": false,
+   "onboarding_completed": true,
+   "created_at": "2026-11-01T08:00:00Z",
+   "updated_at": "2026-11-01T08:00:00Z",
+   "face_verification_status": "verified",
+   "face_verified_at": "2026-11-01T08:00:00Z"
+  },
+  "lifestyle": {
+   "id": "00000000-0000-4000-8100-000000000037",
+   "profile_id": "00000000-0000-4000-8000-000000000037",
+   "sleep_schedule": "Regular",
+   "cleanliness": "Neat",
+   "cooking": "Occasional",
+   "food_preference": "Any",
+   "noise_tolerance": "Moderate",
+   "smoking": false,
+   "drinking": false,
+   "pets": true,
+   "guests": true,
+   "parties": false,
+   "tags": [
+    "Planes",
+    "Bhangra",
+    "Dogs"
+   ],
+   "created_at": "2026-11-01T08:00:00Z",
+   "updated_at": "2026-11-01T08:00:00Z"
+  },
+  "prompts": [
+   {
+    "question": "You should know that I",
+    "answer": "wave at planes. Every time."
+   },
+   {
+    "question": "The chore I'll always do",
+    "answer": "Keeping a shared calendar nobody asked for."
+   },
+   {
+    "question": "A flat dealbreaker for me",
+    "answer": "Feeding chocolate to the dog."
+   }
+  ]
+ },
+ {
+  "profile": {
+   "id": "00000000-0000-4000-8000-000000000038",
+   "email": null,
+   "name": "Rahul Menon",
+   "age": 32,
+   "gender": "male",
+   "profession": "Cardiology Resident",
+   "company": "Teaching hospital",
+   "city": "Pune",
+   "locality": "Camp",
+   "budget": 22500,
+   "move_in_date": "2027-02-25",
+   "about": "Thirty-hour shifts mean I am less a flatmate and more a rumour. I pay in advance, make no mess, and will check your blood pressure for free.",
+   "image_url": "/demo-avatars/38.svg",
+   "photos": [
+    "/demo-avatars/38.svg"
+   ],
+   "interests": [
+    "Chess",
+    "Sleep",
+    "Crime novels"
+   ],
+   "has_room": false,
+   "role_mode": "seeker",
+   "phone": null,
+   "date_of_birth": null,
+   "is_verified": false,
+   "identity_verified": false,
+   "verification_submitted": false,
+   "onboarding_completed": true,
+   "created_at": "2026-11-01T08:00:00Z",
+   "updated_at": "2026-11-01T08:00:00Z",
+   "face_verification_status": "verified",
+   "face_verified_at": "2026-11-01T08:00:00Z"
+  },
+  "lifestyle": {
+   "id": "00000000-0000-4000-8100-000000000038",
+   "profile_id": "00000000-0000-4000-8000-000000000038",
+   "sleep_schedule": "Regular",
+   "cleanliness": "Moderate",
+   "cooking": "Rarely",
+   "food_preference": "Non-veg",
+   "noise_tolerance": "Quiet",
+   "smoking": false,
+   "drinking": true,
+   "pets": false,
+   "guests": false,
+   "parties": false,
+   "tags": [
+    "Chess",
+    "Sleep",
+    "Crime novels"
+   ],
+   "created_at": "2026-11-01T08:00:00Z",
+   "updated_at": "2026-11-01T08:00:00Z"
+  },
+  "prompts": [
+   {
+    "question": "My Sunday morning looks like",
+    "answer": "On call. If not, unconscious."
+   },
+   {
+    "question": "We'll get along if",
+    "answer": "you enjoy having a flat to yourself."
+   },
+   {
+    "question": "You'll always find in my fridge",
+    "answer": "A single tub of curd and hope."
+   }
+  ]
+ },
+ {
+  "profile": {
+   "id": "00000000-0000-4000-8000-000000000039",
+   "email": null,
+   "name": "Neha Rathore",
+   "age": 25,
+   "gender": "female",
+   "profession": "Wedding Planner",
+   "company": "Events company",
+   "city": "Pune",
+   "locality": "Undri",
+   "budget": 15000,
+   "move_in_date": "2027-03-10",
+   "about": "From Udaipur, so weddings were unavoidable. December to February I am barely home; after that I am planning your birthday whether you like it or not.",
+   "image_url": "/demo-avatars/39.svg",
+   "photos": [
+    "/demo-avatars/39.svg"
+   ],
+   "interests": [
+    "Flowers",
+    "Ghoomar",
+    "Karaoke"
+   ],
+   "has_room": false,
+   "role_mode": "seeker",
+   "phone": null,
+   "date_of_birth": null,
+   "is_verified": false,
+   "identity_verified": false,
+   "verification_submitted": false,
+   "onboarding_completed": true,
+   "created_at": "2026-11-01T08:00:00Z",
+   "updated_at": "2026-11-01T08:00:00Z",
+   "face_verification_status": "verified",
+   "face_verified_at": "2026-11-01T08:00:00Z"
+  },
+  "lifestyle": {
+   "id": "00000000-0000-4000-8100-000000000039",
+   "profile_id": "00000000-0000-4000-8000-000000000039",
+   "sleep_schedule": "Night owl",
+   "cleanliness": "Moderate",
+   "cooking": "Occasional",
+   "food_preference": "Vegetarian",
+   "noise_tolerance": "Lively",
+   "smoking": false,
+   "drinking": true,
+   "pets": false,
+   "guests": true,
+   "parties": true,
+   "tags": [
+    "Flowers",
+    "Ghoomar",
+    "Karaoke"
+   ],
+   "created_at": "2026-11-01T08:00:00Z",
+   "updated_at": "2026-11-01T08:00:00Z"
+  },
+  "prompts": [
+   {
+    "question": "The chore I'll always do",
+    "answer": "Fresh flowers on the table every week."
+   },
+   {
+    "question": "A normal weeknight for me",
+    "answer": "Negotiating with a tent supplier in three languages."
+   },
+   {
+    "question": "You should know that I",
+    "answer": "cry at strangers' vows."
+   }
+  ]
+ },
+ {
+  "profile": {
+   "id": "00000000-0000-4000-8000-000000000040",
+   "email": null,
+   "name": "Samuel Lyngdoh",
+   "age": 29,
+   "gender": "male",
+   "profession": "Music Teacher",
+   "company": "International school",
+   "city": "Pune",
+   "locality": "Undri",
+   "budget": 18000,
+   "move_in_date": "2027-01-21",
+   "about": "Shillong raised me on rock concerts and rain. The flat has a piano, and the room next to it is free, so a love of scales would help.",
+   "image_url": "/demo-avatars/40.svg",
+   "photos": [
+    "/demo-avatars/40.svg"
+   ],
+   "interests": [
+    "Choirs",
+    "Blues",
+    "Pork curry"
+   ],
+   "has_room": true,
+   "role_mode": "host",
+   "phone": null,
+   "date_of_birth": null,
+   "is_verified": false,
+   "identity_verified": false,
+   "verification_submitted": false,
+   "onboarding_completed": true,
+   "created_at": "2026-11-01T08:00:00Z",
+   "updated_at": "2026-11-01T08:00:00Z",
+   "face_verification_status": "verified",
+   "face_verified_at": "2026-11-01T08:00:00Z"
+  },
+  "lifestyle": {
+   "id": "00000000-0000-4000-8100-000000000040",
+   "profile_id": "00000000-0000-4000-8000-000000000040",
+   "sleep_schedule": "Regular",
+   "cleanliness": "Neat",
+   "cooking": "Regular",
+   "food_preference": "Non-veg",
+   "noise_tolerance": "Lively",
+   "smoking": false,
+   "drinking": true,
+   "pets": true,
+   "guests": true,
+   "parties": false,
+   "tags": [
+    "Choirs",
+    "Blues",
+    "Pork curry"
+   ],
+   "created_at": "2026-11-01T08:00:00Z",
+   "updated_at": "2026-11-01T08:00:00Z"
+  },
+  "prompts": [
+   {
+    "question": "My Sunday morning looks like",
+    "answer": "Choir, then a pot of jadoh for the building."
+   },
+   {
+    "question": "My one house rule",
+    "answer": "Piano stops at nine. No exceptions, even for me."
+   },
+   {
+    "question": "We'll get along if",
+    "answer": "you hum without noticing."
+   }
+  ]
+ },
+ {
+  "profile": {
+   "id": "00000000-0000-4000-8000-000000000041",
+   "email": null,
+   "name": "Gayatri Mishra",
+   "age": 30,
+   "gender": "female",
+   "profession": "Assistant Professor",
+   "company": "Social sciences college",
+   "city": "Pune",
+   "locality": "Deccan",
+   "budget": 19000,
+   "move_in_date": "2027-02-18",
+   "about": "Bhubaneswar by birth, buried in books by choice. The mess is paper, never plates. I want a flatmate who will argue about films over dinner.",
+   "image_url": "/demo-avatars/41.svg",
+   "photos": [
+    "/demo-avatars/41.svg"
+   ],
+   "interests": [
+    "Economic history",
+    "Odissi",
+    "Fish curry"
+   ],
+   "has_room": false,
+   "role_mode": "seeker",
+   "phone": null,
+   "date_of_birth": null,
+   "is_verified": false,
+   "identity_verified": false,
+   "verification_submitted": false,
+   "onboarding_completed": true,
+   "created_at": "2026-11-01T08:00:00Z",
+   "updated_at": "2026-11-01T08:00:00Z",
+   "face_verification_status": "verified",
+   "face_verified_at": "2026-11-01T08:00:00Z"
+  },
+  "lifestyle": {
+   "id": "00000000-0000-4000-8100-000000000041",
+   "profile_id": "00000000-0000-4000-8000-000000000041",
+   "sleep_schedule": "Early bird",
+   "cleanliness": "Relaxed",
+   "cooking": "Regular",
+   "food_preference": "Non-veg",
+   "noise_tolerance": "Quiet",
+   "smoking": false,
+   "drinking": false,
+   "pets": true,
+   "guests": true,
+   "parties": false,
+   "tags": [
+    "Economic history",
+    "Odissi",
+    "Fish curry"
+   ],
+   "created_at": "2026-11-01T08:00:00Z",
+   "updated_at": "2026-11-01T08:00:00Z"
+  },
+  "prompts": [
+   {
+    "question": "You should know that I",
+    "answer": "own eleven hundred books and one good chair."
+   },
+   {
+    "question": "The chore I'll always do",
+    "answer": "All the cooking, if you do all the washing."
+   },
+   {
+    "question": "A flat dealbreaker for me",
+    "answer": "Borrowing a book and folding the corners."
+   }
+  ]
+ },
+ {
+  "profile": {
+   "id": "00000000-0000-4000-8000-000000000042",
+   "email": null,
+   "name": "Om Jadhav",
+   "age": 20,
+   "gender": "male",
+   "profession": "Commerce Student",
+   "company": "Arts and commerce college",
+   "city": "Pune",
+   "locality": "Karve Nagar",
+   "budget": 8500,
+   "move_in_date": "2027-01-07",
+   "about": "From Satara, living away from home for the first time. My mother will phone you. She sends laddoos every month, so it is a fair trade.",
+   "image_url": "/demo-avatars/42.svg",
+   "photos": [
+    "/demo-avatars/42.svg"
+   ],
+   "interests": [
+    "Dhol-tasha",
+    "Cricket",
+    "Stock market memes"
+   ],
+   "has_room": false,
+   "role_mode": "seeker",
+   "phone": null,
+   "date_of_birth": null,
+   "is_verified": false,
+   "identity_verified": false,
+   "verification_submitted": false,
+   "onboarding_completed": true,
+   "created_at": "2026-11-01T08:00:00Z",
+   "updated_at": "2026-11-01T08:00:00Z",
+   "face_verification_status": "verified",
+   "face_verified_at": "2026-11-01T08:00:00Z"
+  },
+  "lifestyle": {
+   "id": "00000000-0000-4000-8100-000000000042",
+   "profile_id": "00000000-0000-4000-8000-000000000042",
+   "sleep_schedule": "Regular",
+   "cleanliness": "Moderate",
+   "cooking": "Rarely",
+   "food_preference": "Any",
+   "noise_tolerance": "Lively",
+   "smoking": false,
+   "drinking": false,
+   "pets": false,
+   "guests": true,
+   "parties": false,
+   "tags": [
+    "Dhol-tasha",
+    "Cricket",
+    "Stock market memes"
+   ],
+   "created_at": "2026-11-01T08:00:00Z",
+   "updated_at": "2026-11-01T08:00:00Z"
+  },
+  "prompts": [
+   {
+    "question": "My Sunday morning looks like",
+    "answer": "Cricket, then washing my whites and hoping."
+   },
+   {
+    "question": "We'll get along if",
+    "answer": "you can teach me to cook one thing properly."
+   },
+   {
+    "question": "The chore I'll always do",
+    "answer": "Dealing with the gas cylinder delivery."
+   }
+  ]
+ },
+ {
+  "profile": {
+   "id": "00000000-0000-4000-8000-000000000043",
+   "email": null,
+   "name": "Alisha D'Souza",
+   "age": 26,
+   "gender": "female",
+   "profession": "Marketing Manager",
+   "company": "Beverage brand",
+   "city": "Pune",
+   "locality": "Koregaon Park",
+   "budget": 31000,
+   "move_in_date": "2026-12-29",
+   "about": "Goan, so the flat has a hammock and the door is usually open. I need someone for the second bedroom who enjoys company on a weeknight.",
+   "image_url": "/demo-avatars/43.svg",
+   "photos": [
+    "/demo-avatars/43.svg"
+   ],
+   "interests": [
+    "Live music",
+    "Surfing",
+    "Cocktails"
+   ],
+   "has_room": true,
+   "role_mode": "host",
+   "phone": null,
+   "date_of_birth": null,
+   "is_verified": false,
+   "identity_verified": false,
+   "verification_submitted": false,
+   "onboarding_completed": true,
+   "created_at": "2026-11-01T08:00:00Z",
+   "updated_at": "2026-11-01T08:00:00Z",
+   "face_verification_status": "verified",
+   "face_verified_at": "2026-11-01T08:00:00Z"
+  },
+  "lifestyle": {
+   "id": "00000000-0000-4000-8100-000000000043",
+   "profile_id": "00000000-0000-4000-8000-000000000043",
+   "sleep_schedule": "Night owl",
+   "cleanliness": "Moderate",
+   "cooking": "Occasional",
+   "food_preference": "Non-veg",
+   "noise_tolerance": "Lively",
+   "smoking": true,
+   "drinking": true,
+   "pets": false,
+   "guests": true,
+   "parties": true,
+   "tags": [
+    "Live music",
+    "Surfing",
+    "Cocktails"
+   ],
+   "created_at": "2026-11-01T08:00:00Z",
+   "updated_at": "2026-11-01T08:00:00Z"
+  },
+  "prompts": [
+   {
+    "question": "You'll always find in my fridge",
+    "answer": "Chouriço, tonic water, seven hot sauces."
+   },
+   {
+    "question": "A flat dealbreaker for me",
+    "answer": "Passive-aggressive group chats."
+   },
+   {
+    "question": "A normal weeknight for me",
+    "answer": "A gig, or pretending I will skip the gig."
+   }
+  ]
+ },
+ {
+  "profile": {
+   "id": "00000000-0000-4000-8000-000000000044",
+   "email": null,
+   "name": "Parth Trivedi",
+   "age": 24,
+   "gender": "male",
+   "profession": "Cybersecurity Analyst",
+   "company": "Security consultancy",
+   "city": "Pune",
+   "locality": "Hinjawadi",
+   "budget": 17000,
+   "move_in_date": "2027-01-13",
+   "about": "My shift follows US hours, so I work while you sleep and the kettle is already hot when you wake. Your Wi-Fi password is too short, by the way.",
+   "image_url": "/demo-avatars/44.svg",
+   "photos": [
+    "/demo-avatars/44.svg"
+   ],
+   "interests": [
+    "Puzzles",
+    "Table tennis",
+    "Thepla"
+   ],
+   "has_room": false,
+   "role_mode": "seeker",
+   "phone": null,
+   "date_of_birth": null,
+   "is_verified": false,
+   "identity_verified": false,
+   "verification_submitted": false,
+   "onboarding_completed": true,
+   "created_at": "2026-11-01T08:00:00Z",
+   "updated_at": "2026-11-01T08:00:00Z",
+   "face_verification_status": "verified",
+   "face_verified_at": "2026-11-01T08:00:00Z"
+  },
+  "lifestyle": {
+   "id": "00000000-0000-4000-8100-000000000044",
+   "profile_id": "00000000-0000-4000-8000-000000000044",
+   "sleep_schedule": "Night owl",
+   "cleanliness": "Neat",
+   "cooking": "Occasional",
+   "food_preference": "Vegetarian",
+   "noise_tolerance": "Quiet",
+   "smoking": false,
+   "drinking": false,
+   "pets": false,
+   "guests": false,
+   "parties": false,
+   "tags": [
+    "Puzzles",
+    "Table tennis",
+    "Thepla"
+   ],
+   "created_at": "2026-11-01T08:00:00Z",
+   "updated_at": "2026-11-01T08:00:00Z"
+  },
+  "prompts": [
+   {
+    "question": "You should know that I",
+    "answer": "use a different password for everything, even the biscuit tin."
+   },
+   {
+    "question": "The chore I'll always do",
+    "answer": "Wiping down the stove every single night."
+   },
+   {
+    "question": "You'll always find in my fridge",
+    "answer": "Thepla from home, strictly rationed."
+   }
+  ]
+ },
+ {
+  "profile": {
+   "id": "00000000-0000-4000-8000-000000000045",
+   "email": null,
+   "name": "Bhavna Solanki",
+   "age": 29,
+   "gender": "female",
+   "profession": "Interior Stylist",
+   "company": "Home decor brand",
+   "city": "Pune",
+   "locality": "Balewadi",
+   "budget": 25500,
+   "move_in_date": "2027-02-08",
+   "about": "I can make a rented flat look owned using two lamps and a rug. Comes with a cat named Bandhani and a strict ban on plastic flowers.",
+   "image_url": "/demo-avatars/45.svg",
+   "photos": [
+    "/demo-avatars/45.svg"
+   ],
+   "interests": [
+    "Block printing",
+    "Flea markets",
+    "Cats"
+   ],
+   "has_room": false,
+   "role_mode": "seeker",
+   "phone": null,
+   "date_of_birth": null,
+   "is_verified": false,
+   "identity_verified": false,
+   "verification_submitted": false,
+   "onboarding_completed": true,
+   "created_at": "2026-11-01T08:00:00Z",
+   "updated_at": "2026-11-01T08:00:00Z",
+   "face_verification_status": "verified",
+   "face_verified_at": "2026-11-01T08:00:00Z"
+  },
+  "lifestyle": {
+   "id": "00000000-0000-4000-8100-000000000045",
+   "profile_id": "00000000-0000-4000-8000-000000000045",
+   "sleep_schedule": "Regular",
+   "cleanliness": "Neat",
+   "cooking": "Regular",
+   "food_preference": "Vegan",
+   "noise_tolerance": "Moderate",
+   "smoking": false,
+   "drinking": true,
+   "pets": true,
+   "guests": true,
+   "parties": false,
+   "tags": [
+    "Block printing",
+    "Flea markets",
+    "Cats"
+   ],
+   "created_at": "2026-11-01T08:00:00Z",
+   "updated_at": "2026-11-01T08:00:00Z"
+  },
+  "prompts": [
+   {
+    "question": "A flat dealbreaker for me",
+    "answer": "Plastic flowers. I mean it."
+   },
+   {
+    "question": "My Sunday morning looks like",
+    "answer": "Flea market by eight, regret over the heavy chair by ten."
+   },
+   {
+    "question": "The chore I'll always do",
+    "answer": "Changing the cushion covers with the season."
+   }
+  ]
+ },
+ {
+  "profile": {
+   "id": "00000000-0000-4000-8000-000000000046",
+   "email": null,
+   "name": "Lalrin Hmar",
+   "age": 23,
+   "gender": "non-binary",
+   "profession": "Barista",
+   "company": "Speciality cafe",
+   "city": "Pune",
+   "locality": "Viman Nagar",
+   "budget": 12500,
+   "move_in_date": "2027-01-17",
+   "about": "They/them, from Aizawl. I have a spare room, a hand grinder and a habit of making coffee for anyone who looks sad. Rent is split evenly.",
+   "image_url": "/demo-avatars/46.svg",
+   "photos": [
+    "/demo-avatars/46.svg"
+   ],
+   "interests": [
+    "Latte art",
+    "K-dramas",
+    "Skateboarding"
+   ],
+   "has_room": true,
+   "role_mode": "host",
+   "phone": null,
+   "date_of_birth": null,
+   "is_verified": false,
+   "identity_verified": false,
+   "verification_submitted": false,
+   "onboarding_completed": true,
+   "created_at": "2026-11-01T08:00:00Z",
+   "updated_at": "2026-11-01T08:00:00Z",
+   "face_verification_status": "verified",
+   "face_verified_at": "2026-11-01T08:00:00Z"
+  },
+  "lifestyle": {
+   "id": "00000000-0000-4000-8100-000000000046",
+   "profile_id": "00000000-0000-4000-8000-000000000046",
+   "sleep_schedule": "Regular",
+   "cleanliness": "Neat",
+   "cooking": "Occasional",
+   "food_preference": "Non-veg",
+   "noise_tolerance": "Moderate",
+   "smoking": false,
+   "drinking": false,
+   "pets": false,
+   "guests": true,
+   "parties": false,
+   "tags": [
+    "Latte art",
+    "K-dramas",
+    "Skateboarding"
+   ],
+   "created_at": "2026-11-01T08:00:00Z",
+   "updated_at": "2026-11-01T08:00:00Z"
+  },
+  "prompts": [
+   {
+    "question": "A normal weeknight for me",
+    "answer": "Closing shift, skateboard home, two episodes."
+   },
+   {
+    "question": "My one house rule",
+    "answer": "Tell me if you are upset. I will make coffee."
+   },
+   {
+    "question": "We'll get along if",
+    "answer": "you cry at K-dramas and admit it."
+   }
+  ]
+ },
+ {
+  "profile": {
+   "id": "00000000-0000-4000-8000-000000000047",
+   "email": null,
+   "name": "Gaurav Bisht",
+   "age": 31,
+   "gender": "male",
+   "profession": "Army Veteran, Security Lead",
+   "company": "Tech campus",
+   "city": "Pune",
+   "locality": "Wanowrie",
+   "budget": 23500,
+   "move_in_date": "2027-03-05",
+   "about": "Pahadi, punctual, and a better cook than I look. The bed is made by 5:45. I do not expect the same from you, though I will be quietly impressed.",
+   "image_url": "/demo-avatars/47.svg",
+   "photos": [
+    "/demo-avatars/47.svg"
+   ],
+   "interests": [
+    "Long walks",
+    "Military history",
+    "Dogs"
+   ],
+   "has_room": false,
+   "role_mode": "seeker",
+   "phone": null,
+   "date_of_birth": null,
+   "is_verified": false,
+   "identity_verified": false,
+   "verification_submitted": false,
+   "onboarding_completed": true,
+   "created_at": "2026-11-01T08:00:00Z",
+   "updated_at": "2026-11-01T08:00:00Z",
+   "face_verification_status": "verified",
+   "face_verified_at": "2026-11-01T08:00:00Z"
+  },
+  "lifestyle": {
+   "id": "00000000-0000-4000-8100-000000000047",
+   "profile_id": "00000000-0000-4000-8000-000000000047",
+   "sleep_schedule": "Early bird",
+   "cleanliness": "Neat",
+   "cooking": "Regular",
+   "food_preference": "Non-veg",
+   "noise_tolerance": "Quiet",
+   "smoking": false,
+   "drinking": true,
+   "pets": true,
+   "guests": false,
+   "parties": false,
+   "tags": [
+    "Long walks",
+    "Military history",
+    "Dogs"
+   ],
+   "created_at": "2026-11-01T08:00:00Z",
+   "updated_at": "2026-11-01T08:00:00Z"
+  },
+  "prompts": [
+   {
+    "question": "My Sunday morning looks like",
+    "answer": "Ten kilometres, a newspaper, aloo ke gutke."
+   },
+   {
+    "question": "The chore I'll always do",
+    "answer": "Ironing. Hand me your shirts."
+   },
+   {
+    "question": "A flat dealbreaker for me",
+    "answer": "Being late and not calling."
+   }
+  ]
+ },
+ {
+  "profile": {
+   "id": "00000000-0000-4000-8000-000000000048",
+   "email": null,
+   "name": "Trisha Banerjee",
+   "age": 22,
+   "gender": "female",
+   "profession": "Psychology Student",
+   "company": "Liberal arts college",
+   "city": "Pune",
+   "locality": "Kothrud",
+   "budget": 11500,
+   "move_in_date": "2027-01-19",
+   "about": "I promise not to analyse you, at least not out loud. My side of the flat is chaotic and the common room never is. That is the deal I offer.",
+   "image_url": "/demo-avatars/48.svg",
+   "photos": [
+    "/demo-avatars/48.svg"
+   ],
+   "interests": [
+    "Murder mysteries",
+    "Rabindrasangeet",
+    "Puzzles"
+   ],
+   "has_room": false,
+   "role_mode": "seeker",
+   "phone": null,
+   "date_of_birth": null,
+   "is_verified": false,
+   "identity_verified": false,
+   "verification_submitted": false,
+   "onboarding_completed": true,
+   "created_at": "2026-11-01T08:00:00Z",
+   "updated_at": "2026-11-01T08:00:00Z",
+   "face_verification_status": "verified",
+   "face_verified_at": "2026-11-01T08:00:00Z"
+  },
+  "lifestyle": {
+   "id": "00000000-0000-4000-8100-000000000048",
+   "profile_id": "00000000-0000-4000-8000-000000000048",
+   "sleep_schedule": "Night owl",
+   "cleanliness": "Relaxed",
+   "cooking": "Rarely",
+   "food_preference": "Non-veg",
+   "noise_tolerance": "Moderate",
+   "smoking": false,
+   "drinking": false,
+   "pets": true,
+   "guests": true,
+   "parties": false,
+   "tags": [
+    "Murder mysteries",
+    "Rabindrasangeet",
+    "Puzzles"
+   ],
+   "created_at": "2026-11-01T08:00:00Z",
+   "updated_at": "2026-11-01T08:00:00Z"
+  },
+  "prompts": [
+   {
+    "question": "We'll get along if",
+    "answer": "you enjoy guessing the killer by episode two."
+   },
+   {
+    "question": "You should know that I",
+    "answer": "talk to myself before exams."
+   },
+   {
+    "question": "The chore I'll always do",
+    "answer": "Folding laundry while a podcast plays."
+   }
+  ]
+ },
+ {
+  "profile": {
+   "id": "00000000-0000-4000-8000-000000000049",
+   "email": null,
+   "name": "Naveen Prakash",
+   "age": 28,
+   "gender": "male",
+   "profession": "Urban Planner",
+   "company": "Transport consultancy",
+   "city": "Pune",
+   "locality": "Swargate",
+   "budget": 16500,
+   "move_in_date": "2027-02-22",
+   "about": "I chose this flat because four bus routes and the metro meet outside. The spare room looks onto a neem tree. No car, no regrets.",
+   "image_url": "/demo-avatars/49.svg",
+   "photos": [
+    "/demo-avatars/49.svg"
+   ],
+   "interests": [
+    "Maps",
+    "Buses",
+    "Idli"
+   ],
+   "has_room": true,
+   "role_mode": "host",
+   "phone": null,
+   "date_of_birth": null,
+   "is_verified": false,
+   "identity_verified": false,
+   "verification_submitted": false,
+   "onboarding_completed": true,
+   "created_at": "2026-11-01T08:00:00Z",
+   "updated_at": "2026-11-01T08:00:00Z",
+   "face_verification_status": "verified",
+   "face_verified_at": "2026-11-01T08:00:00Z"
+  },
+  "lifestyle": {
+   "id": "00000000-0000-4000-8100-000000000049",
+   "profile_id": "00000000-0000-4000-8000-000000000049",
+   "sleep_schedule": "Regular",
+   "cleanliness": "Moderate",
+   "cooking": "Regular",
+   "food_preference": "Vegan",
+   "noise_tolerance": "Moderate",
+   "smoking": false,
+   "drinking": false,
+   "pets": false,
+   "guests": true,
+   "parties": false,
+   "tags": [
+    "Maps",
+    "Buses",
+    "Idli"
+   ],
+   "created_at": "2026-11-01T08:00:00Z",
+   "updated_at": "2026-11-01T08:00:00Z"
+  },
+  "prompts": [
+   {
+    "question": "You'll always find in my fridge",
+    "answer": "Peanut chutney and cut fruit."
+   },
+   {
+    "question": "You should know that I",
+    "answer": "will plan your commute better than your phone does."
+   },
+   {
+    "question": "A flat dealbreaker for me",
+    "answer": "Parking in front of the gate."
+   }
+  ]
+ },
+ {
+  "profile": {
+   "id": "00000000-0000-4000-8000-000000000050",
+   "email": null,
+   "name": "Anjali Tiwari",
+   "age": 27,
+   "gender": "female",
+   "profession": "Bank Officer",
+   "company": "Public sector bank",
+   "city": "Pune",
+   "locality": "Hadapsar",
+   "budget": 13000,
+   "move_in_date": "2027-03-15",
+   "about": "Transferred from Varanasi with three weeks of notice. I am learning Marathi from the vegetable seller. Need an easygoing flat near the bus line.",
+   "image_url": "/demo-avatars/50.svg",
+   "photos": [
+    "/demo-avatars/50.svg"
+   ],
+   "interests": [
+    "Stitching",
+    "Chaat",
+    "Cricket"
+   ],
+   "has_room": false,
+   "role_mode": "seeker",
+   "phone": null,
+   "date_of_birth": null,
+   "is_verified": false,
+   "identity_verified": false,
+   "verification_submitted": false,
+   "onboarding_completed": true,
+   "created_at": "2026-11-01T08:00:00Z",
+   "updated_at": "2026-11-01T08:00:00Z",
+   "face_verification_status": "verified",
+   "face_verified_at": "2026-11-01T08:00:00Z"
+  },
+  "lifestyle": {
+   "id": "00000000-0000-4000-8100-000000000050",
+   "profile_id": "00000000-0000-4000-8000-000000000050",
+   "sleep_schedule": "Early bird",
+   "cleanliness": "Moderate",
+   "cooking": "Regular",
+   "food_preference": "Vegetarian",
+   "noise_tolerance": "Moderate",
+   "smoking": false,
+   "drinking": false,
+   "pets": false,
+   "guests": true,
+   "parties": false,
+   "tags": [
+    "Stitching",
+    "Chaat",
+    "Cricket"
+   ],
+   "created_at": "2026-11-01T08:00:00Z",
+   "updated_at": "2026-11-01T08:00:00Z"
+  },
+  "prompts": [
+   {
+    "question": "A normal weeknight for me",
+    "answer": "Counter closed, chaat, then one over of highlights."
+   },
+   {
+    "question": "The chore I'll always do",
+    "answer": "Sewing on buttons for the whole building."
+   },
+   {
+    "question": "My one house rule",
+    "answer": "Tell me before relatives arrive. I need time to make snacks."
+   }
+  ]
+ }
+]
